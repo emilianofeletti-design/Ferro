@@ -25,10 +25,10 @@ const EXERCISE_I18N: Record<Exclude<Language, 'it'>, Record<string, ExerciseLoca
       cues: 'Peak load in the lengthened stretch; avoid excessive lower-back arching that flattens the press angle.',
     },
     ex_croci_cavi_bassi: {
-      name: 'High-to-Mid Cable Chest Fly',
-      setup: 'Set pulleys at or slightly above shoulder height, staggered stance, 15° forward torso lean with chest proud.',
-      execution: 'With a soft fixed elbow bend, adduct the humeri bringing biceps together in front of the sternum. Hold 1s at peak contraction.',
-      cues: 'Cable line aligns peak resistance in the fully shortened range. Avoid bending elbows into a press.',
+      name: 'High-to-Low Cable Chest Fly',
+      setup: 'Set pulleys high above shoulder height, staggered stance, 15° forward torso lean with chest proud.',
+      execution: 'With a soft fixed elbow bend, sweep arms down and inward to converge in front of the lower sternum. Hold 1s at peak contraction.',
+      cues: 'High-to-low line of pull biases lower sternal pec fibers with peak tension in the shortened range. Avoid turning it into a press.',
     },
     ex_chest_press_convergente: {
       name: 'Converging Machine Chest Press',
@@ -255,10 +255,10 @@ const EXERCISE_I18N: Record<Exclude<Language, 'it'>, Record<string, ExerciseLoca
       cues: 'Carga máxima en elongación; evita arquear en exceso la zona lumbar.',
     },
     ex_croci_cavi_bassi: {
-      name: 'Aperturas en Polea Alta (Cable Fly)',
-      setup: 'Poleas a la altura de los hombros o algo más altas, paso escalonado y ligera inclinación de 15°.',
-      execution: 'Con codos semiflexionados fijos, aduce los brazos juntando bíceps frente al esternón. Mantén 1s de pico.',
-      cues: 'Resistencia máxima en acortamiento completo. Evita flexionar codos convirtiéndolo en press.',
+      name: 'Aperturas en Polea Alta (High-to-Low)',
+      setup: 'Poleas altas por encima de los hombros, paso escalonado y ligera inclinación de 15° con pecho abierto.',
+      execution: 'Con codos semiflexionados fijos, aduce de arriba hacia abajo juntando las manos frente al esternón bajo. Mantén 1s de pico.',
+      cues: 'La línea descendente enfatiza las fibras inferiores del pectoral con máxima tensión en acortamiento.',
     },
     ex_chest_press_convergente: {
       name: 'Press de Pecho Convergente en Máquina',
@@ -485,10 +485,10 @@ const EXERCISE_I18N: Record<Exclude<Language, 'it'>, Record<string, ExerciseLoca
       cues: 'Charge maximale en étirement ; évitez de trop cambrer le bas du dos.',
     },
     ex_croci_cavi_bassi: {
-      name: 'Écartés Poulie Haute (Cable Fly)',
-      setup: 'Poulies à hauteur d’épaules ou légèrement au-dessus, appui décalé, buste penché à 15°.',
-      execution: 'Coudes légèrement fléchis et fixes, rapprochez les bras devant le sternum avec 1s de contraction.',
-      cues: 'Résistance maximale en raccourcissement. Ne transformez pas le mouvement en développé.',
+      name: 'Écartés Poulie Haute (Haut vers Bas)',
+      setup: 'Poulies hautes au-dessus des épaules, appui décalé, buste penché à 15° avec poitrine ouverte.',
+      execution: 'Coudes légèrement fléchis et fixes, rapprochez les bras de haut en bas devant le bas du sternum avec 1s de pic.',
+      cues: 'La trajectoire descendante cible les fibres inférieures des pectoraux avec tension maximale en raccourcissement.',
     },
     ex_chest_press_convergente: {
       name: 'Chest Press Convergente Machine',

@@ -107,11 +107,11 @@ export const BUILT_IN_EXERCISES: Exercise[] = [
     resistanceProfile: 'accorciamento',
     videoUrl: '',
     techniqueSetup:
-      'Posiziona le carrucole all\'altezza delle spalle o leggermente sopra, passo sfalsato stabile, busto inclinato di 15° in avanti con petto aperto.',
+      'Posiziona le carrucole in alto (sopra la linea delle spalle), passo sfalsato stabile, busto inclinato di ~15° in avanti con petto aperto.',
     techniqueExecution:
-      'Con gomiti leggermente flessi ad angolo fisso, adduci gli omeri portando i bicipiti a convergere davanti allo sterno. Mantieni 1 secondo di contrazione isometrica al picco.',
+      'Con gomiti leggermente flessi ad angolo fisso, adduci gli omeri dall’alto verso il basso portando le mani a convergere davanti al basso sterno. Mantieni 1 secondo di picco.',
     techniqueCues:
-      'La direzione del cavo allinea la resistenza massima nel tratto di accorciamento. Evita di flettere ed estendere i gomiti trasformandolo in una spinta.',
+      'La traiettoria dall’alto verso il basso enfatizza i fasci sternali inferiori del pettorale con resistenza massima in accorciamento. Evita di flettere ed estendere i gomiti.',
   },
   {
     id: 'ex_chest_press_convergente',

@@ -1299,9 +1299,39 @@ export function createGymMachinesRig(
         orientCylinderBetween(rsCable, p.x, p.y, p.z, clipX, clipY, clipZ, 0.006);
         rsClip.position.set(clipX, clipY, clipZ);
 
+        const isWideBar = machine.handleStyle === 'wide_bar';
+        if (isWideBar) {
+          // Wide horizontal pronated row bar (Pulley Presa Larga)
+          orientCylinderBetween(rsCable, p.x, p.y, p.z, clipX, clipY, clipZ, 0.006);
+          rsClip.position.set(clipX, clipY, clipZ);
+          orientCylinderBetween(
+            rsArmL,
+            machine.leftHand.x,
+            machine.leftHand.y,
+            machine.leftHand.z - 0.08,
+            machine.rightHand.x,
+            machine.rightHand.y,
+            machine.rightHand.z + 0.08,
+            0.015
+          );
+          orientCylinderBetween(rsArmR, clipX, clipY, clipZ, midX, midY, midZ, 0.011);
+          rsGripL.visible = true;
+          rsGripL.position.set(machine.leftHand.x, machine.leftHand.y, machine.leftHand.z);
+          rsGripL.rotation.set(Math.PI / 2, 0, 0);
+          rsGripL.scale.set(0.021, 0.13, 0.021);
+          rsGripR.visible = true;
+          rsGripR.position.set(machine.rightHand.x, machine.rightHand.y, machine.rightHand.z);
+          rsGripR.rotation.set(Math.PI / 2, 0, 0);
+          rsGripR.scale.set(0.021, 0.13, 0.021);
+          rsGripCapL.visible = false;
+          rsGripCapR.visible = false;
+          break;
+        }
+
         // Left grip (always visible, vertical neutral grip inside palm)
         rsGripL.visible = true;
         rsGripL.position.set(machine.leftHand.x, machine.leftHand.y, machine.leftHand.z);
+        rsGripL.rotation.set(0, 0, 0);
         rsGripL.scale.set(0.017, 0.13, 0.017);
         rsGripCapL.visible = true;
         rsGripCapL.position.set(machine.leftHand.x, machine.leftHand.y + 0.068, machine.leftHand.z);
@@ -1335,6 +1365,7 @@ export function createGymMachinesRig(
           // Neutral dual-grip V-handle
           rsGripR.visible = true;
           rsGripR.position.set(machine.rightHand.x, machine.rightHand.y, machine.rightHand.z);
+          rsGripR.rotation.set(0, 0, 0);
           rsGripR.scale.set(0.017, 0.13, 0.017);
           rsGripCapR.visible = true;
           rsGripCapR.position.set(machine.rightHand.x, machine.rightHand.y + 0.068, machine.rightHand.z);
