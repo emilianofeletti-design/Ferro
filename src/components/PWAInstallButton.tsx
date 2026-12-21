@@ -24,12 +24,14 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
       <button
         type="button"
         onClick={install}
-        className={`inline-flex items-center justify-center gap-2 rounded-lg bg-elevated hover:bg-elevated-hover border border-amber-500/35 text-amber-700 dark:text-amber-300 font-semibold transition-colors whitespace-nowrap shrink-0 ${
-          compact ? 'px-3 py-1.5 text-xs' : 'w-full px-3 py-2 text-xs'
+        aria-label={t('install_app')}
+        title={t('install_app')}
+        className={`inline-flex items-center justify-center gap-1.5 rounded-lg bg-elevated hover:bg-elevated-hover border border-amber-500/35 text-amber-700 dark:text-amber-300 font-semibold transition-colors whitespace-nowrap shrink-0 ${
+          compact ? 'h-8 w-8 sm:w-auto sm:h-9 sm:px-3 text-xs' : 'w-full px-3 py-2 text-xs'
         }`}
       >
-        <Download className="w-3.5 h-3.5" />
-        {t('install_app')}
+        <Download className="w-3.5 h-3.5 shrink-0" />
+        <span className={compact ? 'hidden sm:inline' : ''}>{t('install_app')}</span>
       </button>
     );
   }
@@ -40,12 +42,14 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className={`inline-flex items-center justify-center gap-2 rounded-lg bg-elevated hover:bg-elevated-hover border border-line text-ink font-medium transition-colors whitespace-nowrap shrink-0 ${
-            compact ? 'px-3 py-1.5 text-xs' : 'w-full px-3 py-2 text-xs'
+          aria-label={t('install_ios')}
+          title={t('install_ios')}
+          className={`inline-flex items-center justify-center gap-1.5 rounded-lg bg-elevated hover:bg-elevated-hover border border-line text-ink font-medium transition-colors whitespace-nowrap shrink-0 ${
+            compact ? 'h-8 w-8 sm:w-auto sm:h-9 sm:px-3 text-xs' : 'w-full px-3 py-2 text-xs'
           }`}
         >
-          <Smartphone className="w-3.5 h-3.5 text-amber-400" />
-          {t('install_ios')}
+          <Smartphone className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <span className={compact ? 'hidden sm:inline' : ''}>{t('install_ios')}</span>
         </button>
 
         {showIOSGuide && (
@@ -92,7 +96,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
   return null;
 };
 
-export const OfflineIndicator: React.FC = () => {
+export const OfflineIndicator: React.FC<{ isMobile?: boolean }> = ({ isMobile = false }) => {
   const { t } = useI18n();
   const isOnline = useOnlineStatus();
   if (isOnline) return null;
@@ -100,7 +104,9 @@ export const OfflineIndicator: React.FC = () => {
   return (
     <div
       role="status"
-      className="fixed top-16 lg:top-[72px] left-4 lg:left-[264px] z-40 inline-flex items-center gap-2 rounded-lg bg-elevated/95 backdrop-blur-md border border-amber-500/40 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 shadow-lg"
+      className={`fixed z-40 inline-flex items-center gap-2 rounded-lg bg-elevated/95 backdrop-blur-md border border-amber-500/40 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 shadow-lg ${
+        isMobile ? 'top-16 left-3' : 'top-[72px] left-[264px]'
+      }`}
     >
       <WifiOff className="w-3.5 h-3.5 shrink-0" />
       <span>{t('offline_banner')}</span>

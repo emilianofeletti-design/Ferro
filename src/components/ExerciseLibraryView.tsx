@@ -636,8 +636,70 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
         ))}
       </div>
 
-      {/* High-Density Structured Exercise Table */}
-      <div className="bg-surface border border-line rounded-xl overflow-hidden">
+      {/* Mobile Card List (< md) — eliminates awkward horizontal table scrolling on phones */}
+      <div className="md:hidden space-y-2.5">
+        {filtered.length === 0 ? (
+          <div className="bg-surface border border-line rounded-xl py-10 px-4 text-center text-ink-muted space-y-3">
+            <div className="text-sm">{t('ex_no_results')}</div>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-elevated hover:bg-elevated-hover text-xs font-medium text-amber-700 dark:text-amber-300 transition-colors"
+              >
+                {t('reset_filters')}
+              </button>
+            )}
+          </div>
+        ) : (
+          filtered.map((ex) => {
+            const profileColor =
+              ex.resistanceProfile === 'allungamento'
+                ? 'text-sky-400'
+                : ex.resistanceProfile === 'accorciamento'
+                  ? 'text-amber-400'
+                  : 'text-emerald-400';
+
+            return (
+              <div
+                key={ex.id}
+                onClick={() => setSelectedExerciseId(ex.id)}
+                className="bg-surface border border-line rounded-xl p-3.5 active:bg-elevated/60 transition-colors space-y-2"
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-sm text-ink leading-snug">{ex.name}</div>
+                    <div className="text-xs text-ink-muted mt-0.5">
+                      <span className="font-medium text-ink-2">{tm(ex.primaryMuscle)}</span>
+                      <span> · {te(ex.equipment)}</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedExerciseId(ex.id);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-ink bg-elevated hover:bg-elevated-hover rounded-lg shrink-0"
+                  >
+                    <Box className="w-3.5 h-3.5 text-amber-400" />
+                    {t('ex_card_btn')}
+                  </button>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[11px] pt-1 border-t border-line/60">
+                  <span className="text-ink-muted truncate">{tp(ex.movementPattern)}</span>
+                  <span className={`font-medium shrink-0 ${profileColor}`}>
+                    {trShort(ex.resistanceProfile)}
+                  </span>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* High-Density Structured Exercise Table (md+) */}
+      <div className="hidden md:block bg-surface border border-line rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>

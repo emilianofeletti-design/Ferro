@@ -71,6 +71,8 @@
     color: var(--ferro-ink);
     color-scheme: light;
     overscroll-behavior-y: none;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   html.dark {
@@ -82,6 +84,8 @@
     color: var(--ferro-ink);
     letter-spacing: 0.005em;
     overscroll-behavior-y: none;
+    overflow-x: clip;
+    max-width: 100%;
     -webkit-font-smoothing: antialiased;
   }
 

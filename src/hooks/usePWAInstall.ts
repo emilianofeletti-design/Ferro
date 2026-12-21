@@ -15,18 +15,27 @@ export function usePWAInstall() {
     const isCapacitorNative = Boolean(
       (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()
     );
-    const mq =
+    const mqStandalone =
       typeof window.matchMedia === 'function'
         ? window.matchMedia('(display-mode: standalone)')
         : null;
-    const isStandalone =
-      isCapacitorNative ||
-      Boolean(mq?.matches) ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-    setIsInstalled(isStandalone);
+    const mqCoarse =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(pointer: coarse)')
+        : null;
 
-    const ua = window.navigator.userAgent.toLowerCase();
-    setIsIOS(/iphone|ipad|ipod/.test(ua));
+    const syncDeviceEnv = () => {
+      const isStandalone =
+        isCapacitorNative ||
+        Boolean(mqStandalone?.matches) ||
+        (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+      setIsInstalled(isStandalone);
+
+      const ua = window.navigator.userAgent.toLowerCase();
+      setIsIOS(/iphone|ipad|ipod/.test(ua));
+    };
+
+    syncDeviceEnv();
 
     const handleBeforeInstallPrompt = (e: Event) => {
       if (isCapacitorNative) return;
@@ -43,17 +52,25 @@ export function usePWAInstall() {
       if (ev.matches) {
         setIsInstalled(true);
         setDeferredPrompt(null);
+      } else {
+        syncDeviceEnv();
       }
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     window.addEventListener('appinstalled', handleAppInstalled);
-    mq?.addEventListener?.('change', handleDisplayModeChange);
+    window.addEventListener('resize', syncDeviceEnv);
+    window.addEventListener('orientationchange', syncDeviceEnv);
+    mqStandalone?.addEventListener?.('change', handleDisplayModeChange);
+    mqCoarse?.addEventListener?.('change', syncDeviceEnv);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
-      mq?.removeEventListener?.('change', handleDisplayModeChange);
+      window.removeEventListener('resize', syncDeviceEnv);
+      window.removeEventListener('orientationchange', syncDeviceEnv);
+      mqStandalone?.removeEventListener?.('change', handleDisplayModeChange);
+      mqCoarse?.removeEventListener?.('change', syncDeviceEnv);
     };
   }, []);
 
