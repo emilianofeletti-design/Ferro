@@ -1,0 +1,1424 @@
+import * as THREE from 'three';
+import type { MachineProp, Vec3 } from './exercisePoseSolver';
+
+export interface GymMachineMaterials {
+  steelMat: THREE.Material;
+  darkFrameMat: THREE.Material;
+  rubberMat: THREE.Material;
+  padMat: THREE.Material;
+  amberAccentMat: THREE.Material;
+  cableMat: THREE.Material;
+}
+
+export interface GymMachinesRig {
+  group: THREE.Group;
+  update: (machine: MachineProp | undefined) => void;
+  dispose: () => void;
+}
+
+// Pre-allocated scratch objects (zero GC per frame)
+const _mA = new THREE.Vector3();
+const _mB = new THREE.Vector3();
+const _mDir = new THREE.Vector3();
+const _mUp = new THREE.Vector3(0, 1, 0);
+const _mQuat = new THREE.Quaternion();
+
+function orientCylinderBetween(
+  mesh: THREE.Mesh,
+  ax: number,
+  ay: number,
+  az: number,
+  bx: number,
+  by: number,
+  bz: number,
+  radius: number
+) {
+  _mA.set(ax, ay, az);
+  _mB.set(bx, by, bz);
+  const dist = Math.max(0.015, _mA.distanceTo(_mB));
+  mesh.position.copy(_mA).lerp(_mB, 0.5);
+  _mDir.subVectors(_mB, _mA).divideScalar(dist);
+  _mQuat.setFromUnitVectors(_mUp, _mDir);
+  mesh.quaternion.copy(_mQuat);
+  mesh.scale.set(radius, dist, radius);
+}
+
+function orientBoxBetween(
+  mesh: THREE.Mesh,
+  ax: number,
+  ay: number,
+  az: number,
+  bx: number,
+  by: number,
+  bz: number,
+  thicknessX: number,
+  thicknessZ: number
+) {
+  _mA.set(ax, ay, az);
+  _mB.set(bx, by, bz);
+  const dist = Math.max(0.015, _mA.distanceTo(_mB));
+  mesh.position.copy(_mA).lerp(_mB, 0.5);
+  _mDir.subVectors(_mB, _mA).divideScalar(dist);
+  _mQuat.setFromUnitVectors(_mUp, _mDir);
+  mesh.quaternion.copy(_mQuat);
+  mesh.scale.set(thicknessX, dist, thicknessZ);
+}
+
+function buildWeightStack(
+  parent: THREE.Group,
+  boxGeo: THREE.BufferGeometry,
+  cylGeo: THREE.BufferGeometry,
+  darkFrameMat: THREE.Material,
+  rubberMat: THREE.Material,
+  steelMat: THREE.Material,
+  amberAccentMat: THREE.Material,
+  x: number,
+  z: number,
+  height = 1.48,
+  plateCount = 10
+) {
+  const stack = new THREE.Group();
+  stack.position.set(x, 0, z);
+
+  // Side shroud pillars
+  for (const dz of [-0.145, 0.145]) {
+    const col = new THREE.Mesh(boxGeo, darkFrameMat);
+    col.position.set(0, height * 0.5, dz);
+    col.scale.set(0.048, height, 0.036);
+    col.castShadow = true;
+    stack.add(col);
+  }
+  // Guide rods
+  for (const dz of [-0.08, 0.08]) {
+    const rod = new THREE.Mesh(cylGeo, steelMat);
+    rod.position.set(0, height * 0.5, dz);
+    rod.scale.set(0.008, height - 0.06, 0.008);
+    stack.add(rod);
+  }
+  // Stacked rubberized cast-iron plates
+  const plateH = 0.068;
+  const gap = 0.016;
+  for (let i = 0; i < plateCount; i++) {
+    const p = new THREE.Mesh(boxGeo, rubberMat);
+    p.position.set(0, 0.10 + i * (plateH + gap), 0);
+    p.scale.set(0.11, plateH, 0.25);
+    p.castShadow = true;
+    stack.add(p);
+  }
+  // Amber selector pin on middle plate
+  const pin = new THREE.Mesh(cylGeo, amberAccentMat);
+  pin.rotation.z = Math.PI / 2;
+  pin.position.set(0.072, 0.10 + 4 * (plateH + gap), 0);
+  pin.scale.set(0.011, 0.055, 0.011);
+  stack.add(pin);
+
+  // Base foot & top cap
+  const base = new THREE.Mesh(boxGeo, darkFrameMat);
+  base.position.set(0, 0.025, 0);
+  base.scale.set(0.28, 0.05, 0.36);
+  base.receiveShadow = true;
+  stack.add(base);
+
+  const cap = new THREE.Mesh(boxGeo, darkFrameMat);
+  cap.position.set(0, height + 0.02, 0);
+  cap.scale.set(0.18, 0.04, 0.34);
+  stack.add(cap);
+
+  parent.add(stack);
+  return stack;
+}
+
+function addPlatePair(
+  parent: THREE.Group,
+  cylGeo: THREE.BufferGeometry,
+  rubberMat: THREE.Material,
+  amberAccentMat: THREE.Material,
+  radius: number,
+  thickness: number,
+  halfSpanZ: number
+): THREE.Group {
+  const g = new THREE.Group();
+  for (const side of [-1, 1]) {
+    const plate = new THREE.Mesh(cylGeo, rubberMat);
+    plate.rotation.x = Math.PI / 2;
+    plate.position.z = side * halfSpanZ;
+    plate.scale.set(radius, thickness, radius);
+    plate.castShadow = true;
+    g.add(plate);
+
+    const ring = new THREE.Mesh(cylGeo, amberAccentMat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.z = side * (halfSpanZ + thickness * 0.52);
+    ring.scale.set(radius * 0.65, 0.008, radius * 0.65);
+    g.add(ring);
+  }
+  parent.add(g);
+  return g;
+}
+
+export function createGymMachinesRig(
+  boxGeo: THREE.BufferGeometry,
+  cylGeo: THREE.BufferGeometry,
+  mats: GymMachineMaterials
+): GymMachinesRig {
+  const group = new THREE.Group();
+  const { steelMat, darkFrameMat, rubberMat, padMat, amberAccentMat, cableMat } = mats;
+
+  // Extra PBR material for brushed metallic rails / footplates
+  const brushedMat = new THREE.MeshStandardMaterial({
+    color: '#64748B',
+    roughness: 0.32,
+    metalness: 0.85,
+  });
+
+  // Helper to create a clean dark upright post pair with base feet
+  const makeRackGroup = (isSmith: boolean) => {
+    const g = new THREE.Group();
+    const uprights: THREE.Mesh[] = [];
+    const bases: THREE.Mesh[] = [];
+    const hooks: THREE.Mesh[] = [];
+    const safeties: THREE.Mesh[] = [];
+    const rails: THREE.Mesh[] = [];
+
+    for (let i = 0; i < 2; i++) {
+      const side = i === 0 ? -1 : 1;
+      const post = new THREE.Mesh(boxGeo, darkFrameMat);
+      post.castShadow = true;
+      g.add(post);
+      uprights.push(post);
+
+      const foot = new THREE.Mesh(boxGeo, darkFrameMat);
+      foot.receiveShadow = true;
+      g.add(foot);
+      bases.push(foot);
+
+      const hook = new THREE.Mesh(boxGeo, amberAccentMat);
+      g.add(hook);
+      hooks.push(hook);
+
+      const saf = new THREE.Mesh(boxGeo, brushedMat);
+      g.add(saf);
+      safeties.push(saf);
+
+      if (isSmith) {
+        const rail = new THREE.Mesh(cylGeo, steelMat);
+        g.add(rail);
+        rails.push(rail);
+        // Weight storage horn
+        const horn = new THREE.Mesh(cylGeo, steelMat);
+        horn.rotation.x = Math.PI / 2;
+        horn.position.set(-0.08, 0.72, side * 0.76);
+        horn.scale.set(0.022, 0.22, 0.022);
+        g.add(horn);
+      }
+    }
+    const cross = new THREE.Mesh(boxGeo, darkFrameMat);
+    g.add(cross);
+
+    let smithCarriageL: THREE.Mesh | null = null;
+    let smithCarriageR: THREE.Mesh | null = null;
+    if (isSmith) {
+      smithCarriageL = new THREE.Mesh(cylGeo, amberAccentMat);
+      smithCarriageR = new THREE.Mesh(cylGeo, amberAccentMat);
+      g.add(smithCarriageL, smithCarriageR);
+    }
+
+    g.visible = false;
+    group.add(g);
+    return { g, uprights, bases, hooks, safeties, rails, cross, smithCarriageL, smithCarriageR };
+  };
+
+  // 1) Bench / Squat Rack
+  const rack = makeRackGroup(false);
+
+  // 2) Smith Machine
+  const smith = makeRackGroup(true);
+
+  // 3) Converging Chest Press / Shoulder Press Machine (shared chassis with dynamic arms!)
+  const leverPressGroup = new THREE.Group();
+  const lpBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  lpBase.position.set(-0.36, 0.03, 0);
+  lpBase.scale.set(1.22, 0.06, 0.78);
+  lpBase.receiveShadow = true;
+  leverPressGroup.add(lpBase);
+
+  const lpSpine = new THREE.Mesh(boxGeo, darkFrameMat);
+  lpSpine.position.set(-0.78, 1.02, 0);
+  lpSpine.scale.set(0.11, 2.02, 0.14);
+  lpSpine.castShadow = true;
+  leverPressGroup.add(lpSpine);
+
+  const lpTopBoom = new THREE.Mesh(boxGeo, darkFrameMat);
+  leverPressGroup.add(lpTopBoom);
+
+  const lpPivotHousing = new THREE.Mesh(cylGeo, brushedMat);
+  lpPivotHousing.rotation.x = Math.PI / 2;
+  leverPressGroup.add(lpPivotHousing);
+
+  buildWeightStack(leverPressGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.96, 0, 1.54, 10);
+
+  const lpArmL = new THREE.Mesh(boxGeo, brushedMat);
+  const lpArmR = new THREE.Mesh(boxGeo, brushedMat);
+  const lpHandleL = new THREE.Mesh(cylGeo, amberAccentMat);
+  const lpHandleR = new THREE.Mesh(cylGeo, amberAccentMat);
+  const lpUpperL = new THREE.Mesh(boxGeo, darkFrameMat);
+  const lpUpperR = new THREE.Mesh(boxGeo, darkFrameMat);
+  const lpCamL = new THREE.Mesh(cylGeo, amberAccentMat);
+  const lpCamR = new THREE.Mesh(cylGeo, amberAccentMat);
+  lpCamL.rotation.x = Math.PI / 2;
+  lpCamR.rotation.x = Math.PI / 2;
+  leverPressGroup.add(lpArmL, lpArmR, lpHandleL, lpHandleR, lpUpperL, lpUpperR, lpCamL, lpCamR);
+
+  // Side weight pegs on arms for realistic look
+  const lpPinL = new THREE.Mesh(cylGeo, rubberMat);
+  const lpPinR = new THREE.Mesh(cylGeo, rubberMat);
+  lpPinL.rotation.x = Math.PI / 2;
+  lpPinR.rotation.x = Math.PI / 2;
+  leverPressGroup.add(lpPinL, lpPinR);
+  leverPressGroup.visible = false;
+  group.add(leverPressGroup);
+
+  // 4) Pec Deck / Reverse Pec Deck Rotary Machine
+  const pecDeckGroup = new THREE.Group();
+  const pdBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  pdBase.position.set(-0.22, 0.03, 0);
+  pdBase.scale.set(1.12, 0.06, 0.72);
+  pdBase.receiveShadow = true;
+  pecDeckGroup.add(pdBase);
+
+  const pdTower = new THREE.Mesh(boxGeo, darkFrameMat);
+  pdTower.position.set(-0.56, 1.04, 0);
+  pdTower.scale.set(0.11, 2.08, 0.14);
+  pdTower.castShadow = true;
+  pecDeckGroup.add(pdTower);
+
+  buildWeightStack(pecDeckGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.74, 0, 1.62, 11);
+
+  const pdBoom = new THREE.Mesh(boxGeo, darkFrameMat);
+  pdBoom.position.set(-0.24, 1.94, 0);
+  pdBoom.scale.set(0.72, 0.085, 0.14);
+  pecDeckGroup.add(pdBoom);
+
+  const pdTurret = new THREE.Mesh(cylGeo, amberAccentMat);
+  pdTurret.position.set(0.02, 1.88, 0);
+  pdTurret.scale.set(0.10, 0.12, 0.10);
+  pecDeckGroup.add(pdTurret);
+
+  const pdArmL = new THREE.Mesh(boxGeo, brushedMat);
+  const pdArmR = new THREE.Mesh(boxGeo, brushedMat);
+  const pdDropL = new THREE.Mesh(boxGeo, darkFrameMat);
+  const pdDropR = new THREE.Mesh(boxGeo, darkFrameMat);
+  const pdGripL = new THREE.Mesh(cylGeo, amberAccentMat);
+  const pdGripR = new THREE.Mesh(cylGeo, amberAccentMat);
+  const pdPadL = new THREE.Mesh(boxGeo, padMat);
+  const pdPadR = new THREE.Mesh(boxGeo, padMat);
+  pecDeckGroup.add(pdArmL, pdArmR, pdDropL, pdDropR, pdGripL, pdGripR, pdPadL, pdPadR);
+  pecDeckGroup.visible = false;
+  group.add(pecDeckGroup);
+
+  // 5) Lat Pulldown Tower Station
+  const latGroup = new THREE.Group();
+  const latBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  latBase.position.set(0.28, 0.03, 0);
+  latBase.scale.set(1.24, 0.06, 0.72);
+  latBase.receiveShadow = true;
+  latGroup.add(latBase);
+
+  const latTower = new THREE.Mesh(boxGeo, darkFrameMat);
+  latTower.position.set(0.68, 1.16, 0);
+  latTower.scale.set(0.11, 2.32, 0.14);
+  latTower.castShadow = true;
+  latGroup.add(latTower);
+
+  buildWeightStack(latGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, 0.85, 0, 1.72, 12);
+
+  const latBoom = new THREE.Mesh(boxGeo, darkFrameMat);
+  latBoom.position.set(0.36, 2.24, 0);
+  latBoom.scale.set(0.76, 0.085, 0.11);
+  latGroup.add(latBoom);
+
+  const latPulleyTop = new THREE.Mesh(cylGeo, amberAccentMat);
+  latPulleyTop.rotation.x = Math.PI / 2;
+  latPulleyTop.scale.set(0.062, 0.035, 0.062);
+  latGroup.add(latPulleyTop);
+
+  const latPulleyRear = new THREE.Mesh(cylGeo, amberAccentMat);
+  latPulleyRear.rotation.x = Math.PI / 2;
+  latPulleyRear.position.set(0.68, 2.24, 0);
+  latPulleyRear.scale.set(0.055, 0.032, 0.055);
+  latGroup.add(latPulleyRear);
+
+  const latTopCable = new THREE.Mesh(cylGeo, cableMat);
+  const latPullCable = new THREE.Mesh(cylGeo, cableMat);
+  const latBar = new THREE.Mesh(cylGeo, steelMat);
+  const latBarGripL = new THREE.Mesh(cylGeo, rubberMat);
+  const latBarGripR = new THREE.Mesh(cylGeo, rubberMat);
+  const latThighPost = new THREE.Mesh(boxGeo, brushedMat);
+  const latThighRoll = new THREE.Mesh(cylGeo, padMat);
+  latThighRoll.rotation.x = Math.PI / 2;
+  latGroup.add(latTopCable, latPullCable, latBar, latBarGripL, latBarGripR, latThighPost, latThighRoll);
+  latGroup.visible = false;
+  group.add(latGroup);
+
+  // 6) Seated Cable Row Station
+  const rowStationGroup = new THREE.Group();
+  const rsBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  rsBase.position.set(0.34, 0.03, 0);
+  rsBase.scale.set(1.56, 0.06, 0.64);
+  rsBase.receiveShadow = true;
+  rowStationGroup.add(rsBase);
+
+  const rsTower = new THREE.Mesh(boxGeo, darkFrameMat);
+  rsTower.position.set(1.06, 1.05, 0);
+  rsTower.scale.set(0.11, 2.10, 0.14);
+  rowStationGroup.add(rsTower);
+
+  buildWeightStack(rowStationGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, 1.24, 0, 1.62, 11);
+
+  const rsFootplateL = new THREE.Mesh(boxGeo, brushedMat);
+  const rsFootplateR = new THREE.Mesh(boxGeo, brushedMat);
+  rsFootplateL.rotation.z = -0.52;
+  rsFootplateR.rotation.z = -0.52;
+  rowStationGroup.add(rsFootplateL, rsFootplateR);
+
+  const rsPulley = new THREE.Mesh(cylGeo, amberAccentMat);
+  rsPulley.rotation.x = Math.PI / 2;
+  rsPulley.scale.set(0.058, 0.032, 0.058);
+  rowStationGroup.add(rsPulley);
+
+  const rsCable = new THREE.Mesh(cylGeo, cableMat);
+  const rsClip = new THREE.Mesh(boxGeo, brushedMat);
+  rsClip.scale.set(0.028, 0.028, 0.028);
+  const rsArmL = new THREE.Mesh(cylGeo, steelMat);
+  const rsArmR = new THREE.Mesh(cylGeo, steelMat);
+  const rsGripL = new THREE.Mesh(cylGeo, rubberMat);
+  const rsGripR = new THREE.Mesh(cylGeo, rubberMat);
+  const rsGripCapL = new THREE.Mesh(cylGeo, amberAccentMat);
+  const rsGripCapR = new THREE.Mesh(cylGeo, amberAccentMat);
+  rowStationGroup.add(rsCable, rsClip, rsArmL, rsArmR, rsGripL, rsGripR, rsGripCapL, rsGripCapR);
+  rowStationGroup.visible = false;
+  group.add(rowStationGroup);
+
+  // 7) 45° Leg Press Machine
+  const legPressGroup = new THREE.Group();
+  const lp45Base = new THREE.Mesh(boxGeo, darkFrameMat);
+  lp45Base.position.set(0.12, 0.03, 0);
+  lp45Base.scale.set(1.62, 0.06, 0.88);
+  lp45Base.receiveShadow = true;
+  legPressGroup.add(lp45Base);
+
+  const lp45RearTower = new THREE.Mesh(boxGeo, darkFrameMat);
+  lp45RearTower.position.set(0.76, 0.82, 0);
+  lp45RearTower.scale.set(0.12, 1.62, 0.72);
+  legPressGroup.add(lp45RearTower);
+
+  // Twin 45° angled guide rails
+  for (const side of [-1, 1]) {
+    const rail = new THREE.Mesh(cylGeo, steelMat);
+    orientCylinderBetween(rail, -0.18, 0.56, side * 0.31, 0.78, 1.52, side * 0.31, 0.022);
+    legPressGroup.add(rail);
+
+    const railSupport = new THREE.Mesh(boxGeo, darkFrameMat);
+    orientBoxBetween(railSupport, -0.18, 0.06, side * 0.31, -0.18, 0.56, side * 0.31, 0.055, 0.055);
+    legPressGroup.add(railSupport);
+
+    // Seat side grip handles
+    const handle = new THREE.Mesh(cylGeo, amberAccentMat);
+    handle.rotation.z = Math.PI / 2;
+    handle.position.set(-0.24, 0.38, side * 0.28);
+    handle.scale.set(0.015, 0.32, 0.015);
+    legPressGroup.add(handle);
+  }
+
+  const lp45Sled = new THREE.Group();
+  const sledPlate = new THREE.Mesh(boxGeo, brushedMat);
+  sledPlate.scale.set(0.065, 0.58, 0.68);
+  sledPlate.rotation.z = Math.PI / 4;
+  sledPlate.receiveShadow = true;
+  lp45Sled.add(sledPlate);
+
+  const sledFrame = new THREE.Mesh(boxGeo, darkFrameMat);
+  sledFrame.position.set(0.07, 0.07, 0);
+  sledFrame.scale.set(0.08, 0.52, 0.64);
+  sledFrame.rotation.z = Math.PI / 4;
+  lp45Sled.add(sledFrame);
+
+  // Weight horns + loaded plates on sled
+  const horn = new THREE.Mesh(cylGeo, steelMat);
+  horn.rotation.x = Math.PI / 2;
+  horn.position.set(0.11, 0.14, 0);
+  horn.scale.set(0.022, 1.04, 0.022);
+  lp45Sled.add(horn);
+  addPlatePair(lp45Sled, cylGeo, rubberMat, amberAccentMat, 0.20, 0.055, 0.44);
+  legPressGroup.add(lp45Sled);
+  legPressGroup.visible = false;
+  group.add(legPressGroup);
+
+  // 8) Hack Squat Machine (rails & backrest sloped -36° from vertical = +0.628 rad in Three.js)
+  const hackGroup = new THREE.Group();
+  const hsBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  hsBase.position.set(-0.10, 0.03, 0);
+  hsBase.scale.set(1.48, 0.06, 0.88);
+  hackGroup.add(hsBase);
+
+  // Angled footplate facing UP-AND-BACK (+0.593 rad = +34°) directly toward lifter's shins & torso
+  const hsFootplate = new THREE.Mesh(boxGeo, brushedMat);
+  hsFootplate.position.set(0.32, 0.18, 0);
+  hsFootplate.rotation.z = 0.593;
+  hsFootplate.scale.set(0.58, 0.045, 0.68);
+  hackGroup.add(hsFootplate);
+  const hsFootSupport = new THREE.Mesh(boxGeo, darkFrameMat);
+  hsFootSupport.position.set(0.42, 0.11, 0);
+  hsFootSupport.scale.set(0.18, 0.14, 0.58);
+  hackGroup.add(hsFootSupport);
+
+  // Guide rails & vertical rear support towers matched collinearly to railDir = (-sin 36°, cos 36°)
+  for (const side of [-1, 1]) {
+    const rail = new THREE.Mesh(cylGeo, steelMat);
+    orientCylinderBetween(rail, 0.24, 0.10, side * 0.28, -0.74, 1.45, side * 0.28, 0.022);
+    hackGroup.add(rail);
+
+    const upright = new THREE.Mesh(boxGeo, darkFrameMat);
+    orientBoxBetween(upright, -0.74, 0.06, side * 0.28, -0.74, 1.45, side * 0.28, 0.06, 0.06);
+    hackGroup.add(upright);
+  }
+  const hsTopCross = new THREE.Mesh(boxGeo, darkFrameMat);
+  hsTopCross.position.set(-0.74, 1.45, 0);
+  hsTopCross.scale.set(0.065, 0.065, 0.62);
+  hackGroup.add(hsTopCross);
+
+  // Carriage oriented directly with backrest slope (+0.628 rad): +Y_local = up-rail, +X_local = toward chest
+  const hsCarriage = new THREE.Group();
+  hsCarriage.rotation.z = 0.628;
+  const hsBackPad = new THREE.Mesh(boxGeo, padMat);
+  hsBackPad.scale.set(0.08, 0.58, 0.34);
+  hsCarriage.add(hsBackPad);
+  const hsSledSpine = new THREE.Mesh(boxGeo, darkFrameMat);
+  hsSledSpine.position.set(-0.075, 0, 0);
+  hsSledSpine.scale.set(0.055, 0.64, 0.56);
+  hsCarriage.add(hsSledSpine);
+  for (const side of [-1, 1]) {
+    const shArm = new THREE.Mesh(boxGeo, darkFrameMat);
+    shArm.position.set(0.02, 0.28, side * 0.175);
+    shArm.scale.set(0.24, 0.045, 0.05);
+    hsCarriage.add(shArm);
+    const shPad = new THREE.Mesh(boxGeo, padMat);
+    shPad.position.set(0.11, 0.25, side * 0.175);
+    shPad.scale.set(0.20, 0.085, 0.11);
+    hsCarriage.add(shPad);
+    const shGripStem = new THREE.Mesh(cylGeo, brushedMat);
+    shGripStem.position.set(0.19, 0.22, side * 0.22);
+    shGripStem.rotation.x = side * 0.45;
+    shGripStem.scale.set(0.015, 0.12, 0.015);
+    hsCarriage.add(shGripStem);
+    const shGrip = new THREE.Mesh(cylGeo, amberAccentMat);
+    shGrip.position.set(0.20, 0.14, side * 0.24);
+    shGrip.scale.set(0.018, 0.16, 0.018);
+    hsCarriage.add(shGrip);
+  }
+  const hsPlates = addPlatePair(hsCarriage, cylGeo, rubberMat, amberAccentMat, 0.19, 0.052, 0.38);
+  hsPlates.position.set(-0.06, -0.06, 0);
+  hackGroup.add(hsCarriage);
+  hackGroup.visible = false;
+  group.add(hackGroup);
+
+  // 9) Rotary Leg Machine (Leg Extension / Seated Leg Curl / Lying Leg Curl)
+  const legRotaryGroup = new THREE.Group();
+  const lrBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  lrBase.position.set(-0.08, 0.03, 0);
+  lrBase.scale.set(1.32, 0.06, 0.72);
+  lrBase.receiveShadow = true;
+  legRotaryGroup.add(lrBase);
+
+  const lrStack = buildWeightStack(legRotaryGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.14, -0.52, 1.32, 9);
+  lrStack.position.set(-0.14, 0, -0.46);
+
+  const lrPivotPost = new THREE.Mesh(boxGeo, darkFrameMat);
+  const lrCamWheel = new THREE.Mesh(cylGeo, brushedMat);
+  lrCamWheel.rotation.x = Math.PI / 2;
+  const lrCamHub = new THREE.Mesh(cylGeo, amberAccentMat);
+  lrCamHub.rotation.x = Math.PI / 2;
+  const lrLeverArm = new THREE.Mesh(boxGeo, brushedMat);
+  const lrAnklePad = new THREE.Mesh(cylGeo, padMat);
+  lrAnklePad.rotation.x = Math.PI / 2;
+  const lrThighPad = new THREE.Mesh(cylGeo, padMat);
+  lrThighPad.rotation.x = Math.PI / 2;
+  const lrThighArm = new THREE.Mesh(boxGeo, darkFrameMat);
+  const lrHandleL = new THREE.Mesh(cylGeo, amberAccentMat);
+  const lrHandleR = new THREE.Mesh(cylGeo, amberAccentMat);
+  lrHandleL.rotation.z = Math.PI / 2;
+  lrHandleR.rotation.z = Math.PI / 2;
+  legRotaryGroup.add(
+    lrPivotPost,
+    lrCamWheel,
+    lrCamHub,
+    lrLeverArm,
+    lrAnklePad,
+    lrThighPad,
+    lrThighArm,
+    lrHandleL,
+    lrHandleR
+  );
+  legRotaryGroup.visible = false;
+  group.add(legRotaryGroup);
+
+  // 10) Calf Machines (Standing & Seated)
+  const calfStandGroup = new THREE.Group();
+  const csBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  csBase.position.set(-0.14, 0.03, 0);
+  csBase.scale.set(1.06, 0.06, 0.72);
+  calfStandGroup.add(csBase);
+  for (const side of [-1, 1]) {
+    const post = new THREE.Mesh(boxGeo, darkFrameMat);
+    post.position.set(-0.46, 0.96, side * 0.28);
+    post.scale.set(0.08, 1.92, 0.08);
+    calfStandGroup.add(post);
+  }
+  buildWeightStack(calfStandGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.58, 0, 1.60, 10);
+  const csYoke = new THREE.Mesh(boxGeo, brushedMat);
+  const csPadL = new THREE.Mesh(boxGeo, padMat);
+  const csPadR = new THREE.Mesh(boxGeo, padMat);
+  calfStandGroup.add(csYoke, csPadL, csPadR);
+  calfStandGroup.visible = false;
+  group.add(calfStandGroup);
+
+  const calfSitGroup = new THREE.Group();
+  const cseBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  cseBase.position.set(0.06, 0.03, 0);
+  cseBase.scale.set(1.08, 0.06, 0.56);
+  calfSitGroup.add(cseBase);
+  const csePivotPost = new THREE.Mesh(boxGeo, darkFrameMat);
+  csePivotPost.position.set(0.46, 0.34, 0);
+  csePivotPost.scale.set(0.07, 0.62, 0.14);
+  calfSitGroup.add(csePivotPost);
+  const cseLever = new THREE.Mesh(boxGeo, brushedMat);
+  const cseKneePad = new THREE.Mesh(cylGeo, padMat);
+  cseKneePad.rotation.x = Math.PI / 2;
+  const csePlates = addPlatePair(calfSitGroup, cylGeo, rubberMat, amberAccentMat, 0.15, 0.042, 0.22);
+  calfSitGroup.add(cseLever, cseKneePad);
+  calfSitGroup.visible = false;
+  group.add(calfSitGroup);
+
+  // 11) Hip Abductor Machine
+  const abductorGroup = new THREE.Group();
+  const abBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  abBase.position.set(0.0, 0.03, 0);
+  abBase.scale.set(1.12, 0.06, 0.78);
+  abductorGroup.add(abBase);
+  buildWeightStack(abductorGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.52, 0, 1.38, 9);
+  const abArmL = new THREE.Mesh(boxGeo, brushedMat);
+  const abArmR = new THREE.Mesh(boxGeo, brushedMat);
+  const abPadL = new THREE.Mesh(boxGeo, padMat);
+  const abPadR = new THREE.Mesh(boxGeo, padMat);
+  const abFootL = new THREE.Mesh(boxGeo, darkFrameMat);
+  const abFootR = new THREE.Mesh(boxGeo, darkFrameMat);
+  abductorGroup.add(abArmL, abArmR, abPadL, abPadR, abFootL, abFootR);
+  abductorGroup.visible = false;
+  group.add(abductorGroup);
+
+  // 12) Lateral Raise Machine
+  const lateralMachGroup = new THREE.Group();
+  const lmBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  lmBase.position.set(-0.18, 0.03, 0);
+  lmBase.scale.set(0.96, 0.06, 0.72);
+  lateralMachGroup.add(lmBase);
+  buildWeightStack(lateralMachGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.56, 0, 1.48, 8);
+  const lmArmL = new THREE.Mesh(boxGeo, brushedMat);
+  const lmArmR = new THREE.Mesh(boxGeo, brushedMat);
+  const lmPadL = new THREE.Mesh(boxGeo, padMat);
+  const lmPadR = new THREE.Mesh(boxGeo, padMat);
+  const lmHubL = new THREE.Mesh(cylGeo, amberAccentMat);
+  const lmHubR = new THREE.Mesh(cylGeo, amberAccentMat);
+  lmHubL.rotation.z = Math.PI / 2;
+  lmHubR.rotation.z = Math.PI / 2;
+  lateralMachGroup.add(lmArmL, lmArmR, lmPadL, lmPadR, lmHubL, lmHubR);
+  lateralMachGroup.visible = false;
+  group.add(lateralMachGroup);
+
+  // 13) Preacher Curl Frame
+  const preacherGroup = new THREE.Group();
+  const prBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  prBase.position.set(0.06, 0.03, 0);
+  prBase.scale.set(0.86, 0.06, 0.56);
+  preacherGroup.add(prBase);
+  const prMast = new THREE.Mesh(boxGeo, darkFrameMat);
+  const prCatchL = new THREE.Mesh(boxGeo, amberAccentMat);
+  const prCatchR = new THREE.Mesh(boxGeo, amberAccentMat);
+  preacherGroup.add(prMast, prCatchL, prCatchR);
+  preacherGroup.visible = false;
+  group.add(preacherGroup);
+
+  // 14) T-Bar Landmine Row Station
+  const tbarGroup = new THREE.Group();
+  const tbPivot = new THREE.Mesh(boxGeo, amberAccentMat);
+  const tbShaft = new THREE.Mesh(cylGeo, steelMat);
+  const tbPlates = addPlatePair(tbarGroup, cylGeo, rubberMat, amberAccentMat, 0.19, 0.045, 0.18);
+  const tbBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  tbBase.position.set(0.28, 0.025, 0);
+  tbBase.scale.set(1.18, 0.05, 0.52);
+  tbarGroup.add(tbBase, tbPivot, tbShaft);
+  tbarGroup.visible = false;
+  group.add(tbarGroup);
+
+  // 15) 45° Roman Chair (Hyperextension)
+  const romanGroup = new THREE.Group();
+  const rcBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  rcBase.position.set(-0.22, 0.03, 0);
+  rcBase.scale.set(1.06, 0.06, 0.56);
+  romanGroup.add(rcBase);
+  const rcBeam = new THREE.Mesh(boxGeo, darkFrameMat);
+  const rcHipPad = new THREE.Mesh(boxGeo, padMat);
+  const rcFootplate = new THREE.Mesh(boxGeo, brushedMat);
+  const rcAnklePad = new THREE.Mesh(cylGeo, padMat);
+  rcAnklePad.rotation.x = Math.PI / 2;
+  romanGroup.add(rcBeam, rcHipPad, rcFootplate, rcAnklePad);
+  romanGroup.visible = false;
+  group.add(romanGroup);
+
+  // 16) Dual / Single Tall Cable Crossover Towers (up to 2) with Rope / Bar / D-Handle Attachments
+  const towerGroups: {
+    root: THREE.Group;
+    foot: THREE.Mesh;
+    col: THREE.Mesh;
+    plates: THREE.Mesh[];
+    topCap: THREE.Mesh;
+    carriage: THREE.Mesh;
+    pulley: THREE.Mesh;
+    cable: THREE.Mesh;
+    attClip: THREE.Mesh;
+    ropeL: THREE.Mesh;
+    ropeR: THREE.Mesh;
+    ropeStopL: THREE.Mesh;
+    ropeStopR: THREE.Mesh;
+    barMesh: THREE.Mesh;
+    barGripL: THREE.Mesh;
+    barGripR: THREE.Mesh;
+    dStirrup: THREE.Mesh;
+    dGrip: THREE.Mesh;
+  }[] = [];
+  for (let i = 0; i < 2; i++) {
+    const tg = new THREE.Group();
+    const foot = new THREE.Mesh(boxGeo, darkFrameMat);
+    foot.position.set(0, 0.025, 0);
+    foot.scale.set(0.46, 0.05, 0.36);
+    foot.receiveShadow = true;
+    tg.add(foot);
+
+    const col = new THREE.Mesh(boxGeo, darkFrameMat);
+    col.position.set(0, 1.06, 0);
+    col.scale.set(0.085, 2.12, 0.10);
+    col.castShadow = true;
+    tg.add(col);
+
+    // Compact stack plates inside tower rear
+    const plates: THREE.Mesh[] = [];
+    const plateH = 0.06;
+    for (let k = 0; k < 8; k++) {
+      const p = new THREE.Mesh(boxGeo, rubberMat);
+      p.position.set(-0.08, 0.14 + k * 0.075, 0);
+      p.scale.set(0.09, plateH, 0.18);
+      tg.add(p);
+      plates.push(p);
+    }
+
+    const carriage = new THREE.Mesh(boxGeo, brushedMat);
+    carriage.scale.set(0.13, 0.11, 0.13);
+    tg.add(carriage);
+
+    const pulley = new THREE.Mesh(cylGeo, amberAccentMat);
+    pulley.rotation.x = Math.PI / 2;
+    pulley.scale.set(0.055, 0.032, 0.055);
+    tg.add(pulley);
+
+    const topCap = new THREE.Mesh(boxGeo, darkFrameMat);
+    topCap.position.set(-0.03, 2.14, 0);
+    topCap.scale.set(0.24, 0.05, 0.18);
+    tg.add(topCap);
+
+    const cable = new THREE.Mesh(cylGeo, cableMat);
+    const attClip = new THREE.Mesh(boxGeo, brushedMat);
+    attClip.scale.set(0.032, 0.032, 0.032);
+
+    // Triceps / Face-pull / Pullover braided V-rope
+    const ropeL = new THREE.Mesh(cylGeo, rubberMat);
+    const ropeR = new THREE.Mesh(cylGeo, rubberMat);
+    const ropeStopL = new THREE.Mesh(cylGeo, amberAccentMat);
+    const ropeStopR = new THREE.Mesh(cylGeo, amberAccentMat);
+
+    // Straight cable bar
+    const barMesh = new THREE.Mesh(cylGeo, steelMat);
+    const barGripL = new THREE.Mesh(cylGeo, rubberMat);
+    const barGripR = new THREE.Mesh(cylGeo, rubberMat);
+
+    // Single D-handle stirrup + grip
+    const dStirrup = new THREE.Mesh(boxGeo, steelMat);
+    const dGrip = new THREE.Mesh(cylGeo, rubberMat);
+
+    tg.add(
+      cable,
+      attClip,
+      ropeL,
+      ropeR,
+      ropeStopL,
+      ropeStopR,
+      barMesh,
+      barGripL,
+      barGripR,
+      dStirrup,
+      dGrip
+    );
+
+    tg.visible = false;
+    group.add(tg);
+    towerGroups.push({
+      root: tg,
+      foot,
+      col,
+      plates,
+      topCap,
+      carriage,
+      pulley,
+      cable,
+      attClip,
+      ropeL,
+      ropeR,
+      ropeStopL,
+      ropeStopR,
+      barMesh,
+      barGripL,
+      barGripR,
+      dStirrup,
+      dGrip,
+    });
+  }
+
+  // 17) Ab Wheel Roller
+  const abWheelGroup = new THREE.Group();
+  const wheelTire = new THREE.Mesh(cylGeo, rubberMat);
+  wheelTire.rotation.x = Math.PI / 2;
+  wheelTire.scale.set(0.10, 0.055, 0.10);
+  const wheelRim = new THREE.Mesh(cylGeo, amberAccentMat);
+  wheelRim.rotation.x = Math.PI / 2;
+  wheelRim.scale.set(0.062, 0.06, 0.062);
+  const wheelAxle = new THREE.Mesh(cylGeo, steelMat);
+  wheelAxle.rotation.x = Math.PI / 2;
+  wheelAxle.scale.set(0.015, 0.36, 0.015);
+  abWheelGroup.add(wheelTire, wheelRim, wheelAxle);
+  abWheelGroup.visible = false;
+  group.add(abWheelGroup);
+
+  const hideAll = () => {
+    rack.g.visible = false;
+    smith.g.visible = false;
+    leverPressGroup.visible = false;
+    pecDeckGroup.visible = false;
+    latGroup.visible = false;
+    rowStationGroup.visible = false;
+    legPressGroup.visible = false;
+    hackGroup.visible = false;
+    legRotaryGroup.visible = false;
+    calfStandGroup.visible = false;
+    calfSitGroup.visible = false;
+    abductorGroup.visible = false;
+    lateralMachGroup.visible = false;
+    preacherGroup.visible = false;
+    tbarGroup.visible = false;
+    romanGroup.visible = false;
+    abWheelGroup.visible = false;
+    for (const t of towerGroups) t.root.visible = false;
+  };
+
+  const setRackGeometry = (
+    target: typeof rack,
+    rackX: number,
+    width: number,
+    hookY: number,
+    safetyY: number,
+    isSmith: boolean,
+    smithBarX = 0,
+    smithBarY = 1.0
+  ) => {
+    target.g.visible = true;
+    const hw = width * 0.5;
+    const postH = isSmith ? 2.15 : Math.max(1.55, hookY + 0.28);
+    for (let i = 0; i < 2; i++) {
+      const z = (i === 0 ? -1 : 1) * hw;
+      target.uprights[i].position.set(rackX, postH * 0.5, z);
+      target.uprights[i].scale.set(0.075, postH, 0.075);
+
+      target.bases[i].position.set(rackX - 0.14, 0.03, z);
+      target.bases[i].scale.set(0.68, 0.06, 0.09);
+
+      target.hooks[i].position.set(rackX - 0.055, hookY, z);
+      target.hooks[i].scale.set(0.09, 0.05, 0.082);
+
+      if (safetyY > 0.1) {
+        target.safeties[i].visible = true;
+        target.safeties[i].position.set(rackX - 0.30, safetyY, z);
+        target.safeties[i].scale.set(0.56, 0.045, 0.055);
+      } else {
+        target.safeties[i].visible = false;
+      }
+
+      if (isSmith && target.rails[i]) {
+        orientCylinderBetween(
+          target.rails[i],
+          smithBarX,
+          0.06,
+          z,
+          smithBarX,
+          postH,
+          z,
+          0.018
+        );
+      }
+    }
+    target.cross.position.set(rackX, postH - 0.04, 0);
+    target.cross.scale.set(0.065, 0.07, width + 0.08);
+    if (isSmith && target.smithCarriageL && target.smithCarriageR) {
+      target.smithCarriageL.position.set(smithBarX, smithBarY, -hw);
+      target.smithCarriageL.scale.set(0.048, 0.16, 0.048);
+      target.smithCarriageR.position.set(smithBarX, smithBarY, hw);
+      target.smithCarriageR.scale.set(0.048, 0.16, 0.048);
+    }
+  };
+
+  const setVec = (mesh: THREE.Mesh, a: Vec3, b: Vec3, tx: number, tz: number) => {
+    orientBoxBetween(mesh, a.x, a.y, a.z, b.x, b.y, b.z, tx, tz);
+  };
+
+  const update = (machine: MachineProp | undefined) => {
+    hideAll();
+    if (!machine) return;
+
+    switch (machine.kind) {
+      case 'bench_rack':
+        setRackGeometry(rack, machine.rackX, machine.rackWidth, machine.hookY, machine.safetyY, false);
+        break;
+
+      case 'squat_rack':
+        setRackGeometry(rack, machine.rackX, machine.rackWidth, machine.hookY, 0, false);
+        break;
+
+      case 'smith_machine':
+        setRackGeometry(smith, machine.barX, machine.rackWidth, 0.52, 0, true, machine.barX, machine.barY);
+        break;
+
+      case 'chest_press':
+      case 'shoulder_press': {
+        leverPressGroup.visible = true;
+        const isSh = machine.kind === 'shoulder_press';
+        const pivotY = isSh ? 1.88 : 1.78;
+        const pivotX = -0.34;
+        lpTopBoom.position.set(-0.56, pivotY, 0);
+        lpTopBoom.scale.set(0.56, 0.085, 0.24);
+        lpPivotHousing.position.set(pivotX, pivotY, 0);
+        lpPivotHousing.scale.set(0.055, 0.46, 0.055);
+
+        const elbowL = { x: (pivotX + machine.leftHand.x) * 0.5 - 0.18, y: (pivotY + machine.leftHand.y) * 0.5 + 0.12, z: -0.26 };
+        const elbowR = { x: (pivotX + machine.rightHand.x) * 0.5 - 0.18, y: (pivotY + machine.rightHand.y) * 0.5 + 0.12, z: 0.26 };
+        const pL = { x: pivotX, y: pivotY, z: -0.21 };
+        const pR = { x: pivotX, y: pivotY, z: 0.21 };
+
+        setVec(lpUpperL, pL, elbowL, 0.055, 0.045);
+        setVec(lpUpperR, pR, elbowR, 0.055, 0.045);
+        setVec(lpArmL, elbowL, machine.leftHand, 0.045, 0.04);
+        setVec(lpArmR, elbowR, machine.rightHand, 0.045, 0.04);
+
+        lpCamL.position.set(pL.x, pL.y, pL.z);
+        lpCamL.scale.set(0.075, 0.04, 0.075);
+        lpCamR.position.set(pR.x, pR.y, pR.z);
+        lpCamR.scale.set(0.075, 0.04, 0.075);
+
+        lpHandleL.position.set(machine.leftHand.x, machine.leftHand.y, machine.leftHand.z);
+        lpHandleL.rotation.set(Math.PI / 2, 0, 0);
+        lpHandleL.scale.set(0.018, 0.17, 0.018);
+
+        lpHandleR.position.set(machine.rightHand.x, machine.rightHand.y, machine.rightHand.z);
+        lpHandleR.rotation.set(Math.PI / 2, 0, 0);
+        lpHandleR.scale.set(0.018, 0.17, 0.018);
+
+        lpPinL.position.set(elbowL.x, elbowL.y, -0.34);
+        lpPinL.scale.set(0.11, 0.045, 0.11);
+        lpPinR.position.set(elbowR.x, elbowR.y, 0.34);
+        lpPinR.scale.set(0.11, 0.045, 0.11);
+        break;
+      }
+
+      case 'pec_deck': {
+        pecDeckGroup.visible = true;
+        const turretPos: Vec3 = { x: 0.02, y: 1.88, z: 0 };
+        const topL: Vec3 = { x: machine.leftHand.x, y: 1.84, z: machine.leftHand.z };
+        const topR: Vec3 = { x: machine.rightHand.x, y: 1.84, z: machine.rightHand.z };
+        setVec(pdArmL, turretPos, topL, 0.048, 0.048);
+        setVec(pdArmR, turretPos, topR, 0.048, 0.048);
+
+        const botL: Vec3 = { x: machine.leftHand.x, y: machine.leftHand.y - 0.10, z: machine.leftHand.z };
+        const botR: Vec3 = { x: machine.rightHand.x, y: machine.rightHand.y - 0.10, z: machine.rightHand.z };
+        setVec(pdDropL, topL, botL, 0.04, 0.04);
+        setVec(pdDropR, topR, botR, 0.04, 0.04);
+
+        pdGripL.position.set(machine.leftHand.x, machine.leftHand.y, machine.leftHand.z);
+        pdGripL.scale.set(0.018, 0.22, 0.018);
+        pdGripR.position.set(machine.rightHand.x, machine.rightHand.y, machine.rightHand.z);
+        pdGripR.scale.set(0.018, 0.22, 0.018);
+
+        pdPadL.visible = !machine.chestPadFront;
+        pdPadR.visible = !machine.chestPadFront;
+        pdPadL.position.set(machine.leftHand.x - 0.04, machine.leftHand.y - 0.12, machine.leftHand.z);
+        pdPadL.scale.set(0.07, 0.26, 0.09);
+        pdPadR.position.set(machine.rightHand.x - 0.04, machine.rightHand.y - 0.12, machine.rightHand.z);
+        pdPadR.scale.set(0.07, 0.26, 0.09);
+        break;
+      }
+
+      case 'lat_pulldown': {
+        latGroup.visible = true;
+        const pul = machine.pulleyPos;
+        latPulleyTop.position.set(pul.x, pul.y, pul.z);
+        orientCylinderBetween(latTopCable, 0.68, 2.24, 0, pul.x, pul.y, pul.z, 0.006);
+        const barMidX = (machine.barLeft.x + machine.barRight.x) * 0.5;
+        const barMidY = (machine.barLeft.y + machine.barRight.y) * 0.5;
+        orientCylinderBetween(latPullCable, pul.x, pul.y, pul.z, barMidX, barMidY, 0, 0.006);
+        orientCylinderBetween(
+          latBar,
+          machine.barLeft.x,
+          machine.barLeft.y,
+          machine.barLeft.z - 0.09,
+          machine.barRight.x,
+          machine.barRight.y,
+          machine.barRight.z + 0.09,
+          0.016
+        );
+        latBarGripL.position.set(machine.barLeft.x, machine.barLeft.y, machine.barLeft.z);
+        latBarGripL.rotation.set(Math.PI / 2, 0, 0);
+        latBarGripL.scale.set(0.022, 0.14, 0.022);
+        latBarGripR.position.set(machine.barRight.x, machine.barRight.y, machine.barRight.z);
+        latBarGripR.rotation.set(Math.PI / 2, 0, 0);
+        latBarGripR.scale.set(0.022, 0.14, 0.022);
+
+        // Thigh restraint pad holding legs down
+        latThighPost.position.set(machine.kneePos.x + 0.06, machine.kneePos.y * 0.5, 0);
+        latThighPost.scale.set(0.06, machine.kneePos.y + 0.12, 0.06);
+        latThighRoll.position.set(machine.kneePos.x - 0.06, machine.kneePos.y + 0.11, 0);
+        latThighRoll.scale.set(0.072, 0.44, 0.072);
+        break;
+      }
+
+      case 'seated_row': {
+        rowStationGroup.visible = true;
+        const p = machine.pulleyPos;
+        rsPulley.position.set(p.x, p.y, p.z);
+        rsFootplateL.position.set(machine.footPos.x + 0.08, machine.footPos.y + 0.02, -0.17);
+        rsFootplateL.scale.set(0.042, 0.34, 0.21);
+        rsFootplateR.position.set(machine.footPos.x + 0.08, machine.footPos.y + 0.02, 0.17);
+        rsFootplateR.scale.set(0.042, 0.34, 0.21);
+        const midX = (machine.leftHand.x + machine.rightHand.x) * 0.5;
+        const midY = (machine.leftHand.y + machine.rightHand.y) * 0.5;
+        const midZ = (machine.leftHand.z + machine.rightHand.z) * 0.5;
+        const isSingle =
+          Math.hypot(
+            machine.leftHand.x - machine.rightHand.x,
+            machine.leftHand.y - machine.rightHand.y,
+            machine.leftHand.z - machine.rightHand.z
+          ) < 0.04;
+        // Place carabiner/clip slightly ahead of hands toward the pulley for realistic V-handle / D-handle geometry
+        const dx = p.x - midX;
+        const dy = p.y - midY;
+        const dz = p.z - midZ;
+        const dLen = Math.max(0.05, Math.hypot(dx, dy, dz));
+        const clipX = midX + (dx / dLen) * 0.11;
+        const clipY = midY + (dy / dLen) * 0.11;
+        const clipZ = midZ + (dz / dLen) * 0.11;
+        orientCylinderBetween(rsCable, p.x, p.y, p.z, clipX, clipY, clipZ, 0.006);
+        rsClip.position.set(clipX, clipY, clipZ);
+
+        // Left grip (always visible, vertical neutral grip inside palm)
+        rsGripL.visible = true;
+        rsGripL.position.set(machine.leftHand.x, machine.leftHand.y, machine.leftHand.z);
+        rsGripL.scale.set(0.017, 0.13, 0.017);
+        rsGripCapL.visible = true;
+        rsGripCapL.position.set(machine.leftHand.x, machine.leftHand.y + 0.068, machine.leftHand.z);
+        rsGripCapL.scale.set(0.022, 0.014, 0.022);
+        orientCylinderBetween(
+          rsArmL,
+          clipX,
+          clipY,
+          clipZ,
+          machine.leftHand.x,
+          machine.leftHand.y + 0.05,
+          machine.leftHand.z,
+          0.009
+        );
+
+        if (isSingle) {
+          // Single D-handle: bottom strap closes loop back to clip
+          rsGripR.visible = false;
+          rsGripCapR.visible = false;
+          orientCylinderBetween(
+            rsArmR,
+            clipX,
+            clipY,
+            clipZ,
+            machine.leftHand.x,
+            machine.leftHand.y - 0.05,
+            machine.leftHand.z,
+            0.009
+          );
+        } else {
+          // Neutral dual-grip V-handle
+          rsGripR.visible = true;
+          rsGripR.position.set(machine.rightHand.x, machine.rightHand.y, machine.rightHand.z);
+          rsGripR.scale.set(0.017, 0.13, 0.017);
+          rsGripCapR.visible = true;
+          rsGripCapR.position.set(machine.rightHand.x, machine.rightHand.y + 0.068, machine.rightHand.z);
+          rsGripCapR.scale.set(0.022, 0.014, 0.022);
+          orientCylinderBetween(
+            rsArmR,
+            clipX,
+            clipY,
+            clipZ,
+            machine.rightHand.x,
+            machine.rightHand.y + 0.05,
+            machine.rightHand.z,
+            0.009
+          );
+        }
+        break;
+      }
+
+      case 'leg_press_45': {
+        legPressGroup.visible = true;
+        lp45Sled.position.set(machine.footPos.x, machine.footPos.y, 0);
+        break;
+      }
+
+      case 'hack_squat': {
+        hackGroup.visible = true;
+        hsCarriage.position.set(machine.backPos.x, machine.backPos.y, 0);
+        break;
+      }
+
+      case 'leg_rotary': {
+        legRotaryGroup.visible = true;
+        const piv = machine.pivot;
+        const ank = machine.anklePad;
+        const isProne = machine.mode === 'lying_curl';
+
+        lrPivotPost.position.set(piv.x, piv.y * 0.5, -0.26);
+        lrPivotPost.scale.set(0.075, piv.y, 0.065);
+
+        lrCamWheel.position.set(piv.x, piv.y, -0.32);
+        lrCamWheel.scale.set(0.14, 0.04, 0.14);
+        lrCamHub.position.set(piv.x, piv.y, -0.345);
+        lrCamHub.scale.set(0.045, 0.055, 0.045);
+
+        // Articulated rigid steel arm from knee axle directly to padded ankle roller
+        orientBoxBetween(lrLeverArm, piv.x, piv.y, -0.28, ank.x, ank.y, -0.28, 0.042, 0.042);
+        lrAnklePad.position.set(ank.x, ank.y, 0);
+        lrAnklePad.scale.set(0.065, 0.56, 0.065);
+
+        // Lap/thigh hold-down roller on Seated Leg Curl
+        if (machine.mode === 'seated_curl') {
+          lrThighPad.visible = true;
+          lrThighArm.visible = true;
+          lrThighPad.position.set(piv.x - 0.12, piv.y + 0.11, 0);
+          lrThighPad.scale.set(0.068, 0.46, 0.068);
+          orientBoxBetween(lrThighArm, piv.x - 0.24, piv.y + 0.22, -0.24, piv.x - 0.12, piv.y + 0.11, -0.24, 0.04, 0.04);
+        } else {
+          lrThighPad.visible = false;
+          lrThighArm.visible = false;
+        }
+
+        // Side handles (seated beside seat; prone forward under torso pad)
+        lrHandleL.visible = true;
+        lrHandleR.visible = true;
+        if (isProne) {
+          lrHandleL.position.set(machine.seatPos.x + 0.42, machine.seatPos.y - 0.12, -0.23);
+          lrHandleL.scale.set(0.016, 0.22, 0.016);
+          lrHandleR.position.set(machine.seatPos.x + 0.42, machine.seatPos.y - 0.12, 0.23);
+          lrHandleR.scale.set(0.016, 0.22, 0.016);
+        } else {
+          lrHandleL.position.set(machine.seatPos.x + 0.08, machine.seatPos.y + 0.02, -0.26);
+          lrHandleL.scale.set(0.016, 0.28, 0.016);
+          lrHandleR.position.set(machine.seatPos.x + 0.08, machine.seatPos.y + 0.02, 0.26);
+          lrHandleR.scale.set(0.016, 0.28, 0.016);
+        }
+        break;
+      }
+
+      case 'calf_standing': {
+        calfStandGroup.visible = true;
+        const sy = machine.shoulderPos.y + 0.06;
+        csYoke.position.set(machine.shoulderPos.x - 0.22, sy + 0.04, 0);
+        csYoke.scale.set(0.52, 0.065, 0.52);
+        csPadL.position.set(machine.shoulderPos.x, sy, -0.17);
+        csPadL.scale.set(0.24, 0.08, 0.11);
+        csPadR.position.set(machine.shoulderPos.x, sy, 0.17);
+        csPadR.scale.set(0.24, 0.08, 0.11);
+        break;
+      }
+
+      case 'calf_seated': {
+        calfSitGroup.visible = true;
+        const kn = machine.kneePos;
+        cseKneePad.position.set(kn.x - 0.02, kn.y + 0.08, 0);
+        cseKneePad.scale.set(0.068, 0.44, 0.068);
+        orientBoxBetween(cseLever, 0.46, 0.58, 0, kn.x - 0.02, kn.y + 0.09, 0, 0.055, 0.08);
+        csePlates.position.set(kn.x + 0.06, kn.y + 0.08, 0);
+        break;
+      }
+
+      case 'hip_abductor': {
+        abductorGroup.visible = true;
+        const piv: Vec3 = { x: machine.seatPos.x - 0.06, y: machine.seatPos.y - 0.06, z: 0 };
+        setVec(abArmL, piv, machine.kneeLeft, 0.048, 0.048);
+        setVec(abArmR, piv, machine.kneeRight, 0.048, 0.048);
+        abPadL.position.set(machine.kneeLeft.x, machine.kneeLeft.y, machine.kneeLeft.z - 0.055);
+        abPadL.scale.set(0.18, 0.22, 0.065);
+        abPadR.position.set(machine.kneeRight.x, machine.kneeRight.y, machine.kneeRight.z + 0.055);
+        abPadR.scale.set(0.18, 0.22, 0.065);
+        abFootL.position.set(machine.kneeLeft.x + 0.04, 0.16, machine.kneeLeft.z);
+        abFootL.scale.set(0.14, 0.04, 0.10);
+        abFootR.position.set(machine.kneeRight.x + 0.04, 0.16, machine.kneeRight.z);
+        abFootR.scale.set(0.14, 0.04, 0.10);
+        break;
+      }
+
+      case 'lateral_machine': {
+        lateralMachGroup.visible = true;
+        const shL: Vec3 = { x: machine.seatPos.x - 0.02, y: 1.04, z: -0.26 };
+        const shR: Vec3 = { x: machine.seatPos.x - 0.02, y: 1.04, z: 0.26 };
+        lmHubL.position.set(shL.x, shL.y, shL.z);
+        lmHubL.scale.set(0.06, 0.05, 0.06);
+        lmHubR.position.set(shR.x, shR.y, shR.z);
+        lmHubR.scale.set(0.06, 0.05, 0.06);
+        setVec(lmArmL, shL, machine.elbowLeft, 0.04, 0.04);
+        setVec(lmArmR, shR, machine.elbowRight, 0.04, 0.04);
+        lmPadL.position.set(machine.elbowLeft.x, machine.elbowLeft.y, machine.elbowLeft.z - 0.045);
+        lmPadL.scale.set(0.14, 0.10, 0.06);
+        lmPadR.position.set(machine.elbowRight.x, machine.elbowRight.y, machine.elbowRight.z + 0.045);
+        lmPadR.scale.set(0.14, 0.10, 0.06);
+        break;
+      }
+
+      case 'preacher_frame': {
+        preacherGroup.visible = true;
+        orientBoxBetween(
+          prMast,
+          machine.seatPos.x + 0.34,
+          0.06,
+          0,
+          machine.padCenter.x,
+          machine.padCenter.y - 0.02,
+          0,
+          0.07,
+          0.07
+        );
+        prCatchL.position.set(machine.padCenter.x + 0.18, machine.barY, -0.20);
+        prCatchL.scale.set(0.06, 0.04, 0.04);
+        prCatchR.position.set(machine.padCenter.x + 0.18, machine.barY, 0.20);
+        prCatchR.scale.set(0.06, 0.04, 0.04);
+        break;
+      }
+
+      case 'tbar_row': {
+        tbarGroup.visible = true;
+        tbPivot.position.set(machine.pivotX, 0.07, 0);
+        tbPivot.scale.set(0.12, 0.09, 0.12);
+        orientCylinderBetween(
+          tbShaft,
+          machine.pivotX,
+          0.07,
+          0,
+          machine.barCenter.x,
+          machine.barCenter.y,
+          0,
+          0.022
+        );
+        tbPlates.position.set(
+          THREE.MathUtils.lerp(machine.pivotX, machine.barCenter.x, 0.86),
+          THREE.MathUtils.lerp(0.07, machine.barCenter.y, 0.86),
+          0
+        );
+        break;
+      }
+
+      case 'roman_chair': {
+        romanGroup.visible = true;
+        orientBoxBetween(
+          rcBeam,
+          machine.footPos.x,
+          0.12,
+          0,
+          machine.hipPad.x,
+          machine.hipPad.y - 0.05,
+          0,
+          0.08,
+          0.08
+        );
+        rcHipPad.position.set(machine.hipPad.x, machine.hipPad.y, 0);
+        rcHipPad.rotation.z = -0.78;
+        rcHipPad.scale.set(0.24, 0.085, 0.44);
+        rcFootplate.position.set(machine.footPos.x - 0.04, 0.10, 0);
+        rcFootplate.rotation.z = 0.78;
+        rcFootplate.scale.set(0.32, 0.045, 0.48);
+        rcAnklePad.position.set(machine.footPos.x + 0.08, 0.24, 0);
+        rcAnklePad.scale.set(0.06, 0.48, 0.06);
+        break;
+      }
+
+      case 'cable_towers': {
+        for (let i = 0; i < towerGroups.length; i++) {
+          const tg = towerGroups[i];
+          const spec = machine.towers[i];
+          if (!spec) {
+            tg.root.visible = false;
+            continue;
+          }
+          tg.root.visible = true;
+          tg.carriage.position.set(spec.x, spec.pulleyY, spec.z);
+          tg.pulley.position.set(spec.x, spec.pulleyY, spec.z);
+          tg.foot.position.set(spec.x, 0.025, spec.z);
+          tg.col.position.set(spec.x, 1.06, spec.z);
+          for (let k = 0; k < tg.plates.length; k++) {
+            tg.plates[k].position.set(spec.x - 0.09, 0.14 + k * 0.075, spec.z);
+          }
+          tg.topCap.position.set(spec.x - 0.03, 2.14, spec.z);
+
+          // Reset attachment visibility
+          tg.attClip.visible = false;
+          tg.ropeL.visible = false;
+          tg.ropeR.visible = false;
+          tg.ropeStopL.visible = false;
+          tg.ropeStopR.visible = false;
+          tg.barMesh.visible = false;
+          tg.barGripL.visible = false;
+          tg.barGripR.visible = false;
+          tg.dStirrup.visible = false;
+          tg.dGrip.visible = false;
+
+          if (spec.target) {
+            tg.cable.visible = true;
+            const att = spec.attachment;
+            const endPt = att?.apex ?? spec.target;
+            orientCylinderBetween(
+              tg.cable,
+              spec.x,
+              spec.pulleyY,
+              spec.z,
+              endPt.x,
+              endPt.y,
+              endPt.z,
+              0.006
+            );
+
+            if (att) {
+              tg.attClip.visible = true;
+              tg.attClip.position.set(endPt.x, endPt.y, endPt.z);
+
+              if (att.kind === 'rope') {
+                // Thick braided V-rope splitting from carabiner apex to each hand + amber rubber end-stoppers
+                const dxL = att.left.x - endPt.x;
+                const dyL = att.left.y - endPt.y;
+                const dzL = att.left.z - endPt.z;
+                const lenL = Math.max(0.04, Math.hypot(dxL, dyL, dzL));
+                const endLX = att.left.x + (dxL / lenL) * 0.045;
+                const endLY = att.left.y + (dyL / lenL) * 0.045;
+                const endLZ = att.left.z + (dzL / lenL) * 0.045;
+
+                const dxR = att.right.x - endPt.x;
+                const dyR = att.right.y - endPt.y;
+                const dzR = att.right.z - endPt.z;
+                const lenR = Math.max(0.04, Math.hypot(dxR, dyR, dzR));
+                const endRX = att.right.x + (dxR / lenR) * 0.045;
+                const endRY = att.right.y + (dyR / lenR) * 0.045;
+                const endRZ = att.right.z + (dzR / lenR) * 0.045;
+
+                tg.ropeL.visible = true;
+                tg.ropeR.visible = true;
+                tg.ropeStopL.visible = true;
+                tg.ropeStopR.visible = true;
+                orientCylinderBetween(tg.ropeL, endPt.x, endPt.y, endPt.z, endLX, endLY, endLZ, 0.016);
+                orientCylinderBetween(tg.ropeR, endPt.x, endPt.y, endPt.z, endRX, endRY, endRZ, 0.016);
+                orientCylinderBetween(
+                  tg.ropeStopL,
+                  endLX - (dxL / lenL) * 0.015,
+                  endLY - (dyL / lenL) * 0.015,
+                  endLZ - (dzL / lenL) * 0.015,
+                  endLX + (dxL / lenL) * 0.025,
+                  endLY + (dyL / lenL) * 0.025,
+                  endLZ + (dzL / lenL) * 0.025,
+                  0.030
+                );
+                orientCylinderBetween(
+                  tg.ropeStopR,
+                  endRX - (dxR / lenR) * 0.015,
+                  endRY - (dyR / lenR) * 0.015,
+                  endRZ - (dzR / lenR) * 0.015,
+                  endRX + (dxR / lenR) * 0.025,
+                  endRY + (dyR / lenR) * 0.025,
+                  endRZ + (dzR / lenR) * 0.025,
+                  0.030
+                );
+              } else if (att.kind === 'bar') {
+                tg.barMesh.visible = true;
+                tg.barGripL.visible = true;
+                tg.barGripR.visible = true;
+                orientCylinderBetween(
+                  tg.barMesh,
+                  att.left.x,
+                  att.left.y,
+                  att.left.z - 0.06,
+                  att.right.x,
+                  att.right.y,
+                  att.right.z + 0.06,
+                  0.014
+                );
+                tg.barGripL.position.set(att.left.x, att.left.y, att.left.z);
+                tg.barGripL.rotation.set(Math.PI / 2, 0, 0);
+                tg.barGripL.scale.set(0.020, 0.11, 0.020);
+                tg.barGripR.position.set(att.right.x, att.right.y, att.right.z);
+                tg.barGripR.rotation.set(Math.PI / 2, 0, 0);
+                tg.barGripR.scale.set(0.020, 0.11, 0.020);
+              } else if (att.kind === 'd_handle') {
+                const hand = att.left;
+                const ddx = spec.x - hand.x;
+                const ddy = spec.pulleyY - hand.y;
+                const ddz = spec.z - hand.z;
+                const dl = Math.max(0.05, Math.hypot(ddx, ddy, ddz));
+                const stirrupX = hand.x + (ddx / dl) * 0.055;
+                const stirrupY = hand.y + (ddy / dl) * 0.055;
+                const stirrupZ = hand.z + (ddz / dl) * 0.055;
+                tg.attClip.position.set(stirrupX, stirrupY, stirrupZ);
+                orientCylinderBetween(tg.cable, spec.x, spec.pulleyY, spec.z, stirrupX, stirrupY, stirrupZ, 0.006);
+                tg.dStirrup.visible = true;
+                orientBoxBetween(tg.dStirrup, hand.x, hand.y, hand.z, stirrupX, stirrupY, stirrupZ, 0.016, 0.09);
+                tg.dGrip.visible = true;
+                tg.dGrip.position.set(hand.x, hand.y, hand.z);
+                tg.dGrip.scale.set(0.017, 0.12, 0.017);
+              }
+            }
+          } else {
+            tg.cable.visible = false;
+          }
+        }
+        break;
+      }
+
+      case 'ab_wheel': {
+        abWheelGroup.visible = true;
+        abWheelGroup.position.set(machine.center.x, 0.10, machine.center.z);
+        break;
+      }
+    }
+  };
+
+  return {
+    group,
+    update,
+    dispose: () => {
+      brushedMat.dispose();
+    },
+  };
+}

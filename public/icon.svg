@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0A0D12" />
+  <rect x="28" y="28" width="456" height="456" rx="72" fill="#11161F" stroke="#F59E0B" stroke-opacity="0.35" stroke-width="6" />
+  <!-- Calibrated Barbell Plate Emblem -->
+  <g fill="#F59E0B">
+    <rect x="108" y="168" width="38" height="176" rx="10" />
+    <rect x="156" y="196" width="28" height="120" rx="8" fill="#F1F5F9" />
+    <rect x="366" y="168" width="38" height="176" rx="10" />
+    <rect x="328" y="196" width="28" height="120" rx="8" fill="#F1F5F9" />
+    <rect x="184" y="242" width="144" height="28" rx="6" fill="#F1F5F9" />
+  </g>
+  <text x="256" y="422" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="68" letter-spacing="10" fill="#F1F5F9">FERRO</text>
+</svg>

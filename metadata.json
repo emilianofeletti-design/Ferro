@@ -1,0 +1,6 @@
+{
+  "name": "FERRO — Logbook Palestra & Periodizzazione",
+  "description": "Logbook offline per la palestra con tracciamento carichi, timer di recupero, libreria esercizi biomeccanica, volumi diretti e indiretti e periodizzazione mesocicli in locale.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

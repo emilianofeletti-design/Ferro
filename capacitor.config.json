@@ -1,0 +1,12 @@
+{
+  "appId": "com.ferro.logbook",
+  "appName": "FERRO",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#0A0D12",
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

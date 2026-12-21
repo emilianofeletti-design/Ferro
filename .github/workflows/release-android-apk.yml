@@ -1,0 +1,102 @@
+name: Build & Release Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versione release (es. 1.0.0)'
+        required: true
+        default: '1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determina versione release
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ github.event.inputs.version }}"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          VERSION_CODE=$(echo "$VERSION" | awk -F. '{ printf "%d", ($1 * 10000) + ($2 * 100) + $3 }')
+          echo "version_code=${VERSION_CODE:-10000}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Aggiorna APP_VERSION nel sorgente
+        run: |
+          node -e "
+            const fs = require('fs');
+            const v = '${{ steps.meta.outputs.version }}';
+            const updater = fs.readFileSync('src/lib/updater.ts', 'utf8')
+              .replace(/export const APP_VERSION = '[^']+';/, \"export const APP_VERSION = '\" + v + \"';\");
+            fs.writeFileSync('src/lib/updater.ts', updater);
+          "
+
+      - name: Installa dipendenze e compila web bundle
+        env:
+          VITE_GITHUB_REPO: ${{ github.repository }}
+        run: |
+          npm install
+          npm run build
+
+      - name: Genera progetto Android con Capacitor
+        run: |
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Imposta versionName e versionCode su Android
+        run: |
+          node -e "
+            const fs = require('fs');
+            const p = 'android/app/build.gradle';
+            let g = fs.readFileSync(p, 'utf8');
+            g = g.replace(/versionCode\s+\d+/, 'versionCode ${{ steps.meta.outputs.version_code }}');
+            g = g.replace(/versionName\s+\"[^\"]+\"/, 'versionName \"${{ steps.meta.outputs.version }}\"');
+            fs.writeFileSync(p, g);
+          "
+
+      - name: Compila APK Android con Gradle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "../FERRO-v${{ steps.meta.outputs.version }}.apk"
+
+      - name: Pubblica GitHub Release con APK (auto-aggiornamento in-app)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: FERRO v${{ steps.meta.outputs.version }}
+          generate_release_notes: true
+          files: |
+            FERRO-v${{ steps.meta.outputs.version }}.apk

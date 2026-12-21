@@ -1,0 +1,147 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-canvas: var(--ferro-canvas);
+  --color-surface: var(--ferro-surface);
+  --color-surface-alt: var(--ferro-surface-alt);
+  --color-elevated: var(--ferro-elevated);
+  --color-elevated-hover: var(--ferro-elevated-hover);
+  --color-ink: var(--ferro-ink);
+  --color-ink-2: var(--ferro-ink-2);
+  --color-ink-muted: var(--ferro-ink-muted);
+  --color-line: var(--ferro-line);
+  --color-line-strong: var(--ferro-line-strong);
+}
+
+@layer base {
+  :root {
+    --font-display: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Architectural Stone Light Palette */
+    --ferro-canvas: #F4F5F7;
+    --ferro-surface: #FFFFFF;
+    --ferro-surface-alt: #ECEEF2;
+    --ferro-elevated: #E4E7ED;
+    --ferro-elevated-hover: #D8DCE5;
+    --ferro-ink: #0E1116;
+    --ferro-ink-2: #2D3542;
+    --ferro-ink-muted: #5C6675;
+    --ferro-line: rgba(14, 17, 22, 0.09);
+    --ferro-line-strong: rgba(14, 17, 22, 0.18);
+    --ferro-scroll-track: #ECEEF2;
+    --ferro-scroll-thumb: #C6CCD6;
+    --ferro-scroll-hover: #9AA3B2;
+    --ferro-chart-grid: rgba(14, 17, 22, 0.08);
+    --ferro-chart-tick: #5C6675;
+    --ferro-chart-tooltip-bg: #FFFFFF;
+    --ferro-chart-tooltip-border: rgba(14, 17, 22, 0.14);
+    --ferro-card-shadow: 0 1px 2px rgba(14, 17, 22, 0.04), 0 8px 24px -16px rgba(14, 17, 22, 0.12);
+    --ferro-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .dark {
+    /* Obsidian Graphite Iron Dark Palette */
+    --ferro-canvas: #08090C;
+    --ferro-surface: #0F1218;
+    --ferro-surface-alt: #0B0D12;
+    --ferro-elevated: #161B24;
+    --ferro-elevated-hover: #1E2531;
+    --ferro-ink: #F4F6F9;
+    --ferro-ink-2: #CBD2DC;
+    --ferro-ink-muted: #8490A3;
+    --ferro-line: rgba(255, 255, 255, 0.075);
+    --ferro-line-strong: rgba(255, 255, 255, 0.145);
+    --ferro-scroll-track: #08090C;
+    --ferro-scroll-thumb: #202632;
+    --ferro-scroll-hover: #333D4F;
+    --ferro-chart-grid: rgba(255, 255, 255, 0.055);
+    --ferro-chart-tick: #8490A3;
+    --ferro-chart-tooltip-bg: #10141C;
+    --ferro-chart-tooltip-border: rgba(255, 255, 255, 0.14);
+    --ferro-card-shadow: 0 12px 32px -20px rgba(0, 0, 0, 0.85);
+    --ferro-specular: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--ferro-canvas);
+    color: var(--ferro-ink);
+    color-scheme: light;
+    overscroll-behavior-y: none;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--ferro-canvas);
+    color: var(--ferro-ink);
+    letter-spacing: 0.005em;
+    overscroll-behavior-y: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.ferro-panel {
+  box-shadow: var(--ferro-specular), var(--ferro-card-shadow);
+}
+
+.safe-pt {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-pb {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Custom sleek themed scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ferro-scroll-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ferro-scroll-thumb);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ferro-scroll-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

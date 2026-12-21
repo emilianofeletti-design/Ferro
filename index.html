@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>FERRO — Logbook Palestra &amp; Periodizzazione</title>
+    <meta name="description" content="Logbook offline per la palestra con tracciamento carichi, timer di recupero, libreria esercizi biomeccanica, volumi diretti e indiretti e periodizzazione mesocicli." />
+    <meta property="og:title" content="FERRO — Logbook Palestra &amp; Periodizzazione" />
+    <meta property="og:description" content="Logbook offline per la palestra con tracciamento carichi, timer di recupero, libreria esercizi biomeccanica, volumi diretti e indiretti e periodizzazione mesocicli." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#08090C" />
+    <script>
+      (function () {
+        try {
+          var raw = window.localStorage.getItem('ferro_logbook_offline_v1');
+          var theme = 'dark';
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.profile && parsed.profile.theme === 'light') {
+              theme = 'light';
+            }
+          }
+          var isDark = theme !== 'light';
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', isDark ? '#08090C' : '#F4F5F7');
+        } catch (e) {}
+      })();
+    </script>
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="FERRO" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-canvas text-ink antialiased selection:bg-amber-500/30 selection:text-ink">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
