@@ -218,18 +218,22 @@ function GymAppShell() {
   }, []);
 
   const runUpdateCheck = useCallback(
-    async (repoOverride?: string) => {
+    async (repoOverride?: string, silent = false) => {
       const targetRepo = (repoOverride ?? store.githubRepo).trim();
       if (!targetRepo) return;
       setCheckingUpdate(true);
       setUpdateError(null);
       try {
-        const res = await checkGitHubApkUpdate(targetRepo, lang);
-        setUpdateInfo(res);
+        const res = await checkGitHubApkUpdate(targetRepo, lang, { silent });
+        if (res) {
+          setUpdateInfo(res);
+        }
       } catch (err) {
-        setUpdateError(
-          err instanceof Error ? err.message : 'GitHub Releases check failed.'
-        );
+        if (!silent) {
+          setUpdateError(
+            err instanceof Error ? err.message : 'GitHub Releases check failed.'
+          );
+        }
       } finally {
         setCheckingUpdate(false);
       }
@@ -241,7 +245,7 @@ function GymAppShell() {
   useEffect(() => {
     if (!store.autoCheckUpdates || !store.githubRepo.trim()) return;
     if (typeof navigator !== 'undefined' && !navigator.onLine) return;
-    runUpdateCheck(store.githubRepo);
+    runUpdateCheck(store.githubRepo, true);
   }, [store.autoCheckUpdates, store.githubRepo, runUpdateCheck]);
 
   // Workout elapsed stopwatch (timestamp-based, immune to mobile tab sleep)

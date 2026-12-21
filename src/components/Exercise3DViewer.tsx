@@ -167,7 +167,7 @@ export const Exercise3DViewer: React.FC<Exercise3DViewerProps> = ({
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     container.appendChild(renderer.domElement);
 
     const onContextLost = (e: Event) => {
@@ -192,7 +192,7 @@ export const Exercise3DViewer: React.FC<Exercise3DViewerProps> = ({
     keyLight.position.set(2.8, 4.2, 3.2);
     if (!isSoftwareGl) {
       keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.mapSize.set(512, 512);
       keyLight.shadow.camera.near = 0.5;
       keyLight.shadow.camera.far = 12;
       keyLight.shadow.camera.left = -2.2;
@@ -263,19 +263,34 @@ export const Exercise3DViewer: React.FC<Exercise3DViewerProps> = ({
     });
     ro.observe(container);
 
+    let loopStarted = false;
+    const startLoop = () => {
+      if (disposed || loopStarted) return;
+      loopStarted = true;
+      lastTime = performance.now();
+      if (isSoftwareGl) {
+        frameId = window.setTimeout(tick, 16);
+      } else {
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+
     if (!isAnatomyAtlasReady()) setLoading(true);
     setLoadError(null);
     loadAnatomyAtlasCache()
-      .then((cache) => {
+      .then(async (cache) => {
         if (disposed) return;
         rig = createAnatomyAtlasRig(cache);
         scene.add(rig.root);
         const firstPose = solveExercisePose3D(exerciseRef.current, phaseRef.current);
         updateAnatomyAtlasRig(rig, firstPose, exerciseRef.current, 'ecorche', null);
-        if (!isSoftwareGl) {
-          renderer.compile(scene, camera);
+        if (!isSoftwareGl && typeof renderer.compileAsync === 'function') {
+          await renderer.compileAsync(scene, camera);
         }
+        if (disposed) return;
         setLoading(false);
+        // Yield once before kicking off rAF so initial pipeline compilation never blocks a rAF frame
+        frameId = window.setTimeout(startLoop, 0);
       })
       .catch((err) => {
         if (disposed) return;
@@ -380,12 +395,6 @@ export const Exercise3DViewer: React.FC<Exercise3DViewerProps> = ({
         frameId = requestAnimationFrame(tick);
       }
     };
-
-    if (isSoftwareGl) {
-      frameId = window.setTimeout(tick, 16);
-    } else {
-      frameId = requestAnimationFrame(tick);
-    }
 
     return () => {
       disposed = true;

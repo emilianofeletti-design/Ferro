@@ -128,8 +128,9 @@ interface GitHubReleaseResponse {
 
 export async function checkGitHubApkUpdate(
   repoInput: string,
-  lang: Language = 'it'
-): Promise<GitHubReleaseUpdate> {
+  lang: Language = 'it',
+  options?: { silent?: boolean }
+): Promise<GitHubReleaseUpdate | null> {
   const msg = UPDATER_MESSAGES[lang] || UPDATER_MESSAGES.it;
   const slug = normalizeRepoSlug(repoInput);
   if (!slug || !/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(slug)) {
@@ -145,7 +146,9 @@ export async function checkGitHubApkUpdate(
 
   let res: Response;
   try {
-    res = await fetch(`https://api.github.com/repos/${slug}/releases/latest`, {
+    // Query /releases?per_page=1 instead of /releases/latest:
+    // GitHub returns HTTP 200 [] when no releases exist yet (avoiding noisy 404 console errors).
+    res = await fetch(`https://api.github.com/repos/${slug}/releases?per_page=1`, {
       headers: {
         Accept: 'application/vnd.github+json',
       },
@@ -161,6 +164,7 @@ export async function checkGitHubApkUpdate(
   }
 
   if (res.status === 404) {
+    if (options?.silent) return null;
     throw new Error(msg.notFound(slug));
   }
   if (res.status === 403 || res.status === 429) {
@@ -170,7 +174,13 @@ export async function checkGitHubApkUpdate(
     throw new Error(msg.httpError(res.status));
   }
 
-  const data = (await res.json()) as GitHubReleaseResponse;
+  const list = (await res.json()) as GitHubReleaseResponse[];
+  const data = Array.isArray(list) ? list[0] : undefined;
+  if (!data) {
+    if (options?.silent) return null;
+    throw new Error(msg.notFound(slug));
+  }
+
   const rawTag = data.tag_name || APP_VERSION;
   const latestVersion = rawTag.replace(/^v/i, '');
   const apkAsset =
