@@ -523,8 +523,8 @@ export const EXERCISE_MISTAKES: Record<Language, Record<string, ExerciseMistake[
     ],
     ex_hanging_leg_raise: [
       {
-        mistake: 'Fermarsi a 90° senza arrotolare il bacino (lavorano solo i flessori d’anca)',
-        fix: 'Solleva il bacino verso le costole in retroversione nella parte finale per reclutare davvero il retto addominale.',
+        mistake: 'Fermare le gambe a 90° con busto dritto e senza retroversione del bacino (lavora quasi solo l’ileopsoas)',
+        fix: 'Superati i 90° continua a far salire le gambe portando il bacino in retroversione e arricciando il tratto lombare verso lo sterno per attivare davvero il retto addominale.',
       },
       {
         mistake: 'Dondolare avanti e indietro usando l’inerzia',
@@ -1058,8 +1058,8 @@ export const EXERCISE_MISTAKES: Record<Language, Record<string, ExerciseMistake[
     ],
     ex_hanging_leg_raise: [
       {
-        mistake: 'Stopping legs at 90° without curling the pelvis (hip flexors only)',
-        fix: 'Posteriorly tilt and curl your pelvis up toward your ribs at the top to truly work the abs.',
+        mistake: 'Stopping legs at 90° with a rigid torso and no posterior pelvic tilt (works almost only the iliopsoas)',
+        fix: 'Past 90°, keep lifting the legs while posteriorly tilting the pelvis and curling the lower torso toward the ribs to truly shorten the rectus abdominis.',
       },
       {
         mistake: 'Swinging back and forth using momentum',
@@ -1593,8 +1593,8 @@ export const EXERCISE_MISTAKES: Record<Language, Record<string, ExerciseMistake[
     ],
     ex_hanging_leg_raise: [
       {
-        mistake: 'Frenar a 90° sin enrollar la pelvis (trabajan solo flexores de cadera)',
-        fix: 'Enrolla la pelvis hacia las costillas al final de la subida para activar el recto abdominal.',
+        mistake: 'Frenar las piernas a 90° con el torso recto y sin retroversión pélvica (trabaja casi solo el iliopsoas)',
+        fix: 'Pasados los 90° sigue elevando las piernas llevando la pelvis en retroversión y enrollando la zona lumbar hacia el esternón para activar el recto abdominal.',
       },
       {
         mistake: 'Balancearse hacia delante y atrás por inercia',
@@ -2128,8 +2128,8 @@ export const EXERCISE_MISTAKES: Record<Language, Record<string, ExerciseMistake[
     ],
     ex_hanging_leg_raise: [
       {
-        mistake: 'S’arrêter à 90° sans enrouler le bassin (fléchisseurs de hanche seuls)',
-        fix: 'Enroulez activement le bassin vers les côtes en haut du mouvement pour recruter les abdos.',
+        mistake: 'Arrêter les jambes à 90° avec le buste figé sans rétroversion du bassin (travaille presque uniquement l’iliopsoas)',
+        fix: 'Au-delà de 90°, continuez à monter les jambes en basculant le bassin en rétroversion et en enroulant le bas du buste vers les côtes pour contracter les abdominaux.',
       },
       {
         mistake: 'Se balancer d’avant en arrière avec l’élan',

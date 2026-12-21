@@ -31,7 +31,7 @@ import type {
   TemplateExerciseItem,
   WorkoutTemplate,
 } from '../types/gym';
-import { normalizeSearchText } from '../utils/analytics';
+import { matchesSearchQuery } from '../utils/analytics';
 import { NumericInput } from './NumericInput';
 
 const SUPERSET_GROUPS = ['', 'A', 'B', 'C', 'D'] as const;
@@ -107,20 +107,18 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
   }, [filterByPlace, places, activePlaceId]);
 
   const filteredExercises = useMemo(() => {
-    const q = normalizeSearchText(exSearch);
     return exercises.filter((e) => {
       if (activePlaceEquipment && !activePlaceEquipment.has(e.equipment)) return false;
       if (exMuscleFilter !== 'ALL' && e.primaryMuscle !== exMuscleFilter) return false;
-      if (!q) return true;
-      const haystack = normalizeSearchText(
-        [
-          e.name,
-          tm(e.primaryMuscle),
-          ...e.secondaryMuscles.map((m) => tm(m)),
-          te(e.equipment),
-        ].join(' ')
-      );
-      return haystack.includes(q);
+      if (!exSearch.trim()) return true;
+      const haystack = [
+        e.name,
+        e.id.replace(/^ex_/, '').replace(/_/g, ' '),
+        tm(e.primaryMuscle),
+        ...e.secondaryMuscles.map((m) => tm(m)),
+        te(e.equipment),
+      ].join(' ');
+      return matchesSearchQuery(haystack, exSearch);
     });
   }, [exercises, activePlaceEquipment, exSearch, exMuscleFilter, tm, te]);
 

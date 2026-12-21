@@ -486,6 +486,9 @@ export interface AnatomyAtlasRig {
   // Synchronized gym props
   barGroup: THREE.Group;
   barShaft: THREE.Mesh;
+  ezBarGroup: THREE.Group;
+  ezSleeveL: THREE.Mesh;
+  ezSleeveR: THREE.Mesh;
   plateL: THREE.Mesh;
   plateR: THREE.Mesh;
   ringL: THREE.Mesh;
@@ -645,12 +648,80 @@ export function createAnatomyAtlasRig(cache: AnatomyAtlasCache): AnatomyAtlasRig
     metalness: 0.85,
   });
 
-  // 1) Barbell Assembly
+  // 1) Barbell Assembly (Straight Olympic Bar + Cambered W-Shaped EZ-Curl Bar)
   const barGroup = new THREE.Group();
   const barShaft = new THREE.Mesh(cylGeo, steelMat);
   barShaft.rotation.x = Math.PI / 2;
   barShaft.castShadow = true;
   barGroup.add(barShaft);
+
+  // Cambered W-shaped EZ-Curl Bar (angled ergonomic grip zones at z = ±0.175m, ~25.2° slope)
+  const ezBarGroup = new THREE.Group();
+  ezBarGroup.visible = false;
+  const ezCurve = new THREE.CatmullRomCurve3(
+    [
+      new THREE.Vector3(0.0, 0, -0.36),
+      new THREE.Vector3(0.0, 0, -0.315),
+      new THREE.Vector3(-0.04, 0, -0.26),
+      new THREE.Vector3(-0.02, 0, -0.2175),
+      new THREE.Vector3(0.0, 0, -0.175),
+      new THREE.Vector3(0.02, 0, -0.1325),
+      new THREE.Vector3(0.04, 0, -0.09),
+      new THREE.Vector3(-0.026, 0, 0.0),
+      new THREE.Vector3(0.04, 0, 0.09),
+      new THREE.Vector3(0.02, 0, 0.1325),
+      new THREE.Vector3(0.0, 0, 0.175),
+      new THREE.Vector3(-0.02, 0, 0.2175),
+      new THREE.Vector3(-0.04, 0, 0.26),
+      new THREE.Vector3(0.0, 0, 0.315),
+      new THREE.Vector3(0.0, 0, 0.36),
+    ],
+    false,
+    'centripetal',
+    0.25
+  );
+  const ezTubeGeo = new THREE.TubeGeometry(ezCurve, 72, 0.015, 14, false);
+  const ezShaftMesh = new THREE.Mesh(ezTubeGeo, steelMat);
+  ezShaftMesh.castShadow = true;
+  ezBarGroup.add(ezShaftMesh);
+
+  // Knurled satin-steel grip sleeves aligned along the two ~25.2° ergonomic grip segments
+  const ezUpAxis = new THREE.Vector3(0, 1, 0);
+  const ezGripDirL = new THREE.Vector3(0.08, 0, 0.17).normalize();
+  const ezGripL = new THREE.Mesh(cylGeo, cableMat);
+  ezGripL.position.set(0, 0, -0.175);
+  ezGripL.quaternion.setFromUnitVectors(ezUpAxis, ezGripDirL);
+  ezGripL.scale.set(0.0163, 0.128, 0.0163);
+  ezBarGroup.add(ezGripL);
+
+  const ezGripDirR = new THREE.Vector3(-0.08, 0, 0.17).normalize();
+  const ezGripR = new THREE.Mesh(cylGeo, cableMat);
+  ezGripR.position.set(0, 0, 0.175);
+  ezGripR.quaternion.setFromUnitVectors(ezUpAxis, ezGripDirR);
+  ezGripR.scale.set(0.0163, 0.128, 0.0163);
+  ezBarGroup.add(ezGripR);
+
+  // Machined Olympic sleeve collars at z = ±0.355m
+  for (const side of [-1, 1]) {
+    const collar = new THREE.Mesh(cylGeo, darkFrameMat);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.set(0, 0, side * 0.355);
+    collar.scale.set(0.031, 0.022, 0.031);
+    ezBarGroup.add(collar);
+  }
+
+  // Thick Olympic rotating weight sleeves extending outward from z = ±0.36m
+  const ezSleeveL = new THREE.Mesh(cylGeo, steelMat);
+  ezSleeveL.rotation.x = Math.PI / 2;
+  ezSleeveL.castShadow = true;
+  ezBarGroup.add(ezSleeveL);
+
+  const ezSleeveR = new THREE.Mesh(cylGeo, steelMat);
+  ezSleeveR.rotation.x = Math.PI / 2;
+  ezSleeveR.castShadow = true;
+  ezBarGroup.add(ezSleeveR);
+
+  barGroup.add(ezBarGroup);
 
   const plateL = new THREE.Mesh(cylGeo, rubberMat);
   plateL.rotation.x = Math.PI / 2;
@@ -768,6 +839,9 @@ export function createAnatomyAtlasRig(cache: AnatomyAtlasCache): AnatomyAtlasRig
     interactiveMeshes,
     barGroup,
     barShaft,
+    ezBarGroup,
+    ezSleeveL,
+    ezSleeveR,
     plateL,
     plateR,
     ringL,
@@ -789,6 +863,7 @@ export function createAnatomyAtlasRig(cache: AnatomyAtlasCache): AnatomyAtlasRig
     machinesRig,
     dispose: () => {
       machinesRig.dispose();
+      ezTubeGeo.dispose();
       cylGeo.dispose();
       boxGeo.dispose();
       steelMat.dispose();
@@ -1012,7 +1087,9 @@ export function updateAnatomyAtlasRig(
     shoulder: Vec3,
     elbow: Vec3,
     wrist: Vec3,
-    outDbAxis: THREE.Vector3
+    outDbAxis: THREE.Vector3,
+    handDirOverride?: Vec3,
+    palmDirOverride?: Vec3
   ) => {
     _vTmp1.set(elbow.x - shoulder.x, elbow.y - shoulder.y, elbow.z - shoulder.z);
     if (_vTmp1.lengthSq() < 1e-6) _vTmp1.set(0, -1, 0);
@@ -1045,29 +1122,75 @@ export function updateAnatomyAtlasRig(
 
     // Negative palmDir.z denotes symmetric INWARD palms (Right shoulder.z >= 0 -> -Z, Left shoulder.z < 0 -> +Z)
     const sideMidSign = shoulder.z >= 0 ? 1 : -1;
-    const pAbsX = Math.abs(pose.palmDir.x);
-    const pAbsZ = Math.abs(pose.palmDir.z);
+    const pDir = palmDirOverride ?? pose.palmDir;
+    const pAbsX = Math.abs(pDir.x);
+    const pAbsZ = Math.abs(pDir.z);
     _vFwd.crossVectors(_torsoRight, _vTmp3);
-    _foreAnt.crossVectors(_torsoUp, _vTmp3);
-    _vFwd.addScaledVector(_foreAnt, 0.25);
+    const fwdMag = _vFwd.length();
+    if (fwdMag < 0.35) {
+      _foreAnt.crossVectors(_torsoUp, _vTmp3);
+      _vFwd.addScaledVector(_foreAnt, (0.35 - fwdMag) * 1.6);
+    }
     if (_vFwd.lengthSq() > 1e-6) _vFwd.normalize();
     else _vFwd.copy(_torsoAnt);
+
+    if (handDirOverride) {
+      // Planted extended wrist (e.g., push-up floor hand, bench dip hand, one-arm row support hand):
+      // forearm anterior stays aligned with anatomical elbow crease (_vFwd) while palm faces pDir
+      // and fingers extend flat along handDirOverride across the support surface!
+      _foreAnt.copy(_vFwd);
+      _handAnt.set(pDir.x, pDir.y, pDir.z * sideMidSign);
+      if (_handAnt.lengthSq() > 1e-6) _handAnt.normalize();
+      else _handAnt.set(0, -1, 0);
+      outDbAxis.crossVectors(_handAnt, _vTmp3);
+      if (outDbAxis.lengthSq() < 1e-6) outDbAxis.set(0, 0, 1);
+      else outDbAxis.normalize();
+
+      const safeProx = Math.min(0.032, fLen * 0.20);
+      const actualWrist: Vec3 = {
+        x: wrist.x - _vTmp3.x * safeProx,
+        y: wrist.y - _vTmp3.y * safeProx,
+        z: wrist.z - _vTmp3.z * safeProx,
+      };
+      setBone(fArmIdx, elbow, actualWrist, _foreAnt, 1.0, 1.0);
+
+      // Project handDirOverride orthogonal to palm normal so palm lies truly flat on surface
+      const hDirLen = Math.hypot(handDirOverride.x, handDirOverride.y, handDirOverride.z) || 1;
+      let hdx = handDirOverride.x / hDirLen;
+      let hdy = handDirOverride.y / hDirLen;
+      let hdz = handDirOverride.z / hDirLen;
+      const hdDot = hdx * _handAnt.x + hdy * _handAnt.y + hdz * _handAnt.z;
+      hdx -= _handAnt.x * hdDot;
+      hdy -= _handAnt.y * hdDot;
+      hdz -= _handAnt.z * hdDot;
+      const hdNorm = Math.hypot(hdx, hdy, hdz) || 1;
+      hdx /= hdNorm;
+      hdy /= hdNorm;
+      hdz /= hdNorm;
+      const handTip: Vec3 = {
+        x: actualWrist.x + hdx * 0.115,
+        y: actualWrist.y + hdy * 0.115,
+        z: actualWrist.z + hdz * 0.115,
+      };
+      setBone(handIdx, actualWrist, handTip, _handAnt, 0.94, 0.94, 0.85);
+      return;
+    }
 
     if (pAbsZ < 0.01 && pAbsX > 0.7) {
       // Sagittal/pronated/supinated grips rotate continuously with the forearm around
       // the elbow hinge (_torsoRight) so wrists never snap 90°-180° when crossing ±X.
-      const palmSign = pose.palmDir.x >= 0 ? 1 : -1;
+      const palmSign = pDir.x >= 0 ? 1 : -1;
       _handAnt.copy(_vFwd).multiplyScalar(palmSign);
-    } else if (Math.abs(pose.palmDir.y) < 0.3 && pAbsX > 0.01) {
-      // Continuous pronation-neutral-supination twist (e.g. Arnold Press)
+    } else if (Math.abs(pDir.y) < 0.3 && (pAbsX > 0.01 || pAbsZ > 0.01)) {
+      // Continuous pronation-neutral-supination twist (e.g. Arnold Press) without mid-rotation branch jump
       _handAnt.set(
-        _vFwd.x * pose.palmDir.x,
-        _vFwd.y * pose.palmDir.x + pose.palmDir.y,
-        _vFwd.z * pose.palmDir.x + pose.palmDir.z * sideMidSign
+        _vFwd.x * pDir.x,
+        _vFwd.y * pDir.x + pDir.y,
+        _vFwd.z * pDir.x + pDir.z * sideMidSign
       );
       _handAnt.addScaledVector(_vTmp3, -_handAnt.dot(_vTmp3));
     } else {
-      _handAnt.set(pose.palmDir.x, pose.palmDir.y, pose.palmDir.z * sideMidSign);
+      _handAnt.set(pDir.x, pDir.y, pDir.z * sideMidSign);
       const hProj = _handAnt.dot(_vTmp3);
       _handAnt.addScaledVector(_vTmp3, -hProj);
       if (_handAnt.lengthSq() < 0.02) {
@@ -1082,21 +1205,24 @@ export function updateAnatomyAtlasRig(
     if (outDbAxis.lengthSq() < 1e-6) outDbAxis.set(0, 0, 1);
     else outDbAxis.normalize();
 
-    const safeProx = Math.min(0.04, fLen * 0.24);
+    // Seat gripped bar/dumbbell directly inside the cupped palm (not behind the knuckles/dorsum):
+    // dorsum sits behind the handle (-_handAnt), palm wraps around it, thumb & fingers curl cleanly over the handle!
+    const safeProx = Math.min(0.044, fLen * 0.24);
+    const gripBackOff = 0.020;
     const actualWrist: Vec3 = {
-      x: wrist.x - _vTmp3.x * safeProx,
-      y: wrist.y - _vTmp3.y * safeProx,
-      z: wrist.z - _vTmp3.z * safeProx,
+      x: wrist.x - _vTmp3.x * safeProx - _handAnt.x * gripBackOff,
+      y: wrist.y - _vTmp3.y * safeProx - _handAnt.y * gripBackOff,
+      z: wrist.z - _vTmp3.z * safeProx - _handAnt.z * gripBackOff,
     };
     _foreAnt.copy(_handAnt);
     setBone(fArmIdx, elbow, actualWrist, _foreAnt, 1.0, 1.0);
 
     const handTip: Vec3 = {
-      x: wrist.x + _vTmp3.x * 0.036 + _handAnt.x * 0.022,
-      y: wrist.y + _vTmp3.y * 0.036 + _handAnt.y * 0.022,
-      z: wrist.z + _vTmp3.z * 0.036 + _handAnt.z * 0.022,
+      x: wrist.x + _vTmp3.x * 0.036 - _handAnt.x * 0.008,
+      y: wrist.y + _vTmp3.y * 0.036 - _handAnt.y * 0.008,
+      z: wrist.z + _vTmp3.z * 0.036 - _handAnt.z * 0.008,
     };
-    setBone(handIdx, actualWrist, handTip, _handAnt, 0.94, 0.94, 0.58);
+    setBone(handIdx, actualWrist, handTip, _handAnt, 0.94, 0.94, 0.62);
   };
 
   const armL = swapLR
@@ -1105,6 +1231,10 @@ export function updateAnatomyAtlasRig(
   const armR = swapLR
     ? { shoulder: pose.shoulders.left, elbow: pose.elbows.left, wrist: pose.wrists.left }
     : { shoulder: pose.shoulders.right, elbow: pose.elbows.right, wrist: pose.wrists.right };
+  const handDirL = swapLR ? pose.handDir?.right : pose.handDir?.left;
+  const handDirR = swapLR ? pose.handDir?.left : pose.handDir?.right;
+  const palmOvL = swapLR ? pose.palmDirOverride?.right : pose.palmDirOverride?.left;
+  const palmOvR = swapLR ? pose.palmDirOverride?.left : pose.palmDirOverride?.right;
 
   updateArm(
     BONE.UPPER_ARM_L,
@@ -1113,7 +1243,9 @@ export function updateAnatomyAtlasRig(
     armL.shoulder,
     armL.elbow,
     armL.wrist,
-    swapLR ? _dbAxisPoseR : _dbAxisPoseL
+    swapLR ? _dbAxisPoseR : _dbAxisPoseL,
+    handDirL,
+    palmOvL
   );
   updateArm(
     BONE.UPPER_ARM_R,
@@ -1122,7 +1254,9 @@ export function updateAnatomyAtlasRig(
     armR.shoulder,
     armR.elbow,
     armR.wrist,
-    swapLR ? _dbAxisPoseL : _dbAxisPoseR
+    swapLR ? _dbAxisPoseL : _dbAxisPoseR,
+    handDirR,
+    palmOvR
   );
 
   rig.skeleton.update();
@@ -1130,13 +1264,45 @@ export function updateAnatomyAtlasRig(
   // 4) Update Synchronized Gym Apparatus Props
   const app = pose.apparatus;
 
-  // Barbell
+  // Barbell (Straight Olympic Bar or Cambered W-Shaped EZ-Curl Bar)
   if (app.barbell) {
     rig.barGroup.visible = true;
     rig.barGroup.position.set(app.barbell.center.x, app.barbell.center.y, app.barbell.center.z);
     const hl = app.barbell.halfLength;
-    rig.barShaft.scale.set(0.015, hl * 2, 0.015);
-    const pz = Math.max(0.18, hl - 0.13);
+    const isEz = app.barbell.style === 'ez';
+    rig.barShaft.visible = !isEz;
+    rig.ezBarGroup.visible = isEz;
+    let pz: number;
+    if (isEz) {
+      const sleeveStart = 0.36;
+      const sleeveLen = Math.max(0.16, hl - sleeveStart);
+      const sleeveMid = sleeveStart + sleeveLen * 0.5;
+      rig.ezSleeveL.position.set(0, 0, -sleeveMid);
+      rig.ezSleeveL.scale.set(0.023, sleeveLen, 0.023);
+      rig.ezSleeveR.position.set(0, 0, sleeveMid);
+      rig.ezSleeveR.scale.set(0.023, sleeveLen, 0.023);
+      // Roll the W-camber continuously with the average forearm anterior plane (_vFwd)
+      // so the angled ~25° grips stay locked inside both semi-supinated / semi-pronated palms
+      _vTmp1.set(
+        (pose.wrists.left.x - pose.elbows.left.x + (pose.wrists.right.x - pose.elbows.right.x)) * 0.5,
+        (pose.wrists.left.y - pose.elbows.left.y + (pose.wrists.right.y - pose.elbows.right.y)) * 0.5,
+        0
+      );
+      if (_vTmp1.lengthSq() > 1e-6) {
+        _vTmp1.normalize();
+        _vFwd.crossVectors(_torsoRight, _vTmp1);
+        // Semi-pronated grips (skullcrusher, palmDir.x < 0) have thumbs inside/forward (+_vFwd);
+        // semi-supinated grips (curls, palmDir.x > 0) have thumbs outside/upward (-_vFwd inner slope)
+        const camberSign = pose.palmDir.x < 0 ? 1 : -1;
+        rig.ezBarGroup.rotation.z = Math.atan2(_vFwd.y * camberSign, _vFwd.x * camberSign);
+      } else {
+        rig.ezBarGroup.rotation.z = 0;
+      }
+      pz = Math.max(sleeveStart + 0.055, hl - 0.1);
+    } else {
+      rig.barShaft.scale.set(0.015, hl * 2, 0.015);
+      pz = Math.max(0.18, hl - 0.13);
+    }
     rig.plateL.position.set(0, 0, -pz);
     rig.plateL.scale.set(app.barbell.plateRadius, app.barbell.plateThickness, app.barbell.plateRadius);
     rig.plateR.position.set(0, 0, pz);
@@ -1286,8 +1452,9 @@ export function updateAnatomyAtlasRig(
     }
   }
 
-  // Composite 3D gym machine
-  rig.machinesRig.update(app.machine);
+  // Composite 3D gym machine (with synchronized animated weight-stack lift!)
+  const stackLift01 = THREE.MathUtils.clamp(1 - pose.telemetry.stretchFactor, 0, 1);
+  rig.machinesRig.update(app.machine, stackLift01);
 
   // 5) Display Mode & Dynamic Muscle Illumination (Primary 1.0x vs Auxiliary 0.5x)
   const primaryAtlasSet = new Set(FERRO_MUSCLE_TO_ATLAS_GROUPS[exercise.primaryMuscle] ?? []);

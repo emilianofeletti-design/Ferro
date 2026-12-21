@@ -38,7 +38,7 @@ import {
   computeWeeklyMuscleVolumes,
   computeWeeklyTrend,
   formatDuration,
-  normalizeSearchText,
+  matchesSearchQuery,
 } from '../utils/analytics';
 import { computeMonthlyRecap } from '../utils/calculators';
 import { formatTonnage, formatTonnageNumber, formatWeight } from '../utils/units';
@@ -132,14 +132,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   }, [workouts]);
 
   const filteredWorkouts = useMemo(() => {
-    const q = normalizeSearchText(historySearch);
-    if (!q) return workouts;
+    if (!historySearch.trim()) return workouts;
     return workouts.filter((w) => {
       const exNames = w.entries
         .map((e) => exerciseMap.get(e.exerciseId)?.name ?? e.exerciseName)
         .join(' ');
-      const haystack = normalizeSearchText(`${w.title} ${w.notes} ${exNames}`);
-      return haystack.includes(q);
+      return matchesSearchQuery(`${w.title} ${w.notes} ${exNames}`, historySearch);
     });
   }, [workouts, historySearch, exerciseMap]);
 

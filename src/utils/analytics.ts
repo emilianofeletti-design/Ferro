@@ -7,14 +7,29 @@ import type {
 } from '../types/gym';
 
 /**
- * Accent/diacritic-insensitive search normalizer for IT / EN / ES / FR strings.
+ * Accent/diacritic and punctuation-insensitive search normalizer for IT / EN / ES / FR strings.
+ * Strips parentheses, slashes, hyphens, degree symbols, and extra spaces so queries like
+ * "panca scott ez", "stacco rdl", or "leg press 45" match names containing "(RDL)" or "45°".
  */
 export function normalizeSearchText(value: string): string {
   return (value || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
     .trim();
+}
+
+/**
+ * Token-based search matcher: returns true when every word in `query` appears anywhere in
+ * `haystack` regardless of parentheses, punctuation, accents, or intermediate words.
+ */
+export function matchesSearchQuery(haystack: string, query: string): boolean {
+  const normQ = normalizeSearchText(query);
+  if (!normQ) return true;
+  const normHay = normalizeSearchText(haystack);
+  const tokens = normQ.split(' ').filter(Boolean);
+  return tokens.every((token) => normHay.includes(token));
 }
 
 /**

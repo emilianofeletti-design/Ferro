@@ -623,10 +623,10 @@ function resolveBarbellCollisions(pose: ExercisePose3D, arch: string) {
           dir = rawDir.x * rawDir.x + rawDir.y * rawDir.y > 1e-6 ? v3(rawDir.x, rawDir.y, 0) : v3(1, 0, 0);
         }
         dir = norm(dir);
-        // Compute exact shift along `dir` needed to reach `reqR` clearance
+        // Compute exact shift along `dir` needed to reach `reqR` clearance (smooth, no popping!)
         const proj = Math.max(0, dot(rawDir, dir));
         const shiftLen = Math.max(pen + 0.002, reqR - proj + 0.002);
-        pushVec = mul(dir, Math.min(shiftLen, pen + 0.06));
+        pushVec = mul(dir, Math.min(shiftLen, pen + 0.012));
       }
     }
 
@@ -735,35 +735,32 @@ function resolveMachineClearance(pose: ExercisePose3D) {
   if (!m) return;
 
   if (m.kind === 'leg_rotary') {
-    // Position ankle roller flush against the shin surface (NEVER centered inside the bone!)
+    // Position ankle roller flush against the shin surface (NEVER centered inside the bone or flipping across it!).
+    // In XY plane with right-hand rule:
+    //   n1 = (-shinDir.y,  shinDir.x, 0) is ALWAYS anterior (same side as toes) for extension/seated/lying curl.
+    //   n2 = ( shinDir.y, -shinDir.x, 0) is ALWAYS posterior (calf/Achilles) for seated_curl and lying_curl.
     const kneeMid = lerpP(pose.knees.left, pose.knees.right, 0.5);
     const ankleMid = lerpP(pose.ankles.left, pose.ankles.right, 0.5);
     const shinDir = norm(sub(ankleMid, kneeMid));
     const shinPt = lerpP(kneeMid, ankleMid, 0.84);
-    // In XY plane, perpendicular vectors to shinDir are (-y, x) and (y, -x)
-    const n1 = v3(-shinDir.y, shinDir.x, 0);
-    const n2 = v3(shinDir.y, -shinDir.x, 0);
-    // Extension pushes anterior shin (+X/+Y); Seated & Lying Curl pull posterior shin (-X / +Y for prone)
-    let targetN: Vec3;
-    if (m.mode === 'extension') {
-      targetN = n1.x + n1.y * 0.5 >= n2.x + n2.y * 0.5 ? n1 : n2;
-    } else if (m.mode === 'lying_curl') {
-      targetN = n1.y - n1.x * 0.4 >= n2.y - n2.x * 0.4 ? n1 : n2;
-    } else {
-      targetN = n1.x <= n2.x ? n1 : n2;
-    }
-    const padOffset = ATLAS_BODY_RADII.shinRadius + ATLAS_BODY_RADII.anklePadRadius - 0.008;
+    const targetN: Vec3 =
+      m.mode === 'extension'
+        ? v3(-shinDir.y, shinDir.x, 0)
+        : v3(shinDir.y, -shinDir.x, 0);
+    const padOffset = ATLAS_BODY_RADII.shinRadius + ATLAS_BODY_RADII.anklePadRadius - 0.002;
     m.anklePad = v3(shinPt.x + targetN.x * padOffset, shinPt.y + targetN.y * padOffset, 0);
     return;
   }
 
   if (m.kind === 'roman_chair') {
-    // Keep hip pad flush against the front/bottom surface of the pelvis & upper thighs
-    const d = len(sub(pose.pelvisCenter, m.hipPad));
-    const minDist = ATLAS_BODY_RADII.pelvisAnt + 0.036;
-    if (d < minDist) {
-      const pushDir = norm(v3(-0.65, -0.76, 0));
-      m.hipPad = add(pose.pelvisCenter, mul(pushDir, minDist));
+    // Keep split hip/thigh pads strictly flush against the ANTERIOR-INFERIOR thigh surface (never piercing)
+    const ang = m.legAngleRad ?? 0.736;
+    const legDown = v3(Math.sin(ang), -Math.cos(ang), 0);
+    const thighMid = lerpP(lerpP(pose.hips.left, pose.hips.right, 0.5), lerpP(pose.knees.left, pose.knees.right, 0.5), 0.2);
+    const minDist = ATLAS_BODY_RADII.thighRadius + 0.044;
+    const curProj = dot(sub(m.hipPad, thighMid), legDown);
+    if (curProj < minDist) {
+      m.hipPad = add(thighMid, mul(legDown, minDist));
     }
     return;
   }
@@ -953,9 +950,27 @@ export function auditPoseCollisions(pose: ExercisePose3D): CollisionIssue[] {
     }
   }
   if (m?.kind === 'roman_chair') {
-    const d = len(sub(pose.pelvisCenter, m.hipPad));
-    if (d < 0.10) {
-      issues.push({ category: 'machine', part: 'pelvis', target: 'hipPad', penCm: +((0.12 - d) * 100).toFixed(1) });
+    const thighRes = closestPointsSegSeg(
+      v3(m.hipPad.x, m.hipPad.y, -0.22),
+      v3(m.hipPad.x, m.hipPad.y, 0.22),
+      pose.hips.right,
+      pose.knees.right
+    );
+    const pen = ATLAS_BODY_RADII.thighRadius + 0.044 - thighRes.dist;
+    if (pen > 0.015) {
+      issues.push({ category: 'machine', part: 'thighR', target: 'hipPad', penCm: +(pen * 100).toFixed(1) });
+    }
+    if (m.anklePad) {
+      const shinRes = closestPointsSegSeg(
+        v3(m.anklePad.x, m.anklePad.y, -0.22),
+        v3(m.anklePad.x, m.anklePad.y, 0.22),
+        pose.knees.right,
+        pose.ankles.right
+      );
+      const shinPen = ATLAS_BODY_RADII.shinRadius + 0.054 - shinRes.dist;
+      if (shinPen > 0.015) {
+        issues.push({ category: 'machine', part: 'shinR', target: 'anklePad', penCm: +(shinPen * 100).toFixed(1) });
+      }
     }
   }
   if (m?.kind === 'lat_pulldown') {

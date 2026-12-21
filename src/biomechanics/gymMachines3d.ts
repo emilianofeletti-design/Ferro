@@ -12,8 +12,14 @@ export interface GymMachineMaterials {
 
 export interface GymMachinesRig {
   group: THREE.Group;
-  update: (machine: MachineProp | undefined) => void;
+  update: (machine: MachineProp | undefined, stackLift01?: number) => void;
   dispose: () => void;
+}
+
+interface WeightStackRig {
+  group: THREE.Group;
+  movingGroup: THREE.Group;
+  maxLift: number;
 }
 
 // Pre-allocated scratch objects (zero GC per frame)
@@ -76,7 +82,7 @@ function buildWeightStack(
   z: number,
   height = 1.48,
   plateCount = 10
-) {
+): WeightStackRig {
   const stack = new THREE.Group();
   stack.position.set(x, 0, z);
 
@@ -95,22 +101,39 @@ function buildWeightStack(
     rod.scale.set(0.008, height - 0.06, 0.008);
     stack.add(rod);
   }
-  // Stacked rubberized cast-iron plates
+
+  // Stacked rubberized cast-iron plates: bottom unused plates stay seated, upper selected plates + pin lift!
   const plateH = 0.068;
   const gap = 0.016;
+  const selectedIdx = Math.max(2, Math.floor(plateCount * 0.42));
+  const movingGroup = new THREE.Group();
+
   for (let i = 0; i < plateCount; i++) {
     const p = new THREE.Mesh(boxGeo, rubberMat);
     p.position.set(0, 0.10 + i * (plateH + gap), 0);
     p.scale.set(0.11, plateH, 0.25);
     p.castShadow = true;
-    stack.add(p);
+    if (i < selectedIdx) {
+      stack.add(p);
+    } else {
+      movingGroup.add(p);
+    }
   }
-  // Amber selector pin on middle plate
+  // Amber selector pin inserted into bottom selected plate (rides with movingGroup)
   const pin = new THREE.Mesh(cylGeo, amberAccentMat);
   pin.rotation.z = Math.PI / 2;
-  pin.position.set(0.072, 0.10 + 4 * (plateH + gap), 0);
-  pin.scale.set(0.011, 0.055, 0.011);
-  stack.add(pin);
+  pin.position.set(0.072, 0.10 + selectedIdx * (plateH + gap), 0);
+  pin.scale.set(0.012, 0.06, 0.012);
+  movingGroup.add(pin);
+
+  // Top head-plate chrome collar that travels smoothly along the guide rods
+  const topPlateY = 0.10 + (plateCount - 1) * (plateH + gap);
+  const headPlate = new THREE.Mesh(boxGeo, steelMat);
+  headPlate.position.set(0, topPlateY + plateH * 0.62, 0);
+  headPlate.scale.set(0.095, 0.024, 0.23);
+  movingGroup.add(headPlate);
+
+  stack.add(movingGroup);
 
   // Base foot & top cap
   const base = new THREE.Mesh(boxGeo, darkFrameMat);
@@ -124,8 +147,9 @@ function buildWeightStack(
   cap.scale.set(0.18, 0.04, 0.34);
   stack.add(cap);
 
+  const maxLift = Math.max(0.20, Math.min(0.42, height - (topPlateY + plateH * 0.75) - 0.06));
   parent.add(stack);
-  return stack;
+  return { group: stack, movingGroup, maxLift };
 }
 
 function addPlatePair(
@@ -255,7 +279,7 @@ export function createGymMachinesRig(
   lpPivotHousing.rotation.x = Math.PI / 2;
   leverPressGroup.add(lpPivotHousing);
 
-  buildWeightStack(leverPressGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.96, 0, 1.54, 10);
+  const leverStack = buildWeightStack(leverPressGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.96, 0, 1.54, 10);
 
   const lpArmL = new THREE.Mesh(boxGeo, brushedMat);
   const lpArmR = new THREE.Mesh(boxGeo, brushedMat);
@@ -292,7 +316,7 @@ export function createGymMachinesRig(
   pdTower.castShadow = true;
   pecDeckGroup.add(pdTower);
 
-  buildWeightStack(pecDeckGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.74, 0, 1.62, 11);
+  const pecStack = buildWeightStack(pecDeckGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.74, 0, 1.62, 11);
 
   const pdBoom = new THREE.Mesh(boxGeo, darkFrameMat);
   pdBoom.position.set(-0.24, 1.94, 0);
@@ -330,7 +354,7 @@ export function createGymMachinesRig(
   latTower.castShadow = true;
   latGroup.add(latTower);
 
-  buildWeightStack(latGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, 0.85, 0, 1.72, 12);
+  const latStack = buildWeightStack(latGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, 0.85, 0, 1.72, 12);
 
   const latBoom = new THREE.Mesh(boxGeo, darkFrameMat);
   latBoom.position.set(0.36, 2.24, 0);
@@ -353,10 +377,46 @@ export function createGymMachinesRig(
   const latBar = new THREE.Mesh(cylGeo, steelMat);
   const latBarGripL = new THREE.Mesh(cylGeo, rubberMat);
   const latBarGripR = new THREE.Mesh(cylGeo, rubberMat);
+  // Dedicated parallel neutral-grip V-bar / MAG attachment for ex_lat_machine_neutra
+  const latNeuClip = new THREE.Mesh(boxGeo, amberAccentMat);
+  latNeuClip.scale.set(0.036, 0.044, 0.036);
+  const latNeuYokeL = new THREE.Mesh(cylGeo, steelMat);
+  const latNeuYokeR = new THREE.Mesh(cylGeo, steelMat);
+  const latNeuCross = new THREE.Mesh(cylGeo, steelMat);
+  const latNeuGripL = new THREE.Mesh(cylGeo, amberAccentMat);
+  const latNeuGripR = new THREE.Mesh(cylGeo, amberAccentMat);
+  latNeuGripL.rotation.z = Math.PI / 2;
+  latNeuGripR.rotation.z = Math.PI / 2;
+  const latNeuCapFL = new THREE.Mesh(cylGeo, brushedMat);
+  const latNeuCapRL = new THREE.Mesh(cylGeo, brushedMat);
+  const latNeuCapFR = new THREE.Mesh(cylGeo, brushedMat);
+  const latNeuCapRR = new THREE.Mesh(cylGeo, brushedMat);
+  latNeuCapFL.rotation.z = Math.PI / 2;
+  latNeuCapRL.rotation.z = Math.PI / 2;
+  latNeuCapFR.rotation.z = Math.PI / 2;
+  latNeuCapRR.rotation.z = Math.PI / 2;
   const latThighPost = new THREE.Mesh(boxGeo, brushedMat);
   const latThighRoll = new THREE.Mesh(cylGeo, padMat);
   latThighRoll.rotation.x = Math.PI / 2;
-  latGroup.add(latTopCable, latPullCable, latBar, latBarGripL, latBarGripR, latThighPost, latThighRoll);
+  latGroup.add(
+    latTopCable,
+    latPullCable,
+    latBar,
+    latBarGripL,
+    latBarGripR,
+    latNeuClip,
+    latNeuYokeL,
+    latNeuYokeR,
+    latNeuCross,
+    latNeuGripL,
+    latNeuGripR,
+    latNeuCapFL,
+    latNeuCapRL,
+    latNeuCapFR,
+    latNeuCapRR,
+    latThighPost,
+    latThighRoll
+  );
   latGroup.visible = false;
   group.add(latGroup);
 
@@ -373,7 +433,7 @@ export function createGymMachinesRig(
   rsTower.scale.set(0.11, 2.10, 0.14);
   rowStationGroup.add(rsTower);
 
-  buildWeightStack(rowStationGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, 1.24, 0, 1.62, 11);
+  const rowStack = buildWeightStack(rowStationGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, 1.24, 0, 1.62, 11);
 
   const rsFootplateL = new THREE.Mesh(boxGeo, brushedMat);
   const rsFootplateR = new THREE.Mesh(boxGeo, brushedMat);
@@ -530,8 +590,7 @@ export function createGymMachinesRig(
   lrBase.receiveShadow = true;
   legRotaryGroup.add(lrBase);
 
-  const lrStack = buildWeightStack(legRotaryGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.14, -0.52, 1.32, 9);
-  lrStack.position.set(-0.14, 0, -0.46);
+  const lrStack = buildWeightStack(legRotaryGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.14, -0.46, 1.32, 9);
 
   const lrPivotPost = new THREE.Mesh(boxGeo, darkFrameMat);
   const lrCamWheel = new THREE.Mesh(cylGeo, brushedMat);
@@ -574,7 +633,7 @@ export function createGymMachinesRig(
     post.scale.set(0.08, 1.92, 0.08);
     calfStandGroup.add(post);
   }
-  buildWeightStack(calfStandGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.58, 0, 1.60, 10);
+  const calfStandStack = buildWeightStack(calfStandGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.58, 0, 1.60, 10);
   const csYoke = new THREE.Mesh(boxGeo, brushedMat);
   const csPadL = new THREE.Mesh(boxGeo, padMat);
   const csPadR = new THREE.Mesh(boxGeo, padMat);
@@ -605,7 +664,7 @@ export function createGymMachinesRig(
   abBase.position.set(0.0, 0.03, 0);
   abBase.scale.set(1.12, 0.06, 0.78);
   abductorGroup.add(abBase);
-  buildWeightStack(abductorGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.52, 0, 1.38, 9);
+  const abductorStack = buildWeightStack(abductorGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.52, 0, 1.38, 9);
   const abArmL = new THREE.Mesh(boxGeo, brushedMat);
   const abArmR = new THREE.Mesh(boxGeo, brushedMat);
   const abPadL = new THREE.Mesh(boxGeo, padMat);
@@ -622,7 +681,7 @@ export function createGymMachinesRig(
   lmBase.position.set(-0.18, 0.03, 0);
   lmBase.scale.set(0.96, 0.06, 0.72);
   lateralMachGroup.add(lmBase);
-  buildWeightStack(lateralMachGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.56, 0, 1.48, 8);
+  const lateralStack = buildWeightStack(lateralMachGroup, boxGeo, cylGeo, darkFrameMat, rubberMat, steelMat, amberAccentMat, -0.56, 0, 1.48, 8);
   const lmArmL = new THREE.Mesh(boxGeo, brushedMat);
   const lmArmR = new THREE.Mesh(boxGeo, brushedMat);
   const lmPadL = new THREE.Mesh(boxGeo, padMat);
@@ -648,39 +707,143 @@ export function createGymMachinesRig(
   preacherGroup.visible = false;
   group.add(preacherGroup);
 
-  // 14) T-Bar Landmine Row Station
+  // 14) T-Bar Row Station (Landmine T-Bar w/ front-loaded coaxial plates & V-handle, OR Commercial 45° Chest-Supported T-Bar Machine)
   const tbarGroup = new THREE.Group();
+  const tbBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  const tbBaseRailL = new THREE.Mesh(boxGeo, darkFrameMat);
+  const tbBaseRailR = new THREE.Mesh(boxGeo, darkFrameMat);
+  const tbFootBracket = new THREE.Mesh(boxGeo, darkFrameMat);
+  const tbFootL = new THREE.Mesh(boxGeo, brushedMat);
+  const tbFootR = new THREE.Mesh(boxGeo, brushedMat);
+  const tbPadPost = new THREE.Mesh(boxGeo, darkFrameMat);
+  const tbChestPad = new THREE.Mesh(boxGeo, padMat);
   const tbPivot = new THREE.Mesh(boxGeo, amberAccentMat);
   const tbShaft = new THREE.Mesh(cylGeo, steelMat);
-  const tbPlates = addPlatePair(tbarGroup, cylGeo, rubberMat, amberAccentMat, 0.19, 0.045, 0.18);
-  const tbBase = new THREE.Mesh(boxGeo, darkFrameMat);
-  tbBase.position.set(0.28, 0.025, 0);
-  tbBase.scale.set(1.18, 0.05, 0.52);
-  tbarGroup.add(tbBase, tbPivot, tbShaft);
+  const tbHandleCollar = new THREE.Mesh(cylGeo, darkFrameMat);
+  const tbYokeArmL = new THREE.Mesh(boxGeo, brushedMat);
+  const tbYokeArmR = new THREE.Mesh(boxGeo, brushedMat);
+  const tbHandleStemL = new THREE.Mesh(cylGeo, steelMat);
+  const tbHandleStemR = new THREE.Mesh(cylGeo, steelMat);
+  const tbHandleGripL = new THREE.Mesh(cylGeo, amberAccentMat);
+  const tbHandleGripR = new THREE.Mesh(cylGeo, amberAccentMat);
+  // Coaxial plate stack loaded cleanly onto the FRONT sleeve (Landmine T-Bar Row)
+  const tbPlateGroup = new THREE.Group();
+  for (let pi = 0; pi < 2; pi++) {
+    const offY = (pi - 0.5) * 0.052;
+    const plate = new THREE.Mesh(cylGeo, rubberMat);
+    plate.position.set(0, offY, 0);
+    plate.scale.set(0.155, 0.042, 0.155);
+    plate.castShadow = true;
+    tbPlateGroup.add(plate);
+    const rim = new THREE.Mesh(cylGeo, amberAccentMat);
+    rim.position.set(0, offY, 0);
+    rim.scale.set(0.068, 0.045, 0.068);
+    tbPlateGroup.add(rim);
+  }
+  // Chest-supported weight horn & side plates (used only when chestPad is present)
+  const tbChestHorn = new THREE.Mesh(cylGeo, brushedMat);
+  const tbChestPlates = addPlatePair(tbarGroup, cylGeo, rubberMat, amberAccentMat, 0.17, 0.044, 0.24);
+  tbarGroup.add(
+    tbBase,
+    tbBaseRailL,
+    tbBaseRailR,
+    tbFootBracket,
+    tbFootL,
+    tbFootR,
+    tbPadPost,
+    tbChestPad,
+    tbPivot,
+    tbShaft,
+    tbHandleCollar,
+    tbYokeArmL,
+    tbYokeArmR,
+    tbHandleStemL,
+    tbHandleStemR,
+    tbHandleGripL,
+    tbHandleGripR,
+    tbPlateGroup,
+    tbChestHorn
+  );
   tbarGroup.visible = false;
   group.add(tbarGroup);
 
-  // 15) 45° Roman Chair (Hyperextension)
+  // 15) 45° Roman Chair (Hyperextension) — Commercial split-pad frame completely clear of legs & torso
   const romanGroup = new THREE.Group();
-  const rcBase = new THREE.Mesh(boxGeo, darkFrameMat);
-  rcBase.position.set(-0.22, 0.03, 0);
-  rcBase.scale.set(1.06, 0.06, 0.56);
-  romanGroup.add(rcBase);
+  const rcBaseL = new THREE.Mesh(boxGeo, darkFrameMat);
+  rcBaseL.position.set(-0.18, 0.03, -0.27);
+  rcBaseL.scale.set(1.06, 0.06, 0.07);
+  const rcBaseR = new THREE.Mesh(boxGeo, darkFrameMat);
+  rcBaseR.position.set(-0.18, 0.03, 0.27);
+  rcBaseR.scale.set(1.06, 0.06, 0.07);
+  const rcBaseCrossF = new THREE.Mesh(boxGeo, darkFrameMat);
+  rcBaseCrossF.position.set(0.28, 0.03, 0);
+  rcBaseCrossF.scale.set(0.07, 0.06, 0.60);
+  const rcBaseCrossR = new THREE.Mesh(boxGeo, darkFrameMat);
+  rcBaseCrossR.position.set(-0.64, 0.03, 0);
+  rcBaseCrossR.scale.set(0.07, 0.06, 0.60);
   const rcBeam = new THREE.Mesh(boxGeo, darkFrameMat);
-  const rcHipPad = new THREE.Mesh(boxGeo, padMat);
+  const rcFrontLeg = new THREE.Mesh(boxGeo, darkFrameMat);
+  const rcPadCarriage = new THREE.Mesh(boxGeo, darkFrameMat);
+  const rcHipPadL = new THREE.Mesh(boxGeo, padMat);
+  const rcHipPadR = new THREE.Mesh(boxGeo, padMat);
+  const rcHandleL = new THREE.Mesh(cylGeo, amberAccentMat);
+  const rcHandleR = new THREE.Mesh(cylGeo, amberAccentMat);
   const rcFootplate = new THREE.Mesh(boxGeo, brushedMat);
-  const rcAnklePad = new THREE.Mesh(cylGeo, padMat);
-  rcAnklePad.rotation.x = Math.PI / 2;
-  romanGroup.add(rcBeam, rcHipPad, rcFootplate, rcAnklePad);
+  const rcFootBracket = new THREE.Mesh(boxGeo, darkFrameMat);
+  const rcAnkleArmL = new THREE.Mesh(boxGeo, darkFrameMat);
+  const rcAnkleArmR = new THREE.Mesh(boxGeo, darkFrameMat);
+  const rcAnklePadL = new THREE.Mesh(cylGeo, padMat);
+  rcAnklePadL.rotation.x = Math.PI / 2;
+  const rcAnklePadR = new THREE.Mesh(cylGeo, padMat);
+  rcAnklePadR.rotation.x = Math.PI / 2;
+  romanGroup.add(
+    rcBaseL,
+    rcBaseR,
+    rcBaseCrossF,
+    rcBaseCrossR,
+    rcBeam,
+    rcFrontLeg,
+    rcPadCarriage,
+    rcHipPadL,
+    rcHipPadR,
+    rcHandleL,
+    rcHandleR,
+    rcFootplate,
+    rcFootBracket,
+    rcAnkleArmL,
+    rcAnkleArmR,
+    rcAnklePadL,
+    rcAnklePadR
+  );
   romanGroup.visible = false;
   group.add(romanGroup);
 
-  // 16) Dual / Single Tall Cable Crossover Towers (up to 2) with Rope / Bar / D-Handle Attachments
+  // 15b) Vertical Wall / Rack Balance Support (for Single-Leg Calf Raise)
+  const balanceGroup = new THREE.Group();
+  const bsBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  bsBase.scale.set(0.36, 0.045, 0.34);
+  const bsWallPanel = new THREE.Mesh(boxGeo, brushedMat);
+  bsWallPanel.scale.set(0.34, 1.92, 0.035);
+  const bsPost = new THREE.Mesh(boxGeo, darkFrameMat);
+  bsPost.scale.set(0.08, 1.92, 0.08);
+  const bsRail = new THREE.Mesh(cylGeo, steelMat);
+  bsRail.scale.set(0.017, 0.84, 0.017);
+  const bsBracketTop = new THREE.Mesh(boxGeo, amberAccentMat);
+  bsBracketTop.scale.set(0.035, 0.035, 0.09);
+  const bsBracketBot = new THREE.Mesh(boxGeo, amberAccentMat);
+  bsBracketBot.scale.set(0.035, 0.035, 0.09);
+  balanceGroup.add(bsBase, bsWallPanel, bsPost, bsRail, bsBracketTop, bsBracketBot);
+  balanceGroup.visible = false;
+  group.add(balanceGroup);
+
+  // 16) Dual / Single Tall Cable Crossover Towers (up to 2) with Animated Weight Stack & Attachments
   const towerGroups: {
     root: THREE.Group;
     foot: THREE.Mesh;
     col: THREE.Mesh;
+    guideRod: THREE.Mesh;
     plates: THREE.Mesh[];
+    pin: THREE.Mesh;
     topCap: THREE.Mesh;
     carriage: THREE.Mesh;
     pulley: THREE.Mesh;
@@ -710,16 +873,26 @@ export function createGymMachinesRig(
     col.castShadow = true;
     tg.add(col);
 
-    // Compact stack plates inside tower rear
+    const guideRod = new THREE.Mesh(cylGeo, steelMat);
+    guideRod.position.set(-0.09, 1.06, 0);
+    guideRod.scale.set(0.008, 2.04, 0.008);
+    tg.add(guideRod);
+
+    // Compact stack plates inside tower rear (upper plates & amber selector pin rise dynamically with rep!)
     const plates: THREE.Mesh[] = [];
     const plateH = 0.06;
     for (let k = 0; k < 8; k++) {
       const p = new THREE.Mesh(boxGeo, rubberMat);
-      p.position.set(-0.08, 0.14 + k * 0.075, 0);
+      p.position.set(-0.09, 0.14 + k * 0.075, 0);
       p.scale.set(0.09, plateH, 0.18);
       tg.add(p);
       plates.push(p);
     }
+
+    const pin = new THREE.Mesh(cylGeo, amberAccentMat);
+    pin.rotation.x = Math.PI / 2;
+    pin.scale.set(0.011, 0.055, 0.011);
+    tg.add(pin);
 
     const carriage = new THREE.Mesh(boxGeo, brushedMat);
     carriage.scale.set(0.13, 0.11, 0.13);
@@ -774,7 +947,9 @@ export function createGymMachinesRig(
       root: tg,
       foot,
       col,
+      guideRod,
       plates,
+      pin,
       topCap,
       carriage,
       pulley,
@@ -824,6 +999,7 @@ export function createGymMachinesRig(
     preacherGroup.visible = false;
     tbarGroup.visible = false;
     romanGroup.visible = false;
+    balanceGroup.visible = false;
     abWheelGroup.visible = false;
     for (const t of towerGroups) t.root.visible = false;
   };
@@ -887,9 +1063,10 @@ export function createGymMachinesRig(
     orientBoxBetween(mesh, a.x, a.y, a.z, b.x, b.y, b.z, tx, tz);
   };
 
-  const update = (machine: MachineProp | undefined) => {
+  const update = (machine: MachineProp | undefined, stackLift01 = 0) => {
     hideAll();
     if (!machine) return;
+    const lift = THREE.MathUtils.clamp(stackLift01, 0, 1);
 
     switch (machine.kind) {
       case 'bench_rack':
@@ -907,6 +1084,7 @@ export function createGymMachinesRig(
       case 'chest_press':
       case 'shoulder_press': {
         leverPressGroup.visible = true;
+        leverStack.movingGroup.position.y = lift * leverStack.maxLift;
         const isSh = machine.kind === 'shoulder_press';
         const pivotY = isSh ? 1.88 : 1.78;
         const pivotX = -0.34;
@@ -947,6 +1125,7 @@ export function createGymMachinesRig(
 
       case 'pec_deck': {
         pecDeckGroup.visible = true;
+        pecStack.movingGroup.position.y = lift * pecStack.maxLift;
         const turretPos: Vec3 = { x: 0.02, y: 1.88, z: 0 };
         const topL: Vec3 = { x: machine.leftHand.x, y: 1.84, z: machine.leftHand.z };
         const topR: Vec3 = { x: machine.rightHand.x, y: 1.84, z: machine.rightHand.z };
@@ -974,28 +1153,114 @@ export function createGymMachinesRig(
 
       case 'lat_pulldown': {
         latGroup.visible = true;
+        latStack.movingGroup.position.y = lift * latStack.maxLift;
         const pul = machine.pulleyPos;
         latPulleyTop.position.set(pul.x, pul.y, pul.z);
         orientCylinderBetween(latTopCable, 0.68, 2.24, 0, pul.x, pul.y, pul.z, 0.006);
         const barMidX = (machine.barLeft.x + machine.barRight.x) * 0.5;
         const barMidY = (machine.barLeft.y + machine.barRight.y) * 0.5;
-        orientCylinderBetween(latPullCable, pul.x, pul.y, pul.z, barMidX, barMidY, 0, 0.006);
-        orientCylinderBetween(
-          latBar,
-          machine.barLeft.x,
-          machine.barLeft.y,
-          machine.barLeft.z - 0.09,
-          machine.barRight.x,
-          machine.barRight.y,
-          machine.barRight.z + 0.09,
-          0.016
-        );
-        latBarGripL.position.set(machine.barLeft.x, machine.barLeft.y, machine.barLeft.z);
-        latBarGripL.rotation.set(Math.PI / 2, 0, 0);
-        latBarGripL.scale.set(0.022, 0.14, 0.022);
-        latBarGripR.position.set(machine.barRight.x, machine.barRight.y, machine.barRight.z);
-        latBarGripR.rotation.set(Math.PI / 2, 0, 0);
-        latBarGripR.scale.set(0.022, 0.14, 0.022);
+        const isNeutralHandle = machine.handleStyle === 'neutral_parallel';
+
+        if (isNeutralHandle) {
+          // Parallel neutral-grip V-bar / MAG attachment (two X-aligned parallel handles + top steel V-yoke)
+          latBar.visible = false;
+          latBarGripL.visible = false;
+          latBarGripR.visible = false;
+          latNeuClip.visible = true;
+          latNeuYokeL.visible = true;
+          latNeuYokeR.visible = true;
+          latNeuCross.visible = true;
+          latNeuGripL.visible = true;
+          latNeuGripR.visible = true;
+          latNeuCapFL.visible = true;
+          latNeuCapRL.visible = true;
+          latNeuCapFR.visible = true;
+          latNeuCapRR.visible = true;
+
+          const apexY = barMidY + 0.15;
+          orientCylinderBetween(latPullCable, pul.x, pul.y, pul.z, barMidX, apexY, 0, 0.006);
+          latNeuClip.position.set(barMidX, apexY, 0);
+
+          // Steel V-yoke from top swivel down to each parallel handle
+          orientCylinderBetween(
+            latNeuYokeL,
+            barMidX,
+            apexY,
+            0,
+            machine.barLeft.x,
+            machine.barLeft.y + 0.04,
+            machine.barLeft.z,
+            0.012
+          );
+          orientCylinderBetween(
+            latNeuYokeR,
+            barMidX,
+            apexY,
+            0,
+            machine.barRight.x,
+            machine.barRight.y + 0.04,
+            machine.barRight.z,
+            0.012
+          );
+          orientCylinderBetween(
+            latNeuCross,
+            machine.barLeft.x,
+            machine.barLeft.y + 0.045,
+            machine.barLeft.z,
+            machine.barRight.x,
+            machine.barRight.y + 0.045,
+            machine.barRight.z,
+            0.011
+          );
+
+          // Parallel front-to-back (X-axis) neutral grips sitting inside each closed palm
+          latNeuGripL.position.set(machine.barLeft.x, machine.barLeft.y, machine.barLeft.z);
+          latNeuGripL.scale.set(0.019, 0.15, 0.019);
+          latNeuGripR.position.set(machine.barRight.x, machine.barRight.y, machine.barRight.z);
+          latNeuGripR.scale.set(0.019, 0.15, 0.019);
+
+          latNeuCapFL.position.set(machine.barLeft.x + 0.078, machine.barLeft.y, machine.barLeft.z);
+          latNeuCapFL.scale.set(0.024, 0.016, 0.024);
+          latNeuCapRL.position.set(machine.barLeft.x - 0.078, machine.barLeft.y, machine.barLeft.z);
+          latNeuCapRL.scale.set(0.024, 0.016, 0.024);
+          latNeuCapFR.position.set(machine.barRight.x + 0.078, machine.barRight.y, machine.barRight.z);
+          latNeuCapFR.scale.set(0.024, 0.016, 0.024);
+          latNeuCapRR.position.set(machine.barRight.x - 0.078, machine.barRight.y, machine.barRight.z);
+          latNeuCapRR.scale.set(0.024, 0.016, 0.024);
+        } else {
+          // Standard wide pronated lat pulldown bar
+          latBar.visible = true;
+          latBarGripL.visible = true;
+          latBarGripR.visible = true;
+          latNeuClip.visible = false;
+          latNeuYokeL.visible = false;
+          latNeuYokeR.visible = false;
+          latNeuCross.visible = false;
+          latNeuGripL.visible = false;
+          latNeuGripR.visible = false;
+          latNeuCapFL.visible = false;
+          latNeuCapRL.visible = false;
+          latNeuCapFR.visible = false;
+          latNeuCapRR.visible = false;
+
+          orientCylinderBetween(latPullCable, pul.x, pul.y, pul.z, barMidX, barMidY, 0, 0.006);
+          orientCylinderBetween(
+            latBar,
+            machine.barLeft.x,
+            machine.barLeft.y,
+            machine.barLeft.z - 0.09,
+            machine.barRight.x,
+            machine.barRight.y,
+            machine.barRight.z + 0.09,
+            0.016
+          );
+          latBarGripL.position.set(machine.barLeft.x, machine.barLeft.y, machine.barLeft.z);
+          latBarGripL.rotation.set(Math.PI / 2, 0, 0);
+          latBarGripL.scale.set(0.022, 0.14, 0.022);
+          latBarGripR.position.set(machine.barRight.x, machine.barRight.y, machine.barRight.z);
+          latBarGripR.rotation.set(Math.PI / 2, 0, 0);
+          latBarGripR.scale.set(0.022, 0.14, 0.022);
+        }
 
         // Thigh restraint pad holding legs down
         latThighPost.position.set(machine.kneePos.x + 0.06, machine.kneePos.y * 0.5, 0);
@@ -1007,6 +1272,7 @@ export function createGymMachinesRig(
 
       case 'seated_row': {
         rowStationGroup.visible = true;
+        rowStack.movingGroup.position.y = lift * rowStack.maxLift;
         const p = machine.pulleyPos;
         rsPulley.position.set(p.x, p.y, p.z);
         rsFootplateL.position.set(machine.footPos.x + 0.08, machine.footPos.y + 0.02, -0.17);
@@ -1090,6 +1356,19 @@ export function createGymMachinesRig(
       case 'leg_press_45': {
         legPressGroup.visible = true;
         lp45Sled.position.set(machine.footPos.x, machine.footPos.y, 0);
+        if (machine.mode === 'calf') {
+          // Compact footplate shifted upward along plateUp (-0.707, +0.707) so the metatarsals perch cleanly
+          // on the lower edge while the arch & heels hang freely below the lip!
+          sledPlate.position.set(-0.092, 0.092, 0);
+          sledPlate.scale.set(0.065, 0.38, 0.64);
+          sledFrame.position.set(0.07 - 0.092, 0.07 + 0.092, 0);
+          sledFrame.scale.set(0.08, 0.34, 0.60);
+        } else {
+          sledPlate.position.set(0, 0, 0);
+          sledPlate.scale.set(0.065, 0.58, 0.68);
+          sledFrame.position.set(0.07, 0.07, 0);
+          sledFrame.scale.set(0.08, 0.52, 0.64);
+        }
         break;
       }
 
@@ -1101,6 +1380,7 @@ export function createGymMachinesRig(
 
       case 'leg_rotary': {
         legRotaryGroup.visible = true;
+        lrStack.movingGroup.position.y = lift * lrStack.maxLift;
         const piv = machine.pivot;
         const ank = machine.anklePad;
         const isProne = machine.mode === 'lying_curl';
@@ -1149,6 +1429,7 @@ export function createGymMachinesRig(
 
       case 'calf_standing': {
         calfStandGroup.visible = true;
+        calfStandStack.movingGroup.position.y = lift * calfStandStack.maxLift;
         const sy = machine.shoulderPos.y + 0.06;
         csYoke.position.set(machine.shoulderPos.x - 0.22, sy + 0.04, 0);
         csYoke.scale.set(0.52, 0.065, 0.52);
@@ -1171,6 +1452,7 @@ export function createGymMachinesRig(
 
       case 'hip_abductor': {
         abductorGroup.visible = true;
+        abductorStack.movingGroup.position.y = lift * abductorStack.maxLift;
         const piv: Vec3 = { x: machine.seatPos.x - 0.06, y: machine.seatPos.y - 0.06, z: 0 };
         setVec(abArmL, piv, machine.kneeLeft, 0.048, 0.048);
         setVec(abArmR, piv, machine.kneeRight, 0.048, 0.048);
@@ -1187,6 +1469,7 @@ export function createGymMachinesRig(
 
       case 'lateral_machine': {
         lateralMachGroup.visible = true;
+        lateralStack.movingGroup.position.y = lift * lateralStack.maxLift;
         const shL: Vec3 = { x: machine.seatPos.x - 0.02, y: 1.04, z: -0.26 };
         const shR: Vec3 = { x: machine.seatPos.x - 0.02, y: 1.04, z: 0.26 };
         lmHubL.position.set(shL.x, shL.y, shL.z);
@@ -1224,47 +1507,238 @@ export function createGymMachinesRig(
 
       case 'tbar_row': {
         tbarGroup.visible = true;
-        tbPivot.position.set(machine.pivotX, 0.07, 0);
-        tbPivot.scale.set(0.12, 0.09, 0.12);
-        orientCylinderBetween(
-          tbShaft,
-          machine.pivotX,
-          0.07,
-          0,
-          machine.barCenter.x,
-          machine.barCenter.y,
-          0,
-          0.022
-        );
-        tbPlates.position.set(
-          THREE.MathUtils.lerp(machine.pivotX, machine.barCenter.x, 0.86),
-          THREE.MathUtils.lerp(0.07, machine.barCenter.y, 0.86),
-          0
-        );
+        const cp = machine.chestPad;
+        const lHand = machine.leftHand ?? { x: machine.barCenter.x, y: machine.barCenter.y, z: -0.14 };
+        const rHand = machine.rightHand ?? { x: machine.barCenter.x, y: machine.barCenter.y, z: 0.14 };
+
+        if (cp) {
+          // True Commercial 45° Plate-Loaded Chest-Supported T-Bar Row:
+          // H-base runners, twin angled rear footplates, dedicated 45° sternal pad on rear stanchion,
+          // front pivot post, front-mounted Olympic weight horn/plates, and wide outer U-yoke arms!
+          const pivY = 0.26;
+          const ang = cp.padAngleRad;
+          const sinA = Math.sin(ang);
+          const cosA = Math.cos(ang);
+
+          // Twin floor H-base side rails + front & rear crossbars
+          tbBaseRailL.visible = true;
+          tbBaseRailR.visible = true;
+          tbFootBracket.visible = true;
+          tbBaseRailL.position.set(0.18, 0.03, -0.30);
+          tbBaseRailL.scale.set(1.74, 0.06, 0.075);
+          tbBaseRailR.position.set(0.18, 0.03, 0.30);
+          tbBaseRailR.scale.set(1.74, 0.06, 0.075);
+          tbBase.position.set(machine.pivotX, 0.03, 0);
+          tbBase.scale.set(0.14, 0.06, 0.68);
+          tbFootBracket.position.set(cp.footPos.x - 0.04, 0.03, 0);
+          tbFootBracket.scale.set(0.12, 0.06, 0.68);
+
+          // Angled rear diamond-plate footplates flush perpendicular under straight-leg soles
+          tbFootL.visible = true;
+          tbFootR.visible = true;
+          tbFootL.position.set(cp.footPos.x, cp.footPos.y, -0.16);
+          tbFootL.rotation.set(0, 0, ang - Math.PI / 2);
+          tbFootL.scale.set(0.28, 0.036, 0.19);
+          tbFootR.position.set(cp.footPos.x, cp.footPos.y, 0.16);
+          tbFootR.rotation.set(0, 0, ang - Math.PI / 2);
+          tbFootR.scale.set(0.28, 0.036, 0.19);
+
+          // Sternum chest pad + clean structural stanchion underneath (100% clear of thighs & lever boom)
+          tbPadPost.visible = true;
+          tbChestPad.visible = true;
+          tbChestPad.position.set(cp.padCenter.x, cp.padCenter.y, 0);
+          tbChestPad.rotation.set(0, 0, ang);
+          tbChestPad.scale.set(0.42, 0.082, 0.26);
+          const padUnderX = cp.padCenter.x + sinA * 0.048;
+          const padUnderY = cp.padCenter.y - cosA * 0.048;
+          orientBoxBetween(tbPadPost, 0.34, 0.05, 0, padUnderX, padUnderY, 0, 0.078, 0.095);
+
+          // Front pivot post & main lever boom terminating strictly AHEAD of chest pad at U-yoke apex
+          tbPivot.position.set(machine.pivotX, pivY * 0.5, 0);
+          tbPivot.scale.set(0.11, pivY, 0.18);
+
+          const yokeX = Math.max(machine.barCenter.x + 0.28, cp.padCenter.x + 0.25);
+          const fracToPivot = THREE.MathUtils.clamp(
+            (yokeX - machine.barCenter.x) / Math.max(0.15, machine.pivotX - machine.barCenter.x),
+            0.18,
+            0.72
+          );
+          const yokeY = THREE.MathUtils.lerp(machine.barCenter.y, pivY, fracToPivot);
+          orientCylinderBetween(tbShaft, machine.pivotX, pivY, 0, yokeX, yokeY, 0, 0.026);
+
+          // Wide U-yoke front crossbeam ahead of chest pad + twin outer arms reaching cleanly to handles
+          tbHandleCollar.visible = true;
+          orientCylinderBetween(
+            tbHandleCollar,
+            yokeX,
+            yokeY,
+            lHand.z,
+            yokeX,
+            yokeY,
+            rHand.z,
+            0.022
+          );
+          tbYokeArmL.visible = true;
+          tbYokeArmR.visible = true;
+          orientBoxBetween(tbYokeArmL, yokeX, yokeY, lHand.z, lHand.x, lHand.y, lHand.z, 0.036, 0.036);
+          orientBoxBetween(tbYokeArmR, yokeX, yokeY, rHand.z, rHand.x, rHand.y, rHand.z, 0.036, 0.036);
+
+          tbHandleStemL.visible = false;
+          tbHandleStemR.visible = false;
+          tbHandleGripL.visible = true;
+          tbHandleGripR.visible = true;
+          tbHandleGripL.position.set(lHand.x, lHand.y, lHand.z);
+          tbHandleGripL.rotation.set(Math.PI / 2, 0, 0);
+          tbHandleGripL.scale.set(0.022, 0.14, 0.022);
+          tbHandleGripR.position.set(rHand.x, rHand.y, rHand.z);
+          tbHandleGripR.rotation.set(Math.PI / 2, 0, 0);
+          tbHandleGripR.scale.set(0.022, 0.14, 0.022);
+
+          // Front-mounted Olympic weight horn + plates pivoting cleanly ahead of chest pad & face
+          tbPlateGroup.visible = false;
+          tbChestHorn.visible = true;
+          tbChestPlates.visible = true;
+          const hornX = THREE.MathUtils.lerp(machine.pivotX, yokeX, 0.36);
+          const hornY = THREE.MathUtils.lerp(pivY, yokeY, 0.36);
+          orientCylinderBetween(tbChestHorn, hornX, hornY, -0.32, hornX, hornY, 0.32, 0.020);
+          tbChestPlates.position.set(hornX, hornY, 0);
+        } else {
+          // Real Standing Landmine T-Bar Row:
+          // Landmine sleeve anchored BEHIND heels (-X), Olympic barbell shaft passes between feet/shins,
+          // V-handle grips below/around shaft at barCenter, and coaxial weight plates load on the FRONT sleeve CLEAR OF BODY!
+          tbBaseRailL.visible = false;
+          tbBaseRailR.visible = false;
+          tbFootBracket.visible = false;
+          tbPadPost.visible = false;
+          tbChestPad.visible = false;
+          tbYokeArmL.visible = false;
+          tbYokeArmR.visible = false;
+
+          const pivY = 0.07;
+          tbBase.position.set(machine.pivotX + 0.56, 0.022, 0);
+          tbBase.scale.set(1.26, 0.044, 0.58);
+          tbFootL.visible = false;
+          tbFootR.visible = false;
+          tbPivot.position.set(machine.pivotX, pivY, 0);
+          tbPivot.scale.set(0.14, 0.10, 0.14);
+
+          // Shaft extends from rear landmine pivot THROUGH the collar (+0.49m forward in front of hands for plate sleeve!)
+          const collarX = machine.barCenter.x;
+          const collarY = Math.max(0.14, machine.barCenter.y - 0.11);
+          const sDx = collarX - machine.pivotX;
+          const sDy = collarY - pivY;
+          const sLen = Math.max(0.2, Math.hypot(sDx, sDy));
+          const ux = sDx / sLen;
+          const uy = sDy / sLen;
+          const tipX = collarX + ux * 0.49;
+          const tipY = collarY + uy * 0.49;
+          orientCylinderBetween(tbShaft, machine.pivotX, pivY, 0, tipX, tipY, 0, 0.019);
+
+          // Landmine V-handle collar wrapped around shaft + angled V-arms up to neutral parallel grips in hands
+          tbHandleCollar.visible = true;
+          orientCylinderBetween(
+            tbHandleCollar,
+            collarX - ux * 0.055,
+            collarY - uy * 0.055,
+            0,
+            collarX + ux * 0.055,
+            collarY + uy * 0.055,
+            0,
+            0.030
+          );
+          tbHandleStemL.visible = true;
+          tbHandleStemR.visible = true;
+          orientCylinderBetween(tbHandleStemL, collarX, collarY, 0, lHand.x, lHand.y, lHand.z, 0.011);
+          orientCylinderBetween(tbHandleStemR, collarX, collarY, 0, rHand.x, rHand.y, rHand.z, 0.011);
+
+          tbHandleGripL.visible = true;
+          tbHandleGripR.visible = true;
+          tbHandleGripL.position.set(lHand.x, lHand.y, lHand.z);
+          tbHandleGripL.rotation.set(0, 0, Math.PI / 2);
+          tbHandleGripL.scale.set(0.019, 0.14, 0.019);
+          tbHandleGripR.position.set(rHand.x, rHand.y, rHand.z);
+          tbHandleGripR.rotation.set(0, 0, Math.PI / 2);
+          tbHandleGripR.scale.set(0.019, 0.14, 0.019);
+
+          // Coaxial plates loaded on the FRONT sleeve (+0.34m forward of collar, perpendicular to shaft — 100% clear of body & head!)
+          tbChestHorn.visible = false;
+          tbChestPlates.visible = false;
+          tbPlateGroup.visible = true;
+          const plateX = collarX + ux * 0.34;
+          const plateY = collarY + uy * 0.34;
+          tbPlateGroup.position.set(plateX, plateY, 0);
+          _mDir.set(ux, uy, 0).normalize();
+          tbPlateGroup.quaternion.setFromUnitVectors(_mUp, _mDir);
+        }
         break;
       }
 
       case 'roman_chair': {
         romanGroup.visible = true;
-        orientBoxBetween(
-          rcBeam,
-          machine.footPos.x,
-          0.12,
-          0,
-          machine.hipPad.x,
-          machine.hipPad.y - 0.05,
-          0,
-          0.08,
-          0.08
-        );
-        rcHipPad.position.set(machine.hipPad.x, machine.hipPad.y, 0);
-        rcHipPad.rotation.z = -0.78;
-        rcHipPad.scale.set(0.24, 0.085, 0.44);
-        rcFootplate.position.set(machine.footPos.x - 0.04, 0.10, 0);
-        rcFootplate.rotation.z = 0.78;
-        rcFootplate.scale.set(0.32, 0.045, 0.48);
-        rcAnklePad.position.set(machine.footPos.x + 0.08, 0.24, 0);
-        rcAnklePad.scale.set(0.06, 0.48, 0.06);
+        const ang = machine.legAngleRad ?? 0.736; // +42.2° slope parallel to legs
+        const sinA = Math.sin(ang);
+        const cosA = Math.cos(ang);
+        // legDown = (+sinA, -cosA, 0) points strictly anterior-inferior (below the legs & pads)
+        const beamTopX = machine.hipPad.x + sinA * 0.10;
+        const beamTopY = machine.hipPad.y - cosA * 0.10;
+        const beamBotX = machine.footPos.x + sinA * 0.06;
+        const beamBotY = Math.max(0.06, machine.footPos.y - cosA * 0.06);
+
+        // Main diagonal spine beam sits completely BELOW the pads & footplate (zero leg contact)
+        orientBoxBetween(rcBeam, beamBotX, beamBotY, 0, beamTopX, beamTopY, 0, 0.075, 0.075);
+        // Front vertical-angled stanchion anchors hip carriage down to front base crossbar
+        orientBoxBetween(rcFrontLeg, 0.26, 0.04, 0, beamTopX, beamTopY, 0, 0.07, 0.07);
+
+        // Crossbar under twin split hip/thigh pads
+        rcPadCarriage.position.set(machine.hipPad.x + sinA * 0.045, machine.hipPad.y - cosA * 0.045, 0);
+        rcPadCarriage.rotation.set(0, 0, ang);
+        rcPadCarriage.scale.set(0.14, 0.04, 0.44);
+
+        // Split contoured thigh/hip pads parallel to anterior upper thighs
+        rcHipPadL.position.set(machine.hipPad.x, machine.hipPad.y, -0.125);
+        rcHipPadL.rotation.set(0, 0, ang);
+        rcHipPadL.scale.set(0.24, 0.088, 0.175);
+        rcHipPadR.position.set(machine.hipPad.x, machine.hipPad.y, 0.125);
+        rcHipPadR.rotation.set(0, 0, ang);
+        rcHipPadR.scale.set(0.24, 0.088, 0.175);
+
+        // Ergonomic side entry/exit handles outside the pads
+        rcHandleL.position.set(machine.hipPad.x + 0.04, machine.hipPad.y - 0.02, -0.265);
+        rcHandleL.rotation.set(0, 0, ang);
+        rcHandleL.scale.set(0.016, 0.24, 0.016);
+        rcHandleR.position.set(machine.hipPad.x + 0.04, machine.hipPad.y - 0.02, 0.265);
+        rcHandleR.rotation.set(0, 0, ang);
+        rcHandleR.scale.set(0.016, 0.24, 0.016);
+
+        // Perpendicular diamond-plate footplate cleanly under the soles
+        rcFootplate.position.set(machine.footPos.x, machine.footPos.y, 0);
+        rcFootplate.rotation.set(0, 0, ang - Math.PI / 2);
+        rcFootplate.scale.set(0.28, 0.036, 0.48);
+        orientBoxBetween(rcFootBracket, -0.64, 0.04, 0, machine.footPos.x, machine.footPos.y, 0, 0.06, 0.08);
+
+        // Twin rear calf/Achilles rollers mounted via outer side arms (never crossing through the shins)
+        const ank = machine.anklePad ?? { x: machine.footPos.x + 0.04, y: machine.footPos.y + 0.22, z: 0 };
+        orientBoxBetween(rcAnkleArmL, machine.footPos.x - 0.02, machine.footPos.y, -0.23, ank.x, ank.y, -0.23, 0.038, 0.038);
+        orientBoxBetween(rcAnkleArmR, machine.footPos.x - 0.02, machine.footPos.y, 0.23, ank.x, ank.y, 0.23, 0.038, 0.038);
+        rcAnklePadL.position.set(ank.x, ank.y, -0.13);
+        rcAnklePadL.scale.set(0.054, 0.18, 0.054);
+        rcAnklePadR.position.set(ank.x, ank.y, 0.13);
+        rcAnklePadR.scale.set(0.054, 0.18, 0.054);
+        break;
+      }
+
+      case 'balance_support': {
+        balanceGroup.visible = true;
+        const px = machine.postPos.x;
+        const pz = machine.postPos.z;
+        const railZ = pz + 0.035;
+        const railMidY = Math.max(0.95, Math.min(1.45, machine.handPos.y));
+        bsBase.position.set(px, 0.0225, pz - 0.04);
+        bsWallPanel.position.set(px, 0.96, pz - 0.095);
+        bsPost.position.set(px, 0.96, pz - 0.045);
+        bsRail.position.set(px, railMidY, railZ);
+        bsBracketTop.position.set(px, railMidY + 0.36, pz - 0.005);
+        bsBracketBot.position.set(px, railMidY - 0.36, pz - 0.005);
         break;
       }
 
@@ -1281,9 +1755,13 @@ export function createGymMachinesRig(
           tg.pulley.position.set(spec.x, spec.pulleyY, spec.z);
           tg.foot.position.set(spec.x, 0.025, spec.z);
           tg.col.position.set(spec.x, 1.06, spec.z);
+          tg.guideRod.position.set(spec.x - 0.09, 1.06, spec.z);
+          const towerLiftY = lift * 0.36;
           for (let k = 0; k < tg.plates.length; k++) {
-            tg.plates[k].position.set(spec.x - 0.09, 0.14 + k * 0.075, spec.z);
+            const dy = k >= 3 ? towerLiftY : 0;
+            tg.plates[k].position.set(spec.x - 0.09, 0.14 + k * 0.075 + dy, spec.z);
           }
+          tg.pin.position.set(spec.x - 0.09, 0.14 + 3 * 0.075 + towerLiftY, spec.z + 0.105);
           tg.topCap.position.set(spec.x - 0.03, 2.14, spec.z);
 
           // Reset attachment visibility

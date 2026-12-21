@@ -31,7 +31,7 @@ import type {
   MuscleGroup,
   ResistanceProfile,
 } from '../types/gym';
-import { normalizeSearchText } from '../utils/analytics';
+import { matchesSearchQuery } from '../utils/analytics';
 import { Exercise3DViewer } from './Exercise3DViewer';
 import { MuscleBodyMap } from './MuscleBodyMap';
 
@@ -298,24 +298,22 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
   }, [placeScopedExercises]);
 
   const filtered = useMemo(() => {
-    const q = normalizeSearchText(search);
     return placeScopedExercises.filter((ex) => {
       if (muscleFilter !== 'ALL' && ex.primaryMuscle !== muscleFilter) return false;
       if (equipmentFilter !== 'ALL' && ex.equipment !== equipmentFilter) return false;
       if (patternFilter !== 'ALL' && ex.movementPattern !== patternFilter) return false;
       if (profileFilter !== 'ALL' && ex.resistanceProfile !== profileFilter) return false;
-      if (!q) return true;
-      const haystack = normalizeSearchText(
-        [
-          ex.name,
-          tm(ex.primaryMuscle),
-          ex.primaryMuscle,
-          ...ex.secondaryMuscles.map((m) => tm(m)),
-          te(ex.equipment),
-          tp(ex.movementPattern),
-        ].join(' ')
-      );
-      return haystack.includes(q);
+      if (!search.trim()) return true;
+      const haystack = [
+        ex.name,
+        ex.id.replace(/^ex_/, '').replace(/_/g, ' '),
+        tm(ex.primaryMuscle),
+        ex.primaryMuscle,
+        ...ex.secondaryMuscles.map((m) => tm(m)),
+        te(ex.equipment),
+        tp(ex.movementPattern),
+      ].join(' ');
+      return matchesSearchQuery(haystack, search);
     });
   }, [placeScopedExercises, search, muscleFilter, equipmentFilter, patternFilter, profileFilter, tm, te, tp]);
 

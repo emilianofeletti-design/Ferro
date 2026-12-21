@@ -42,7 +42,7 @@ import {
   estimateE1RM,
   formatDuration,
   getLastExercisePerformance,
-  normalizeSearchText,
+  matchesSearchQuery,
 } from '../utils/analytics';
 import {
   buildExercisePrBaselines,
@@ -182,22 +182,20 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
   }, [pickerOpen, techniqueModalExId, plateCalcTarget]);
 
   const filteredPicker = useMemo(() => {
-    const q = normalizeSearchText(pickerSearch);
     const scoped = activePlaceEquipment
       ? exercises.filter((e) => activePlaceEquipment.has(e.equipment))
       : exercises;
-    if (!q) return scoped;
+    if (!pickerSearch.trim()) return scoped;
     return scoped.filter((e) => {
-      const haystack = normalizeSearchText(
-        [
-          e.name,
-          tm(e.primaryMuscle),
-          ...e.secondaryMuscles.map((m) => tm(m)),
-          tp(e.movementPattern),
-          te(e.equipment),
-        ].join(' ')
-      );
-      return haystack.includes(q);
+      const haystack = [
+        e.name,
+        e.id.replace(/^ex_/, '').replace(/_/g, ' '),
+        tm(e.primaryMuscle),
+        ...e.secondaryMuscles.map((m) => tm(m)),
+        tp(e.movementPattern),
+        te(e.equipment),
+      ].join(' ');
+      return matchesSearchQuery(haystack, pickerSearch);
     });
   }, [exercises, activePlaceEquipment, pickerSearch, tm, tp, te]);
 
