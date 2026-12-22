@@ -26,8 +26,8 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
         onClick={install}
         aria-label={t('install_app')}
         title={t('install_app')}
-        className={`inline-flex items-center justify-center gap-1.5 rounded-lg bg-elevated hover:bg-elevated-hover border border-amber-500/35 text-amber-700 dark:text-amber-300 font-semibold transition-colors whitespace-nowrap shrink-0 ${
-          compact ? 'h-8 w-8 sm:w-auto sm:h-9 sm:px-3 text-xs' : 'w-full px-3 py-2 text-xs'
+        className={`inline-flex items-center justify-center gap-1.5 rounded-xl bg-elevated hover:bg-elevated-hover border border-accent/40 text-accent-text font-semibold transition-colors whitespace-nowrap shrink-0 ${
+          compact ? 'h-9 w-9 sm:w-auto sm:h-9 sm:px-3 text-xs' : 'w-full px-3 py-2 text-xs'
         }`}
       >
         <Download className="w-3.5 h-3.5 shrink-0" />
@@ -44,11 +44,11 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
           onClick={() => setShowIOSGuide(true)}
           aria-label={t('install_ios')}
           title={t('install_ios')}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-lg bg-elevated hover:bg-elevated-hover border border-line text-ink font-medium transition-colors whitespace-nowrap shrink-0 ${
-            compact ? 'h-8 w-8 sm:w-auto sm:h-9 sm:px-3 text-xs' : 'w-full px-3 py-2 text-xs'
+          className={`inline-flex items-center justify-center gap-1.5 rounded-xl bg-elevated hover:bg-elevated-hover border border-line text-ink font-medium transition-colors whitespace-nowrap shrink-0 ${
+            compact ? 'h-9 w-9 sm:w-auto sm:h-9 sm:px-3 text-xs' : 'w-full px-3 py-2 text-xs'
           }`}
         >
-          <Smartphone className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <Smartphone className="w-3.5 h-3.5 text-accent-text shrink-0" />
           <span className={compact ? 'hidden sm:inline' : ''}>{t('install_ios')}</span>
         </button>
 
@@ -58,7 +58,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
             onClick={() => setShowIOSGuide(false)}
           >
             <div
-              className="w-full max-w-sm rounded-xl bg-surface border border-line-strong p-6 space-y-4"
+              className="w-full max-w-sm rounded-2xl bg-surface border border-line-strong ferro-panel-lg p-6 space-y-4"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between">
@@ -69,7 +69,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
                   aria-label={t('close')}
-                  className="p-1 text-ink-muted hover:text-ink"
+                  className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-elevated transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -82,7 +82,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="w-full rounded-lg bg-amber-500 hover:bg-amber-400 py-2 text-sm font-semibold text-slate-950 transition-colors"
+                className="ferro-btn-primary w-full rounded-xl py-2.5 text-sm"
               >
                 {t('got_it')}
               </button>
@@ -104,8 +104,8 @@ export const OfflineIndicator: React.FC<{ isMobile?: boolean }> = ({ isMobile = 
   return (
     <div
       role="status"
-      className={`fixed z-40 inline-flex items-center gap-2 rounded-lg bg-elevated/95 backdrop-blur-md border border-amber-500/40 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 shadow-lg ${
-        isMobile ? 'top-16 left-3' : 'top-[72px] left-[264px]'
+      className={`fixed z-40 inline-flex items-center gap-2 rounded-xl bg-surface/95 backdrop-blur-md border border-accent/40 ferro-panel px-3 py-1.5 text-xs font-semibold text-accent-text ${
+        isMobile ? 'top-16 left-3' : 'top-[72px] left-[268px]'
       }`}
     >
       <WifiOff className="w-3.5 h-3.5 shrink-0" />

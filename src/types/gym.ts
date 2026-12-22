@@ -215,6 +215,11 @@ export interface BodyMeasurement {
   notes?: string;
 }
 
+export type AthleteSex = 'male' | 'female' | 'unspecified';
+export type TrainingExperience = 'beginner' | 'intermediate' | 'advanced';
+export type NutritionPhase = 'surplus' | 'maintenance' | 'deficit';
+export type RecoveryQuality = 'low' | 'normal' | 'high';
+
 export interface UserProfile {
   ownerId: string;
   displayName: string;
@@ -224,6 +229,11 @@ export interface UserProfile {
   activePlaceId: string;
   bodyweightKg: number;
   defaultRestSeconds: number;
+  sex?: AthleteSex;
+  age?: number;
+  experienceLevel?: TrainingExperience;
+  nutritionPhase?: NutritionPhase;
+  recoveryQuality?: RecoveryQuality;
   activeProgramId: string;
   activeMesocycleId: string;
   demoSeeded: boolean;

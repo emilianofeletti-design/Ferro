@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Activity,
   Check,
   CheckCircle2,
   Download,
@@ -21,12 +22,17 @@ import { useI18n } from '../i18n/I18nContext';
 import { LANGUAGE_OPTIONS } from '../i18n/translations';
 import { APP_VERSION, normalizeRepoSlug, type GitHubReleaseUpdate } from '../lib/updater';
 import type {
+  AthleteSex,
   EquipmentType,
   GymPlace,
+  NutritionPhase,
+  RecoveryQuality,
   ThemeMode,
+  TrainingExperience,
   UserProfile,
   WeightUnit,
 } from '../types/gym';
+import { computePersonalizedLandmarks } from '../utils/analytics';
 
 interface SettingsUpdatesModalProps {
   open: boolean;
@@ -47,6 +53,11 @@ interface SettingsUpdatesModalProps {
     unit: WeightUnit;
     theme: ThemeMode;
     autoRestTimer: boolean;
+    sex: AthleteSex;
+    age: number;
+    experienceLevel: TrainingExperience;
+    nutritionPhase: NutritionPhase;
+    recoveryQuality: RecoveryQuality;
     githubRepo: string;
     autoCheckUpdates: boolean;
   }) => void;
@@ -88,10 +99,21 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
   onExportCsv,
   onImportCsv,
 }) => {
-  const { lang, setLang, t, te } = useI18n();
+  const { lang, setLang, t, te, tm } = useI18n();
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [bodyweightStr, setBodyweightStr] = useState(String(profile.bodyweightKg));
   const [restStr, setRestStr] = useState(String(profile.defaultRestSeconds));
+  const [ageStr, setAgeStr] = useState(String(profile.age ?? 28));
+  const [sex, setSex] = useState<AthleteSex>(profile.sex ?? 'male');
+  const [experienceLevel, setExperienceLevel] = useState<TrainingExperience>(
+    profile.experienceLevel ?? 'intermediate'
+  );
+  const [nutritionPhase, setNutritionPhase] = useState<NutritionPhase>(
+    profile.nutritionPhase ?? 'maintenance'
+  );
+  const [recoveryQuality, setRecoveryQuality] = useState<RecoveryQuality>(
+    profile.recoveryQuality ?? 'normal'
+  );
   const [unit, setUnit] = useState<WeightUnit>(profile.unit || 'kg');
   const [theme, setTheme] = useState<ThemeMode>(profile.theme || 'dark');
   const [autoRestTimer, setAutoRestTimer] = useState<boolean>(
@@ -118,12 +140,17 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
 
   const wasOpenRef = useRef(false);
 
-  // Hydrate form inputs only when the modal opens (not when quick theme/unit buttons update profile live)
+  // Hydrate form inputs only when the modal opens
   useEffect(() => {
     if (open && !wasOpenRef.current) {
       setDisplayName(profile.displayName);
       setBodyweightStr(String(profile.bodyweightKg));
       setRestStr(String(profile.defaultRestSeconds));
+      setAgeStr(String(profile.age ?? 28));
+      setSex(profile.sex ?? 'male');
+      setExperienceLevel(profile.experienceLevel ?? 'intermediate');
+      setNutritionPhase(profile.nutritionPhase ?? 'maintenance');
+      setRecoveryQuality(profile.recoveryQuality ?? 'normal');
       setUnit(profile.unit || 'kg');
       setTheme(profile.theme || 'dark');
       setAutoRestTimer(profile.autoRestTimer ?? true);
@@ -140,6 +167,11 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
     profile.displayName,
     profile.bodyweightKg,
     profile.defaultRestSeconds,
+    profile.age,
+    profile.sex,
+    profile.experienceLevel,
+    profile.nutritionPhase,
+    profile.recoveryQuality,
     profile.unit,
     profile.theme,
     profile.autoRestTimer,
@@ -164,6 +196,19 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
+  const previewLandmarks = useMemo(() => {
+    const bw = parseFloat(bodyweightStr.replace(',', '.'));
+    const age = parseInt(ageStr, 10);
+    return computePersonalizedLandmarks({
+      sex,
+      age: Number.isFinite(age) ? age : 28,
+      bodyweightKg: Number.isFinite(bw) ? bw : 78,
+      experienceLevel,
+      nutritionPhase,
+      recoveryQuality,
+    });
+  }, [sex, ageStr, bodyweightStr, experienceLevel, nutritionPhase, recoveryQuality]);
+
   if (!open) return null;
 
   const handleSave = (e: React.FormEvent) => {
@@ -171,6 +216,7 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
     const cleanedRepo = normalizeRepoSlug(repoInput);
     const parsedBw = parseFloat(bodyweightStr.replace(',', '.'));
     const parsedRest = parseInt(restStr, 10);
+    const parsedAge = parseInt(ageStr, 10);
     onSaveSettings({
       displayName: displayName.trim() || t('default_athlete'),
       bodyweightKg: Math.max(25, Math.min(250, Number.isFinite(parsedBw) ? parsedBw : 75)),
@@ -181,6 +227,11 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
       unit,
       theme,
       autoRestTimer,
+      sex,
+      age: Math.max(14, Math.min(90, Number.isFinite(parsedAge) ? parsedAge : 28)),
+      experienceLevel,
+      nutritionPhase,
+      recoveryQuality,
       githubRepo: cleanedRepo,
       autoCheckUpdates: autoCheck,
     });
@@ -249,19 +300,21 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={t('set_title')}
-        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-surface border border-line-strong rounded-xl p-6 space-y-6 shadow-2xl"
+        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-surface border border-line-strong rounded-2xl ferro-panel-lg p-5 sm:p-6 space-y-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-line pb-3">
+        <div className="flex items-start justify-between border-b border-line pb-4">
           <div>
-            <h2 className="font-display text-3xl font-bold text-ink">{t('set_title')}</h2>
+            <h2 className="font-display text-3xl font-bold text-ink leading-tight">
+              {t('set_title')}
+            </h2>
             <p className="text-xs text-ink-muted font-mono-tabular mt-0.5">
               FERRO v{APP_VERSION} · {t('set_sub_offline')}
             </p>
@@ -270,280 +323,24 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t('close')}
-            className="p-1.5 text-ink-muted hover:text-ink"
+            className="w-9 h-9 inline-flex items-center justify-center rounded-xl text-ink-muted hover:text-ink hover:bg-elevated transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Appearance, Units & Rest Timer Preferences */}
-        <div className="bg-canvas border border-line rounded-xl p-4 space-y-4">
-          <h3 className="text-sm font-semibold text-ink">{t('set_theme_title')}</h3>
-          <div className="grid sm:grid-cols-2 gap-3">
-            {/* Theme Selector */}
-            <div className="space-y-1.5">
-              <div className="text-[11px] font-mono-tabular uppercase tracking-wider text-ink-muted">
-                {t('set_theme_dark')} / {t('set_theme_light')}
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTheme('dark');
-                    onQuickThemeChange('dark');
-                  }}
-                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${
-                    theme === 'dark'
-                      ? 'bg-amber-500 text-slate-950 border-amber-400'
-                      : 'bg-surface text-ink-2 border-line hover:border-line-strong'
-                  }`}
-                >
-                  <Moon className="w-3.5 h-3.5" />
-                  {t('set_theme_dark')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTheme('light');
-                    onQuickThemeChange('light');
-                  }}
-                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${
-                    theme === 'light'
-                      ? 'bg-amber-500 text-slate-950 border-amber-400'
-                      : 'bg-surface text-ink-2 border-line hover:border-line-strong'
-                  }`}
-                >
-                  <Sun className="w-3.5 h-3.5" />
-                  {t('set_theme_light')}
-                </button>
-              </div>
-            </div>
-
-            {/* Weight Unit Selector */}
-            <div className="space-y-1.5">
-              <div className="text-[11px] font-mono-tabular uppercase tracking-wider text-ink-muted">
-                {t('set_unit_label')}
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {(['kg', 'lb'] as WeightUnit[]).map((u) => (
-                  <button
-                    key={u}
-                    type="button"
-                    onClick={() => {
-                      setUnit(u);
-                      onQuickUnitChange(u);
-                    }}
-                    className={`px-3 py-2 rounded-lg text-xs font-mono-tabular font-semibold uppercase border transition-colors ${
-                      unit === u
-                        ? 'bg-amber-500 text-slate-950 border-amber-400'
-                        : 'bg-surface text-ink-2 border-line hover:border-line-strong'
-                    }`}
-                  >
-                    {u}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <label className="flex items-start gap-2.5 text-xs text-ink-2 cursor-pointer pt-1">
-            <input
-              type="checkbox"
-              checked={autoRestTimer}
-              onChange={(e) => setAutoRestTimer(e.target.checked)}
-              className="accent-amber-500 mt-0.5"
-            />
-            <span>{t('set_auto_rest_label')}</span>
-          </label>
-        </div>
-
-        {/* Language Selector (IT / EN / ES / FR) */}
-        <div className="bg-canvas border border-line rounded-xl p-4 space-y-3">
-          <div>
-            <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-              <Globe className="w-4 h-4 text-amber-500" />
-              {t('set_lang_title')}
-            </h3>
-            <p className="text-xs text-ink-muted mt-0.5">{t('set_lang_sub')}</p>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {LANGUAGE_OPTIONS.map((opt) => {
-              const active = lang === opt.code;
-              return (
-                <button
-                  key={opt.code}
-                  type="button"
-                  onClick={() => setLang(opt.code)}
-                  className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-between border whitespace-nowrap ${
-                    active
-                      ? 'bg-amber-500 text-slate-950 border-amber-400'
-                      : 'bg-surface text-ink-2 border-line hover:text-ink hover:border-line-strong'
-                  }`}
-                >
-                  <span>{opt.label}</span>
-                  <span
-                    className={`font-mono-tabular text-[10px] ${
-                      active ? 'text-slate-900' : 'text-ink-muted'
-                    }`}
-                  >
-                    {opt.short}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Gym Places / Equipment Profiles Manager */}
-        <div className="bg-canvas border border-line rounded-xl p-4 space-y-3">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-amber-500" />
-                {t('place_manage_title')}
-              </h3>
-              <p className="text-xs text-ink-muted mt-0.5">{t('place_manage_desc')}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setAddingPlace((v) => !v)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-elevated hover:bg-elevated-hover text-xs font-semibold text-ink transition-colors whitespace-nowrap shrink-0"
-            >
-              <Plus className="w-3.5 h-3.5 text-amber-500" />
-              {t('place_new_btn')}
-            </button>
-          </div>
-
-          {addingPlace && (
-            <div className="p-3 rounded-lg bg-surface border border-line-strong space-y-3">
-              <input
-                type="text"
-                maxLength={60}
-                value={newPlaceName}
-                onChange={(e) => setNewPlaceName(e.target.value)}
-                placeholder={t('place_name_placeholder')}
-                className="w-full px-3 py-2 bg-canvas border border-line rounded-lg text-xs text-ink focus:outline-none focus:border-amber-500"
-              />
-              <div className="flex flex-wrap gap-1.5">
-                {EQUIPMENT_TYPES.map((eq) => {
-                  const selected = newPlaceEquip.includes(eq);
-                  return (
-                    <button
-                      key={eq}
-                      type="button"
-                      onClick={() => toggleEquip(eq)}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors ${
-                        selected
-                          ? 'bg-amber-500/20 border-amber-500/50 text-amber-600 dark:text-amber-300'
-                          : 'bg-canvas border-line text-ink-muted hover:text-ink'
-                      }`}
-                    >
-                      {te(eq)}
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setAddingPlace(false)}
-                  className="px-3 py-1.5 text-xs text-ink-muted hover:text-ink"
-                >
-                  {t('cancel')}
-                </button>
-                <button
-                  type="button"
-                  disabled={!newPlaceName.trim() || newPlaceEquip.length === 0}
-                  onClick={handleCreatePlace}
-                  className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs disabled:opacity-40"
-                >
-                  {t('save')}
-                </button>
-              </div>
-            </div>
-          )}
-
-          <div className="space-y-1.5">
-            {places.map((p) => {
-              const isActive = p.id === activePlaceId;
-              const label = localizePlace(p, lang).name;
-              return (
-                <div
-                  key={p.id}
-                  className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg border transition-colors ${
-                    isActive
-                      ? 'bg-amber-500/10 border-amber-500/40'
-                      : 'bg-surface border-line'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => onSelectActivePlace(p.id)}
-                    className="flex-1 text-left min-w-0"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-ink truncate">
-                        {label}
-                      </span>
-                      {isActive && (
-                        <span className="inline-flex items-center gap-0.5 text-[10px] font-mono-tabular uppercase text-amber-600 dark:text-amber-400">
-                          <Check className="w-3 h-3" />
-                          {t('place_active_badge')}
-                        </span>
-                      )}
-                      {p.isBuiltIn && !isActive && (
-                        <span className="text-[10px] font-mono-tabular text-ink-muted">
-                          {t('place_built_in_badge')}
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-[11px] text-ink-muted truncate mt-0.5">
-                      {p.equipment.map((eq) => te(eq)).join(' · ')}
-                    </div>
-                  </button>
-                  {!p.isBuiltIn && (
-                    <button
-                      type="button"
-                      onClick={() => onDeletePlace(p.id)}
-                      aria-label={t('delete')}
-                      className="p-1.5 text-ink-muted hover:text-rose-500 shrink-0"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* PWA Instant Update Banner if ready */}
-        {pwaUpdateReady && (
-          <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-3">
-            <div className="text-xs text-emerald-700 dark:text-emerald-200">
-              {t('update_banner_pwa')}
-            </div>
-            <button
-              type="button"
-              onClick={onApplyPwaUpdate}
-              className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs whitespace-nowrap"
-            >
-              {t('reload_update_btn')}
-            </button>
-          </div>
-        )}
-
-        {/* Local Profile Form */}
-        <form noValidate onSubmit={handleSave} className="space-y-4">
-          <div className="grid sm:grid-cols-3 gap-3">
-            <div className="space-y-1">
+        {/* Local Profile + Scientific MEV/MAV/MRV Calibration Form */}
+        <form noValidate onSubmit={handleSave} className="space-y-6">
+          {/* Athlete Identity & Core Basics */}
+          <div className="grid sm:grid-cols-4 gap-3">
+            <div className="sm:col-span-2 space-y-1">
               <label className="text-xs font-medium text-ink-2">{t('set_athlete_name')}</label>
               <input
                 type="text"
                 maxLength={60}
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="w-full px-3 py-2 bg-canvas border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+                className="ferro-input w-full px-3 py-2 rounded-xl text-sm"
               />
             </div>
             <div className="space-y-1">
@@ -559,7 +356,7 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
                     String(Math.max(25, Math.min(250, Number.isFinite(v) ? v : 75)))
                   );
                 }}
-                className="w-full px-3 py-2 bg-canvas border border-line rounded-lg font-mono-tabular text-sm text-ink focus:outline-none focus:border-amber-500"
+                className="ferro-input w-full px-3 py-2 rounded-xl font-mono-tabular text-sm"
               />
             </div>
             <div className="space-y-1">
@@ -575,16 +372,427 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
                     String(Math.max(15, Math.min(600, Number.isFinite(v) ? v : 120)))
                   );
                 }}
-                className="w-full px-3 py-2 bg-canvas border border-line rounded-lg font-mono-tabular text-sm text-ink focus:outline-none focus:border-amber-500"
+                className="ferro-input w-full px-3 py-2 rounded-xl font-mono-tabular text-sm"
               />
             </div>
           </div>
 
-          {/* CSV Export & External App Import (Hevy / Strong / FitNotes / FERRO) */}
-          <div className="bg-canvas border border-line rounded-xl p-4 space-y-3">
+          {/* Scientific MEV / MAV / MRV Calibration */}
+          <div className="bg-surface-alt/75 border border-line rounded-2xl p-4 sm:p-5 space-y-4">
+            <div className="space-y-1">
+              <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
+                <Activity className="w-4 h-4 text-accent-text shrink-0" />
+                {t('set_bio_title')}
+              </h3>
+              <p className="text-xs text-ink-muted leading-relaxed">{t('set_bio_sub')}</p>
+            </div>
+
+            <div className="grid sm:grid-cols-12 gap-3">
+              {/* Biological Sex */}
+              <div className="sm:col-span-8 space-y-1.5">
+                <div className="ferro-kicker">{t('set_sex_label')}</div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      { id: 'male', label: t('set_sex_male') },
+                      { id: 'female', label: t('set_sex_female') },
+                      { id: 'unspecified', label: t('set_sex_unspecified') },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setSex(opt.id)}
+                      className={`px-2.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                        sex === opt.id
+                          ? 'bg-accent text-[#0D0D0F] border-accent'
+                          : 'bg-surface text-ink-2 border-line hover:border-line-strong'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Age */}
+              <div className="sm:col-span-4 space-y-1.5">
+                <label className="block ferro-kicker">{t('set_age_label')}</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={ageStr}
+                  onChange={(e) => setAgeStr(e.target.value)}
+                  onBlur={() => {
+                    const v = parseInt(ageStr, 10);
+                    setAgeStr(String(Math.max(14, Math.min(90, Number.isFinite(v) ? v : 28))));
+                  }}
+                  className="ferro-input w-full px-3 py-2 rounded-xl font-mono-tabular text-sm"
+                />
+              </div>
+            </div>
+
+            {/* Training Experience */}
+            <div className="space-y-1.5">
+              <div className="ferro-kicker">{t('set_exp_label')}</div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(
+                  [
+                    { id: 'beginner', label: t('set_exp_beginner') },
+                    { id: 'intermediate', label: t('set_exp_intermediate') },
+                    { id: 'advanced', label: t('set_exp_advanced') },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setExperienceLevel(opt.id)}
+                    className={`px-2.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                      experienceLevel === opt.id
+                        ? 'bg-accent text-[#0D0D0F] border-accent'
+                        : 'bg-surface text-ink-2 border-line hover:border-line-strong'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Nutrition Phase & Sleep/Stress Recovery */}
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <div className="ferro-kicker">{t('set_phase_label')}</div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      { id: 'surplus', label: t('set_phase_surplus') },
+                      { id: 'maintenance', label: t('set_phase_maintenance') },
+                      { id: 'deficit', label: t('set_phase_deficit') },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setNutritionPhase(opt.id)}
+                      className={`px-2 py-2 rounded-xl text-[11px] font-semibold border transition-all truncate cursor-pointer ${
+                        nutritionPhase === opt.id
+                          ? 'bg-accent text-[#0D0D0F] border-accent'
+                          : 'bg-surface text-ink-2 border-line hover:border-line-strong'
+                      }`}
+                      title={opt.label}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="ferro-kicker">{t('set_rec_label')}</div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      { id: 'low', label: t('set_rec_low') },
+                      { id: 'normal', label: t('set_rec_normal') },
+                      { id: 'high', label: t('set_rec_high') },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setRecoveryQuality(opt.id)}
+                      className={`px-2 py-2 rounded-xl text-[11px] font-semibold border transition-all truncate cursor-pointer ${
+                        recoveryQuality === opt.id
+                          ? 'bg-accent text-[#0D0D0F] border-accent'
+                          : 'bg-surface text-ink-2 border-line hover:border-line-strong'
+                      }`}
+                      title={opt.label}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Live Landmark Preview Strip */}
+            <div className="pt-3 border-t border-line grid grid-cols-3 gap-2 text-center">
+              {(['Petto', 'Dorsali', 'Quadricipiti'] as const).map((m) => {
+                const lm = previewLandmarks[m];
+                return (
+                  <div key={m} className="bg-surface border border-line rounded-xl px-2.5 py-2">
+                    <div className="text-[11px] font-medium text-ink-muted truncate">{tm(m)}</div>
+                    <div className="font-mono-tabular text-xs font-semibold text-ink mt-0.5">
+                      {lm.mev} / <span className="text-positive">{lm.mav}</span> /{' '}
+                      <span className="text-accent-text">{lm.mrv}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Appearance, Units & Rest Timer Preferences */}
+          <div className="bg-surface-alt/75 border border-line rounded-2xl p-4 sm:p-5 space-y-4">
+            <h3 className="text-sm font-semibold text-ink">{t('set_theme_title')}</h3>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {/* Theme Selector */}
+              <div className="space-y-1.5">
+                <div className="ferro-kicker">
+                  {t('set_theme_dark')} / {t('set_theme_light')}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTheme('dark');
+                      onQuickThemeChange('dark');
+                    }}
+                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                      theme === 'dark'
+                        ? 'bg-accent text-[#0D0D0F] border-accent'
+                        : 'bg-surface text-ink-2 border-line hover:border-line-strong'
+                    }`}
+                  >
+                    <Moon className="w-3.5 h-3.5" />
+                    {t('set_theme_dark')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTheme('light');
+                      onQuickThemeChange('light');
+                    }}
+                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                      theme === 'light'
+                        ? 'bg-accent text-[#0D0D0F] border-accent'
+                        : 'bg-surface text-ink-2 border-line hover:border-line-strong'
+                    }`}
+                  >
+                    <Sun className="w-3.5 h-3.5" />
+                    {t('set_theme_light')}
+                  </button>
+                </div>
+              </div>
+
+              {/* Weight Unit Selector */}
+              <div className="space-y-1.5">
+                <div className="ferro-kicker">{t('set_unit_label')}</div>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['kg', 'lb'] as WeightUnit[]).map((u) => (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => {
+                        setUnit(u);
+                        onQuickUnitChange(u);
+                      }}
+                      className={`px-3 py-2 rounded-xl text-xs font-mono-tabular font-semibold uppercase border transition-colors cursor-pointer ${
+                        unit === u
+                          ? 'bg-accent text-[#0D0D0F] border-accent'
+                          : 'bg-surface text-ink-2 border-line hover:border-line-strong'
+                      }`}
+                    >
+                      {u}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <label className="flex items-start gap-2.5 text-xs text-ink-2 cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={autoRestTimer}
+                onChange={(e) => setAutoRestTimer(e.target.checked)}
+                className="accent-amber-500 mt-0.5"
+              />
+              <span>{t('set_auto_rest_label')}</span>
+            </label>
+          </div>
+
+          {/* Language Selector (IT / EN / ES / FR) */}
+          <div className="bg-surface-alt/75 border border-line rounded-2xl p-4 sm:p-5 space-y-3">
             <div>
               <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-                <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
+                <Globe className="w-4 h-4 text-accent-text" />
+                {t('set_lang_title')}
+              </h3>
+              <p className="text-xs text-ink-muted mt-0.5">{t('set_lang_sub')}</p>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {LANGUAGE_OPTIONS.map((opt) => {
+                const active = lang === opt.code;
+                return (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    onClick={() => setLang(opt.code)}
+                    className={`px-3 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center justify-between border whitespace-nowrap cursor-pointer ${
+                      active
+                        ? 'bg-accent text-[#0D0D0F] border-accent'
+                        : 'bg-surface text-ink-2 border-line hover:text-ink hover:border-line-strong'
+                    }`}
+                  >
+                    <span>{opt.label}</span>
+                    <span
+                      className={`font-mono-tabular text-[10px] ${
+                        active ? 'text-[#0D0D0F]/80' : 'text-ink-muted'
+                      }`}
+                    >
+                      {opt.short}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Gym Places / Equipment Profiles Manager */}
+          <div className="bg-surface-alt/75 border border-line rounded-2xl p-4 sm:p-5 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-accent-text" />
+                  {t('place_manage_title')}
+                </h3>
+                <p className="text-xs text-ink-muted mt-0.5">{t('place_manage_desc')}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAddingPlace((v) => !v)}
+                className="ferro-btn-secondary inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5 text-accent-text" />
+                {t('place_new_btn')}
+              </button>
+            </div>
+
+            {addingPlace && (
+              <div className="p-3.5 rounded-xl bg-surface border border-line-strong space-y-3">
+                <input
+                  type="text"
+                  maxLength={60}
+                  value={newPlaceName}
+                  onChange={(e) => setNewPlaceName(e.target.value)}
+                  placeholder={t('place_name_placeholder')}
+                  className="ferro-input w-full px-3 py-2 rounded-xl text-xs"
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {EQUIPMENT_TYPES.map((eq) => {
+                    const selected = newPlaceEquip.includes(eq);
+                    return (
+                      <button
+                        key={eq}
+                        type="button"
+                        onClick={() => toggleEquip(eq)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-accent-soft border-accent/45 text-accent-text'
+                            : 'bg-surface-alt border-line text-ink-muted hover:text-ink'
+                        }`}
+                      >
+                        {te(eq)}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAddingPlace(false)}
+                    className="px-3 py-1.5 text-xs text-ink-muted hover:text-ink cursor-pointer"
+                  >
+                    {t('cancel')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!newPlaceName.trim() || newPlaceEquip.length === 0}
+                    onClick={handleCreatePlace}
+                    className="ferro-btn-primary px-3.5 py-1.5 rounded-xl text-xs disabled:opacity-40 cursor-pointer"
+                  >
+                    {t('save')}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              {places.map((p) => {
+                const isActive = p.id === activePlaceId;
+                const label = localizePlace(p, lang).name;
+                return (
+                  <div
+                    key={p.id}
+                    className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border transition-colors ${
+                      isActive
+                        ? 'bg-accent-soft border-accent/40'
+                        : 'bg-surface border-line'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onSelectActivePlace(p.id)}
+                      className="flex-1 text-left min-w-0 cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-ink truncate">
+                          {label}
+                        </span>
+                        {isActive && (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-mono-tabular uppercase text-accent-text">
+                            <Check className="w-3 h-3" />
+                            {t('place_active_badge')}
+                          </span>
+                        )}
+                        {p.isBuiltIn && !isActive && (
+                          <span className="text-[10px] font-mono-tabular text-ink-muted">
+                            {t('place_built_in_badge')}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-ink-muted truncate mt-0.5">
+                        {p.equipment.map((eq) => te(eq)).join(' · ')}
+                      </div>
+                    </button>
+                    {!p.isBuiltIn && (
+                      <button
+                        type="button"
+                        onClick={() => onDeletePlace(p.id)}
+                        aria-label={t('delete')}
+                        className="p-1.5 text-ink-muted hover:text-danger shrink-0 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* PWA Instant Update Banner if ready */}
+          {pwaUpdateReady && (
+            <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-3">
+              <div className="text-xs text-positive font-medium">
+                {t('update_banner_pwa')}
+              </div>
+              <button
+                type="button"
+                onClick={onApplyPwaUpdate}
+                className="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs whitespace-nowrap cursor-pointer"
+              >
+                {t('reload_update_btn')}
+              </button>
+            </div>
+          )}
+
+          {/* CSV Export & External App Import */}
+          <div className="bg-surface-alt/75 border border-line rounded-2xl p-4 sm:p-5 space-y-3">
+            <div>
+              <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
+                <FileSpreadsheet className="w-4 h-4 text-positive" />
                 {t('set_csv_title')}
               </h3>
               <p className="text-xs text-ink-muted mt-0.5">{t('set_csv_desc')}</p>
@@ -593,17 +801,17 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
               <button
                 type="button"
                 onClick={onExportCsv}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-elevated hover:bg-elevated-hover text-xs font-semibold text-ink transition-colors whitespace-nowrap"
+                className="ferro-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-emerald-500" />
+                <Download className="w-3.5 h-3.5 text-positive" />
                 {t('set_csv_export_btn')}
               </button>
               <button
                 type="button"
                 onClick={() => csvInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-elevated hover:bg-elevated-hover text-xs font-semibold text-ink transition-colors whitespace-nowrap"
+                className="ferro-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer"
               >
-                <Upload className="w-3.5 h-3.5 text-amber-500" />
+                <Upload className="w-3.5 h-3.5 text-accent-text" />
                 {t('set_csv_import_btn')}
               </button>
               <input
@@ -617,9 +825,7 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
             {csvFeedback && (
               <p
                 className={`text-xs ${
-                  csvFeedback.type === 'ok'
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-rose-600 dark:text-rose-400'
+                  csvFeedback.type === 'ok' ? 'text-positive' : 'text-danger'
                 }`}
               >
                 {csvFeedback.msg}
@@ -628,7 +834,7 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
           </div>
 
           {/* Local JSON Backup & Restore */}
-          <div className="bg-canvas border border-line rounded-xl p-4 space-y-3">
+          <div className="bg-surface-alt/75 border border-line rounded-2xl p-4 sm:p-5 space-y-3">
             <div>
               <h3 className="text-sm font-semibold text-ink">{t('set_backup_title')}</h3>
               <p className="text-xs text-ink-muted mt-0.5">{t('set_backup_sub')}</p>
@@ -637,17 +843,17 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
               <button
                 type="button"
                 onClick={onExportBackup}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-elevated hover:bg-elevated-hover text-xs font-semibold text-ink transition-colors whitespace-nowrap"
+                className="ferro-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-amber-500" />
+                <Download className="w-3.5 h-3.5 text-accent-text" />
                 {t('set_export_btn')}
               </button>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-elevated hover:bg-elevated-hover text-xs font-semibold text-ink transition-colors whitespace-nowrap"
+                className="ferro-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer"
               >
-                <Upload className="w-3.5 h-3.5 text-sky-500" />
+                <Upload className="w-3.5 h-3.5 text-info" />
                 {t('set_import_btn')}
               </button>
               <input
@@ -658,13 +864,11 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
                 className="hidden"
               />
             </div>
-            {importError && (
-              <p className="text-xs text-rose-600 dark:text-rose-400">{importError}</p>
-            )}
+            {importError && <p className="text-xs text-danger">{importError}</p>}
           </div>
 
           {/* GitHub APK Auto-Update Section */}
-          <div className="bg-canvas border border-line rounded-xl p-4 space-y-4">
+          <div className="bg-surface-alt/75 border border-line rounded-2xl p-4 sm:p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-semibold text-ink">{t('set_apk_title')}</h3>
@@ -674,7 +878,7 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
                 type="button"
                 disabled={checkingUpdate || !repoInput.trim()}
                 onClick={() => onCheckUpdates(repoInput)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-elevated hover:bg-elevated-hover text-xs font-semibold text-ink transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
+                className="ferro-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${checkingUpdate ? 'animate-spin' : ''}`}
@@ -693,7 +897,7 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
                   value={repoInput}
                   onChange={(e) => setRepoInput(e.target.value)}
                   placeholder="user/ferro-logbook"
-                  className="w-full px-3 py-2 bg-surface border border-line rounded-lg font-mono-tabular text-xs text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3 py-2 rounded-xl font-mono-tabular text-xs"
                 />
               </div>
               <div className="sm:col-span-4 pb-2">
@@ -710,16 +914,16 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
             </div>
 
             {updateError && (
-              <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-600 dark:text-rose-300">
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-danger">
                 {updateError}
               </div>
             )}
 
             {updateInfo && (
               <div
-                className={`p-3.5 rounded-lg border space-y-2.5 ${
+                className={`p-3.5 rounded-xl border space-y-2.5 ${
                   updateInfo.hasUpdate
-                    ? 'bg-amber-500/10 border-amber-500/40'
+                    ? 'bg-accent-soft border-accent/40'
                     : 'bg-emerald-500/10 border-emerald-500/30'
                 }`}
               >
@@ -727,7 +931,7 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
                   <span className="font-semibold text-ink flex items-center gap-1.5">
                     <CheckCircle2
                       className={`w-4 h-4 ${
-                        updateInfo.hasUpdate ? 'text-amber-500' : 'text-emerald-500'
+                        updateInfo.hasUpdate ? 'text-accent-text' : 'text-positive'
                       }`}
                     />
                     {updateInfo.hasUpdate
@@ -750,7 +954,7 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
                         <a
                           href={updateInfo.apkDownloadUrl}
                           download={updateInfo.apkFileName || undefined}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-colors"
+                          className="ferro-btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs"
                         >
                           <Download className="w-3.5 h-3.5" />
                           {t('set_download_apk')} ({updateInfo.apkFileName})
@@ -760,7 +964,7 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
                           href={updateInfo.releaseUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-colors"
+                          className="ferro-btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           {t('set_open_release')}
@@ -773,8 +977,8 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
             )}
           </div>
 
-          {/* Open-Source Licenses & 3D Anatomy Attribution (CC BY-SA 2.1 JP) */}
-          <div className="bg-canvas border border-line rounded-xl p-4 space-y-2">
+          {/* Open-Source Licenses & 3D Anatomy Attribution */}
+          <div className="bg-surface-alt/75 border border-line rounded-2xl p-4 sm:p-5 space-y-2">
             <div>
               <h3 className="text-sm font-semibold text-ink">{t('set_credits_title')}</h3>
               <p className="text-xs text-ink-muted mt-0.5">{t('set_credits_sub')}</p>
@@ -785,7 +989,7 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
                 href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 hover:underline transition-colors"
+                className="inline-flex items-center gap-1 text-accent-text hover:underline transition-colors"
               >
                 <ExternalLink className="w-3 h-3" />
                 CC BY-SA 2.1 JP
@@ -813,17 +1017,17 @@ export const SettingsUpdatesModal: React.FC<SettingsUpdatesModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-line">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm text-ink-muted hover:text-ink"
+              className="px-4 py-2 text-sm text-ink-muted hover:text-ink cursor-pointer"
             >
               {t('close')}
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-colors whitespace-nowrap"
+              className="ferro-btn-primary px-5 py-2.5 rounded-xl text-sm whitespace-nowrap cursor-pointer"
             >
               {t('set_save_btn')}
             </button>

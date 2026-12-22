@@ -34,10 +34,10 @@ const LIFT_LABELS: Record<RelativeStrengthLift['key'], Record<string, string>> =
 };
 
 const TIER_STYLES: Record<RelativeStrengthLift['tier'], string> = {
-  novice: 'bg-slate-500/15 text-ink-2 border-slate-500/30',
-  intermediate: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
-  advanced: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-  elite: 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40',
+  novice: 'bg-elevated text-ink-2 border-line',
+  intermediate: 'bg-info/12 text-info border-info/30',
+  advanced: 'bg-positive/12 text-positive border-positive/30',
+  elite: 'bg-accent/15 text-accent-text border-accent/40',
 };
 
 export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
@@ -134,10 +134,10 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Header + Add Trigger */}
-      <div className="bg-surface border border-line rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-surface border border-line rounded-2xl ferro-panel p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Scale className="w-4 h-4 text-amber-400" />
+            <Scale className="w-4 h-4 text-accent-text" />
             <h2 className="font-display text-2xl font-bold text-ink">{t('body_title')}</h2>
           </div>
           <p className="text-xs text-ink-muted">{t('body_subtitle')}</p>
@@ -145,7 +145,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
         <button
           type="button"
           onClick={() => setFormOpen((v) => !v)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
+          className="ferro-btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" />
           {t('body_add_btn')}
@@ -157,7 +157,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
         <form
           noValidate
           onSubmit={handleSubmit}
-          className="bg-surface border border-amber-500/30 rounded-xl p-5 space-y-4"
+          className="bg-surface border border-accent/35 rounded-2xl ferro-panel p-5 space-y-4"
         >
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div className="space-y-1">
@@ -166,7 +166,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
                 type="date"
                 value={dateIso}
                 onChange={(e) => setDateIso(e.target.value)}
-                className="w-full px-2.5 py-2 bg-canvas border border-line rounded-lg font-mono-tabular text-ink focus:outline-none focus:border-amber-500"
+                className="ferro-input w-full px-3 py-2 rounded-xl font-mono-tabular"
               />
             </div>
             <div className="space-y-1">
@@ -180,7 +180,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
                 fallback={0}
                 value={weightDisplay}
                 onChange={setWeightDisplay}
-                className="w-full px-2.5 py-2 bg-canvas border border-line rounded-lg font-mono-tabular text-ink focus:outline-none focus:border-amber-500"
+                className="ferro-input w-full px-3 py-2 rounded-xl font-mono-tabular"
               />
             </div>
             <div className="space-y-1">
@@ -192,7 +192,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
                 fallback={0}
                 value={bodyFatPct}
                 onChange={setBodyFatPct}
-                className="w-full px-2.5 py-2 bg-canvas border border-line rounded-lg font-mono-tabular text-ink focus:outline-none focus:border-amber-500"
+                className="ferro-input w-full px-3 py-2 rounded-xl font-mono-tabular"
               />
             </div>
             <div className="space-y-1">
@@ -204,7 +204,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
                 fallback={0}
                 value={waistCm}
                 onChange={setWaistCm}
-                className="w-full px-2.5 py-2 bg-canvas border border-line rounded-lg font-mono-tabular text-ink focus:outline-none focus:border-amber-500"
+                className="ferro-input w-full px-3 py-2 rounded-xl font-mono-tabular"
               />
             </div>
             <div className="space-y-1">
@@ -216,7 +216,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
                 fallback={0}
                 value={chestCm}
                 onChange={setChestCm}
-                className="w-full px-2.5 py-2 bg-canvas border border-line rounded-lg font-mono-tabular text-ink focus:outline-none focus:border-amber-500"
+                className="ferro-input w-full px-3 py-2 rounded-xl font-mono-tabular"
               />
             </div>
             <div className="space-y-1">
@@ -228,7 +228,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
                 fallback={0}
                 value={armCm}
                 onChange={setArmCm}
-                className="w-full px-2.5 py-2 bg-canvas border border-line rounded-lg font-mono-tabular text-ink focus:outline-none focus:border-amber-500"
+                className="ferro-input w-full px-3 py-2 rounded-xl font-mono-tabular"
               />
             </div>
             <div className="space-y-1">
@@ -240,7 +240,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
                 fallback={0}
                 value={thighCm}
                 onChange={setThighCm}
-                className="w-full px-2.5 py-2 bg-canvas border border-line rounded-lg font-mono-tabular text-ink focus:outline-none focus:border-amber-500"
+                className="ferro-input w-full px-3 py-2 rounded-xl font-mono-tabular"
               />
             </div>
             <div className="space-y-1">
@@ -250,23 +250,23 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
                 maxLength={140}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-2.5 py-2 bg-canvas border border-line rounded-lg text-ink focus:outline-none focus:border-amber-500"
+                className="ferro-input w-full px-3 py-2 rounded-xl"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-line">
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="px-3.5 py-1.5 text-xs text-ink-muted hover:text-ink"
+              className="ferro-btn-secondary px-3.5 py-2 rounded-xl text-xs font-medium"
             >
               {t('cancel')}
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-colors disabled:opacity-60"
+              className="ferro-btn-primary px-4 py-2 rounded-xl text-xs disabled:opacity-60"
             >
               {saving ? t('saving') : t('body_save_btn')}
             </button>
@@ -275,10 +275,10 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
       )}
 
       {/* Relative Strength Ratios (e1RM / Bodyweight) */}
-      <div className="bg-surface border border-line rounded-xl p-5 space-y-4">
+      <div className="bg-surface border border-line rounded-2xl ferro-panel p-5 space-y-4">
         <div>
           <div className="flex items-center gap-2">
-            <Award className="w-4 h-4 text-emerald-400" />
+            <Award className="w-4 h-4 text-positive" />
             <h3 className="font-display text-2xl font-bold text-ink">
               {t('body_rel_strength_title')}
             </h3>
@@ -289,7 +289,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
         </div>
 
         {relativeStrength.every((l) => l.bestE1RMKg === 0) ? (
-          <div className="p-6 text-center text-xs text-ink-muted border border-dashed border-line rounded-lg">
+          <div className="p-6 text-center text-xs text-ink-muted border border-dashed border-line rounded-xl">
             {t('body_rel_no_data')}
           </div>
         ) : (
@@ -299,7 +299,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
               return (
                 <div
                   key={lift.key}
-                  className="bg-canvas border border-line rounded-lg p-3.5 space-y-2"
+                  className="bg-surface-alt border border-line rounded-xl p-3.5 space-y-2.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-ink">
@@ -314,7 +314,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
                     )}
                   </div>
                   <div className="flex items-baseline justify-between">
-                    <span className="font-mono-tabular text-2xl font-bold text-amber-400">
+                    <span className="font-mono-tabular text-2xl font-bold text-accent-text">
                       {lift.ratio > 0 ? `${lift.ratio.toFixed(2)}×` : '—'}
                     </span>
                     <span className="font-mono-tabular text-xs text-ink-muted">
@@ -323,7 +323,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-elevated overflow-hidden">
                     <div
-                      className="h-full bg-emerald-500 rounded-full transition-all"
+                      className="h-full bg-positive rounded-full transition-all"
                       style={{ width: `${pctBar}%` }}
                     />
                   </div>
@@ -353,10 +353,10 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
                 key={k}
                 type="button"
                 onClick={() => setMetric(k)}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
+                className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors ${
                   metric === k
-                    ? 'bg-amber-500 text-slate-950 font-semibold'
-                    : 'bg-canvas text-ink-muted hover:text-ink border border-line'
+                    ? 'ferro-btn-primary'
+                    : 'bg-surface-alt text-ink-muted hover:text-ink border border-line'
                 }`}
               >
                 {label}
@@ -366,7 +366,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
         </div>
 
         {chartData.length < 2 ? (
-          <div className="h-44 flex items-center justify-center text-xs text-ink-muted border border-dashed border-line rounded-lg p-6 text-center">
+          <div className="h-44 flex items-center justify-center text-xs text-ink-muted border border-dashed border-line rounded-xl p-6 text-center">
             {t('body_empty')}
           </div>
         ) : (
@@ -391,7 +391,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
                   contentStyle={{
                     backgroundColor: 'var(--ferro-chart-tooltip-bg)',
                     border: '1px solid var(--ferro-chart-tooltip-border)',
-                    borderRadius: '8px',
+                    borderRadius: '10px',
                     fontSize: '12px',
                     color: 'var(--ferro-ink)',
                   }}
@@ -399,9 +399,9 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
                 <Line
                   type="monotone"
                   dataKey="value"
-                  stroke="#F59E0B"
+                  stroke="#F2A024"
                   strokeWidth={2.5}
-                  dot={{ r: 3.5, fill: '#F59E0B' }}
+                  dot={{ r: 3.5, fill: '#F2A024' }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -410,29 +410,29 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
       </div>
 
       {/* Measurements Log Table */}
-      <div className="bg-surface border border-line rounded-xl overflow-hidden">
+      <div className="bg-surface border border-line rounded-2xl ferro-panel overflow-hidden">
         {sortedDesc.length === 0 ? (
           <div className="p-8 text-center text-xs text-ink-muted">{t('body_empty')}</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-line text-ink-muted">
-                  <th className="py-3 px-4">{t('body_date')}</th>
-                  <th className="py-3 px-3">{t('body_weight')}</th>
-                  <th className="py-3 px-3">BF%</th>
-                  <th className="py-3 px-3">{t('body_waist')}</th>
-                  <th className="py-3 px-3">{t('body_chest')}</th>
-                  <th className="py-3 px-3">{t('body_arm')}</th>
-                  <th className="py-3 px-3">{t('body_thigh')}</th>
-                  <th className="py-3 px-4 text-right">{t('delete')}</th>
+                <tr className="border-b border-line bg-surface-alt/60 text-ink-muted">
+                  <th className="py-3 px-4 font-semibold">{t('body_date')}</th>
+                  <th className="py-3 px-3 font-semibold">{t('body_weight')}</th>
+                  <th className="py-3 px-3 font-semibold">BF%</th>
+                  <th className="py-3 px-3 font-semibold">{t('body_waist')}</th>
+                  <th className="py-3 px-3 font-semibold">{t('body_chest')}</th>
+                  <th className="py-3 px-3 font-semibold">{t('body_arm')}</th>
+                  <th className="py-3 px-3 font-semibold">{t('body_thigh')}</th>
+                  <th className="py-3 px-4 font-semibold text-right">{t('delete')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line font-mono-tabular">
                 {sortedDesc.map((m) => (
-                  <tr key={m.id} className="hover:bg-elevated/60">
+                  <tr key={m.id} className="hover:bg-elevated/50 transition-colors">
                     <td className="py-2.5 px-4 text-ink">{m.dateIso}</td>
-                    <td className="py-2.5 px-3 text-amber-400 font-semibold">
+                    <td className="py-2.5 px-3 text-accent-text font-semibold">
                       {m.weightKg !== undefined ? formatWeight(m.weightKg, unit) : '—'}
                     </td>
                     <td className="py-2.5 px-3 text-ink-2">
@@ -455,7 +455,7 @@ export const BodyMeasurementsTab: React.FC<BodyMeasurementsTabProps> = ({
                         type="button"
                         onClick={() => onDeleteMeasurement(m.id)}
                         aria-label={t('delete')}
-                        className="p-1 text-slate-500 hover:text-rose-400 transition-colors"
+                        className="p-1.5 rounded-lg text-ink-muted hover:text-danger hover:bg-danger/10 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

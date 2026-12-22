@@ -275,10 +275,11 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
     : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-line pb-5">
         <div className="space-y-1.5">
-          <h1 className="font-display text-4xl font-bold text-ink tracking-tight">
+          <div className="ferro-kicker">{t('nav_program')}</div>
+          <h1 className="font-display text-4xl font-bold text-ink tracking-tight leading-none">
             {t('prg_title')}
           </h1>
           <p className="text-sm text-ink-muted">{t('prg_sub')}</p>
@@ -286,7 +287,7 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-colors whitespace-nowrap shrink-0"
+          className="ferro-btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-sm whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" />
           {t('prg_new_btn')}
@@ -301,15 +302,15 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
               key={p.id}
               type="button"
               onClick={() => setSelectedId(p.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-all whitespace-nowrap shrink-0 ${
                 activeProgram?.id === p.id
-                  ? 'bg-elevated text-ink border border-amber-500/45'
+                  ? 'bg-accent-soft text-accent-text border border-accent/40 font-semibold'
                   : 'bg-surface text-ink-muted hover:text-ink border border-line'
               }`}
             >
               <span>{p.name}</span>
               {p.isActive && (
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300">
+                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/12 text-positive">
                   {t('prg_active_badge')}
                 </span>
               )}
@@ -319,14 +320,14 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
       )}
 
       {!activeProgram ? (
-        <div className="bg-surface border border-line rounded-xl p-10 text-center space-y-4">
-          <Calendar className="w-10 h-10 text-amber-400 mx-auto" />
+        <div className="bg-surface border border-line rounded-2xl ferro-panel p-10 text-center space-y-4">
+          <Calendar className="w-10 h-10 text-accent-text mx-auto" />
           <h2 className="font-display text-2xl font-bold text-ink">{t('prg_empty_title')}</h2>
           <p className="text-sm text-ink-muted max-w-md mx-auto">{t('prg_empty_desc')}</p>
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-colors"
+            className="ferro-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
           >
             <Plus className="w-4 h-4" />
             {t('prg_create_btn')}
@@ -335,10 +336,10 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
       ) : (
         <>
           {/* Active Program Summary Header */}
-          <div className="bg-surface border border-line rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="bg-surface border border-line rounded-2xl ferro-panel p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-                <span className="text-amber-400 font-semibold">
+                <span className="text-accent-text font-semibold">
                   {t('prg_week_of', {
                     cur: activeProgram.currentWeek,
                     tot: activeProgram.cycleWeeks,
@@ -351,11 +352,11 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                 {activeProgram.isActive && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="text-emerald-400 font-medium">{t('prg_active_badge')}</span>
+                    <span className="text-positive font-semibold">{t('prg_active_badge')}</span>
                   </>
                 )}
               </div>
-              <h2 className="font-display text-3xl font-bold text-ink">
+              <h2 className="font-display text-3xl font-bold text-ink tracking-tight">
                 {activeProgram.name}
               </h2>
               {activeProgram.description && (
@@ -367,9 +368,9 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
               <button
                 type="button"
                 onClick={() => onAdvanceWeek(activeProgram)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-elevated hover:bg-elevated-hover border border-line text-xs font-semibold text-ink transition-colors whitespace-nowrap"
+                className="ferro-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-xs whitespace-nowrap"
               >
-                <RotateCw className="w-3.5 h-3.5 text-amber-400" />
+                <RotateCw className="w-3.5 h-3.5 text-accent-text" />
                 {activeProgram.currentWeek >= activeProgram.cycleWeeks
                   ? t('prg_restart_cycle')
                   : `${t('prg_advance_week')} ${activeProgram.currentWeek + 1}`}
@@ -377,7 +378,7 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
               <button
                 type="button"
                 onClick={() => openEdit(activeProgram)}
-                className="p-2 rounded-lg bg-elevated hover:bg-elevated-hover text-ink-2 hover:text-ink transition-colors"
+                className="ferro-btn-secondary p-2 text-ink-2 hover:text-ink"
                 aria-label={t('edit')}
               >
                 <Edit3 className="w-4 h-4" />
@@ -392,7 +393,7 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                       setSelectedId('');
                       await onDeleteProgram(idToDelete);
                     }}
-                    className="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold whitespace-nowrap"
+                    className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold whitespace-nowrap"
                   >
                     {t('confirm_delete')}
                   </button>
@@ -408,7 +409,7 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteId(activeProgram.id)}
-                  className="p-2 rounded-lg bg-elevated hover:bg-rose-500/20 text-ink-muted hover:text-rose-400 transition-colors"
+                  className="p-2 rounded-xl bg-elevated hover:bg-rose-500/15 text-ink-muted hover:text-danger transition-colors"
                   aria-label={t('delete')}
                 >
                   <Trash2 className="w-4 h-4" />
@@ -426,9 +427,9 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
               return (
                 <div
                   key={day.dayIndex}
-                  className={`rounded-xl p-4 flex flex-col justify-between gap-4 border transition-colors ${
+                  className={`rounded-2xl p-4 flex flex-col justify-between gap-4 border transition-colors ferro-panel ${
                     isToday
-                      ? 'bg-elevated border-amber-500/50'
+                      ? 'bg-surface border-accent/55 ring-1 ring-accent/20'
                       : 'bg-surface border-line'
                   }`}
                 >
@@ -436,13 +437,13 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                     <div className="flex items-center justify-between text-xs">
                       <span
                         className={`font-semibold ${
-                          isToday ? 'text-amber-400' : 'text-ink-muted'
+                          isToday ? 'text-accent-text' : 'text-ink-muted'
                         }`}
                       >
                         {tDay(day.dayIndex)}
                       </span>
                       {isToday && (
-                        <span className="font-mono-tabular text-[11px] text-amber-700 dark:text-amber-300">
+                        <span className="font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-accent-text">
                           {t('today')}
                         </span>
                       )}
@@ -451,7 +452,7 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                     {day.isRestDay || !linkedTpl ? (
                       <div className="space-y-1 pt-1">
                         <p className="text-sm font-medium text-ink-muted">{t('rest_day')}</p>
-                        <p className="text-xs text-slate-500 leading-relaxed">
+                        <p className="text-xs text-ink-muted/80 leading-relaxed">
                           {day.focusNote || t('prg_rest_default')}
                         </p>
                       </div>
@@ -477,9 +478,9 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onStartTemplate(linkedTpl, activeProgram)}
-                      className={`w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-colors ${
+                      className={`w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold transition-all ${
                         isToday
-                          ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                          ? 'ferro-btn-primary'
                           : 'bg-elevated hover:bg-elevated-hover text-ink'
                       }`}
                     >
@@ -493,10 +494,10 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
           </div>
 
           {/* Cycle Load Progression Table */}
-          <div className="bg-surface border border-line rounded-xl overflow-hidden">
+          <div className="bg-surface border border-line rounded-2xl ferro-panel overflow-hidden">
             <div className="px-5 py-4 border-b border-line flex items-center justify-between">
               <div>
-                <h3 className="font-display text-2xl font-bold text-ink">
+                <h3 className="font-display text-2xl font-bold text-ink tracking-tight">
                   {t('prg_prog_title')}
                 </h3>
                 <p className="text-xs text-ink-muted mt-0.5">{t('prg_prog_sub')}</p>
@@ -519,9 +520,9 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                       <th className="py-3 px-5 text-right">{t('prg_col_delta')}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-line text-sm">
+                  <tbody className="divide-y divide-line/60 text-sm">
                     {cycleProgression.map((row) => (
-                      <tr key={row.exerciseId} className="hover:bg-elevated/60">
+                      <tr key={row.exerciseId} className="hover:bg-elevated/50 transition-colors">
                         <td className="py-3.5 px-5 font-medium text-ink">
                           {row.exerciseName}
                         </td>
@@ -530,13 +531,13 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                             {row.weeks.map(([wk, val], idx) => (
                               <React.Fragment key={wk}>
                                 <span>
-                                  <span className="text-slate-500">
+                                  <span className="text-ink-muted">
                                     {t('week_short')} {wk}:
                                   </span>{' '}
                                   {val.weightKg}kg×{val.reps}
                                 </span>
                                 {idx < row.weeks.length - 1 && (
-                                  <ArrowRight className="w-3 h-3 text-slate-600" />
+                                  <ArrowRight className="w-3 h-3 text-ink-muted" />
                                 )}
                               </React.Fragment>
                             ))}
@@ -548,11 +549,11 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                         <td
                           className={`py-3.5 px-5 text-right font-mono-tabular font-semibold whitespace-nowrap ${
                             row.deltaE1rm === null
-                              ? 'text-slate-500'
+                              ? 'text-ink-muted'
                               : row.deltaE1rm > 0
-                                ? 'text-emerald-400'
+                                ? 'text-positive'
                                 : row.deltaE1rm < 0
-                                  ? 'text-rose-400'
+                                  ? 'text-danger'
                                   : 'text-ink-muted'
                           }`}
                         >
@@ -577,29 +578,29 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
         >
           <form
             noValidate
             onSubmit={handleSubmit}
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-surface border border-line-strong rounded-xl p-6 space-y-5"
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-surface border border-line-strong rounded-2xl ferro-panel-lg p-6 space-y-5"
           >
-            <div className="flex items-center justify-between border-b border-line pb-3">
-              <h2 className="font-display text-2xl font-bold text-ink">
+            <div className="flex items-center justify-between border-b border-line pb-3.5">
+              <h2 className="font-display text-2xl font-bold text-ink tracking-tight">
                 {editingId ? t('prg_modal_edit') : t('prg_modal_new')}
               </h2>
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
                 aria-label={t('close')}
-                className="p-1.5 text-ink-muted hover:text-ink"
+                className="p-1.5 rounded-xl text-ink-muted hover:text-ink hover:bg-elevated transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {templates.length === 0 && (
-              <div className="p-3.5 rounded-lg bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-900 dark:text-amber-200">
+              <div className="p-3.5 rounded-xl bg-accent-soft border border-accent/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-ink">
                 <span>{t('prg_no_templates_warn')}</span>
                 {onNavigateToTemplates && (
                   <button
@@ -608,7 +609,7 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                       setEditorOpen(false);
                       onNavigateToTemplates();
                     }}
-                    className="px-3 py-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold whitespace-nowrap shrink-0"
+                    className="ferro-btn-primary px-3 py-1.5 text-xs whitespace-nowrap shrink-0"
                   >
                     {t('prg_go_templates')}
                   </button>
@@ -617,7 +618,7 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
             )}
 
             <div className="grid sm:grid-cols-2 gap-4">
-              <div className="sm:col-span-2 space-y-1">
+              <div className="sm:col-span-2 space-y-1.5">
                 <label className="text-xs font-medium text-ink-2">{t('prg_name_label')}</label>
                 <input
                   type="text"
@@ -628,10 +629,10 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                     if (formError && e.target.value.trim()) setFormError(null);
                   }}
                   placeholder="Upper / Lower 4x..."
-                  className="w-full px-3.5 py-2 bg-canvas border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3.5 py-2.5 text-sm"
                 />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="text-xs font-medium text-ink-2">
                   {t('prg_weeks_label')}
                 </label>
@@ -646,10 +647,10 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                       setCurrentWeek(next);
                     }
                   }}
-                  className="w-full px-3.5 py-2 bg-canvas border border-line rounded-lg font-mono-tabular text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3.5 py-2.5 font-mono-tabular text-sm"
                 />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="text-xs font-medium text-ink-2">
                   {t('prg_cur_week_label')}
                 </label>
@@ -659,24 +660,24 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                   fallback={1}
                   value={currentWeek}
                   onChange={setCurrentWeek}
-                  className="w-full px-3.5 py-2 bg-canvas border border-line rounded-lg font-mono-tabular text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3.5 py-2.5 font-mono-tabular text-sm"
                 />
               </div>
-              <div className="sm:col-span-2 space-y-1">
+              <div className="sm:col-span-2 space-y-1.5">
                 <label className="text-xs font-medium text-ink-2">{t('prg_desc_label')}</label>
                 <input
                   type="text"
                   maxLength={500}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-canvas border border-line rounded-lg text-sm text-ink"
+                  className="ferro-input w-full px-3.5 py-2.5 text-sm"
                 />
               </div>
             </div>
 
             {formError && (
-              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300">
-                <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+              <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-danger">
+                <AlertCircle className="w-4 h-4 shrink-0 text-danger" />
                 <span>{formError}</span>
               </div>
             )}
@@ -686,7 +687,7 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
               {days.map((d) => (
                 <div
                   key={d.dayIndex}
-                  className="grid sm:grid-cols-12 gap-2.5 items-center bg-canvas border border-line rounded-lg p-3"
+                  className="grid sm:grid-cols-12 gap-2.5 items-center bg-surface-alt border border-line rounded-xl p-3"
                 >
                   <div className="sm:col-span-3 text-xs font-semibold text-ink">
                     {tDay(d.dayIndex)}
@@ -695,7 +696,7 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                     <select
                       value={d.templateId}
                       onChange={(e) => handleDayTemplateChange(d.dayIndex, e.target.value)}
-                      className="w-full px-2.5 py-1.5 bg-surface border border-line rounded text-xs text-ink focus:outline-none focus:border-amber-500"
+                      className="ferro-input w-full px-2.5 py-1.5 text-xs bg-surface"
                     >
                       <option value="">{t('prg_rest_option')}</option>
                       {templates.map((tpl) => (
@@ -720,14 +721,14 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                         )
                       }
                       placeholder={t('prg_focus_placeholder')}
-                      className="w-full px-2.5 py-1.5 bg-surface border border-line rounded text-xs text-ink-2"
+                      className="ferro-input w-full px-2.5 py-1.5 text-xs bg-surface"
                     />
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-line">
+            <div className="flex items-center justify-between pt-3 border-t border-line">
               <label className="inline-flex items-center gap-2 text-xs text-ink-2 cursor-pointer">
                 <input
                   type="checkbox"
@@ -737,18 +738,18 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
                 />
                 {t('prg_set_active')}
               </label>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => setEditorOpen(false)}
-                  className="px-4 py-2 text-sm text-ink-muted hover:text-ink"
+                  className="ferro-btn-secondary px-4 py-2 text-sm"
                 >
                   {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-colors disabled:opacity-60"
+                  className="ferro-btn-primary px-5 py-2 text-sm disabled:opacity-60"
                 >
                   {saving ? t('saving') : t('prg_save_btn')}
                 </button>

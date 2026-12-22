@@ -160,6 +160,11 @@ export function createDefaultDatabase(): LocalGymDatabase {
       activePlaceId: 'place_full_gym',
       bodyweightKg: 78,
       defaultRestSeconds: 120,
+      sex: 'male',
+      age: 28,
+      experienceLevel: 'intermediate',
+      nutritionPhase: 'maintenance',
+      recoveryQuality: 'normal',
       activeProgramId: '',
       activeMesocycleId: '',
       demoSeeded: false,
@@ -196,6 +201,23 @@ function sanitizeDatabase(parsed: Partial<LocalGymDatabase>): LocalGymDatabase {
       600,
       defaults.profile.defaultRestSeconds
     ),
+    sex:
+      rawProfile.sex === 'female' || rawProfile.sex === 'unspecified'
+        ? rawProfile.sex
+        : 'male',
+    age: Math.round(clampNum(rawProfile.age, 14, 90, 28)),
+    experienceLevel:
+      rawProfile.experienceLevel === 'beginner' || rawProfile.experienceLevel === 'advanced'
+        ? rawProfile.experienceLevel
+        : 'intermediate',
+    nutritionPhase:
+      rawProfile.nutritionPhase === 'surplus' || rawProfile.nutritionPhase === 'deficit'
+        ? rawProfile.nutritionPhase
+        : 'maintenance',
+    recoveryQuality:
+      rawProfile.recoveryQuality === 'low' || rawProfile.recoveryQuality === 'high'
+        ? rawProfile.recoveryQuality
+        : 'normal',
     activeProgramId: clampString(rawProfile.activeProgramId, 128),
     activeMesocycleId: clampString(rawProfile.activeMesocycleId, 128),
     demoSeeded: Boolean(rawProfile.demoSeeded),

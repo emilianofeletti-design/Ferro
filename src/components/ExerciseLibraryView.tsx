@@ -404,38 +404,39 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Editorial Header Split */}
-      <div className="grid lg:grid-cols-12 gap-6 items-stretch bg-surface border border-line rounded-xl overflow-hidden">
-        <div className="lg:col-span-8 p-6 flex flex-col justify-between gap-4">
+      <div className="grid lg:grid-cols-12 gap-6 items-stretch bg-surface border border-line rounded-2xl ferro-panel overflow-hidden">
+        <div className="lg:col-span-8 p-6 sm:p-7 flex flex-col justify-between gap-5">
           <div className="space-y-2">
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight">
+            <div className="ferro-kicker">{t('nav_exercises')}</div>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight leading-none">
               {t('ex_title')}
             </h1>
             <p className="text-sm text-ink-muted max-w-2xl leading-relaxed">
               {t('ex_sub')}
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-line">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-line">
             <div className="flex flex-wrap items-center gap-6 text-xs">
               <div>
-                <span className="font-mono-tabular text-lg font-semibold text-ink">
+                <span className="font-display text-2xl font-bold text-ink tabular-nums">
                   {counts.total}
                 </span>
                 <span className="text-ink-muted ml-1.5">{t('ex_stat_total')}</span>
               </div>
               <div>
-                <span className="font-mono-tabular text-lg font-semibold text-sky-400">
+                <span className="font-display text-2xl font-bold text-info tabular-nums">
                   {counts.allung}
                 </span>
                 <span className="text-ink-muted ml-1.5">{t('ex_stat_len')}</span>
               </div>
               <div>
-                <span className="font-mono-tabular text-lg font-semibold text-amber-400">
+                <span className="font-display text-2xl font-bold text-accent-text tabular-nums">
                   {counts.accorc}
                 </span>
                 <span className="text-ink-muted ml-1.5">{t('ex_stat_short')}</span>
               </div>
               <div>
-                <span className="font-mono-tabular text-lg font-semibold text-emerald-400">
+                <span className="font-display text-2xl font-bold text-positive tabular-nums">
                   {counts.custom}
                 </span>
                 <span className="text-ink-muted ml-1.5">{t('ex_stat_custom')}</span>
@@ -444,14 +445,14 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-colors whitespace-nowrap shrink-0"
+              className="ferro-btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               {t('ex_new_btn')}
             </button>
           </div>
         </div>
-        <div className="lg:col-span-4 relative min-h-[160px] hidden lg:block">
+        <div className="lg:col-span-4 relative min-h-[168px] hidden lg:block">
           {!imgFailed ? (
             <img
               src={headerBenchImg}
@@ -463,22 +464,22 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-elevated to-canvas" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-surface via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/25 to-transparent" />
         </div>
       </div>
 
       {/* Interactive Front & Back Muscle Body Map + Gym Place Bar */}
-      <div className="bg-surface border border-line rounded-xl overflow-hidden">
-        <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-line">
+      <div className="bg-surface border border-line rounded-2xl ferro-panel overflow-hidden">
+        <div className="px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-line">
           <button
             type="button"
             onClick={() => setBodyMapOpen((v) => !v)}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-ink hover:text-amber-300 transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-ink hover:text-accent-text transition-colors"
           >
-            <User className="w-4 h-4 text-emerald-400" />
+            <User className="w-4 h-4 text-positive" />
             <span>{t('bm_title')}</span>
             {muscleFilter !== 'ALL' && (
-              <span className="text-xs font-mono text-emerald-400">
+              <span className="text-xs font-mono text-positive font-semibold">
                 · {tm(muscleFilter as MuscleGroup)}
               </span>
             )}
@@ -492,7 +493,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
           {places.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
-                <MapPin className="w-3.5 h-3.5 text-amber-400" />
+                <MapPin className="w-3.5 h-3.5 text-accent-text" />
                 <select
                   aria-label={t('place_label')}
                   value={activePlaceId}
@@ -500,7 +501,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                     onChangeActivePlace?.(e.target.value);
                     setFilterByPlace(true);
                   }}
-                  className="bg-canvas border border-line rounded-md px-2.5 py-1 text-xs text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input px-2.5 py-1 text-xs"
                 >
                   {places.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -512,9 +513,9 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
               <button
                 type="button"
                 onClick={() => setFilterByPlace((v) => !v)}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors ${
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors ${
                   filterByPlace
-                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
+                    ? 'bg-emerald-500/12 text-positive border-emerald-500/35'
                     : 'bg-canvas text-ink-muted border-line hover:text-ink'
                 }`}
               >
@@ -525,7 +526,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
         </div>
 
         {bodyMapOpen && (
-          <div className="p-4">
+          <div className="p-4 sm:p-5">
             <MuscleBodyMap
               mode="filter"
               compact
@@ -540,20 +541,20 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
       {/* Filter Bar */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
         <div className="relative xl:col-span-2">
-          <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('ex_search')}
-            className="w-full pl-10 pr-9 py-2.5 bg-surface border border-line rounded-lg text-sm text-ink placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+            className="ferro-input w-full pl-10 pr-9 py-2.5 text-sm bg-surface"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch('')}
               aria-label={t('close')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-ink"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-ink-muted hover:text-ink"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -564,7 +565,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
           aria-label={t('ex_filter_muscle')}
           value={muscleFilter}
           onChange={(e) => setMuscleFilter(e.target.value)}
-          className="px-3 py-2.5 bg-surface border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+          className="ferro-input px-3 py-2.5 text-sm bg-surface"
         >
           <option value="ALL">
             {t('ex_filter_muscle')} {t('all')}
@@ -580,7 +581,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
           aria-label={t('ex_filter_equip')}
           value={equipmentFilter}
           onChange={(e) => setEquipmentFilter(e.target.value)}
-          className="px-3 py-2.5 bg-surface border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+          className="ferro-input px-3 py-2.5 text-sm bg-surface"
         >
           <option value="ALL">
             {t('ex_filter_equip')} {t('all_fem')}
@@ -596,7 +597,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
           aria-label={t('ex_filter_peak')}
           value={profileFilter}
           onChange={(e) => setProfileFilter(e.target.value)}
-          className="px-3 py-2.5 bg-surface border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+          className="ferro-input px-3 py-2.5 text-sm bg-surface"
         >
           <option value="ALL">
             {t('ex_filter_peak')} {t('all')}
@@ -612,9 +613,9 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
         <button
           type="button"
           onClick={() => setPatternFilter('ALL')}
-          className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+          className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap shrink-0 ${
             patternFilter === 'ALL'
-              ? 'bg-amber-500 text-slate-950 font-semibold'
+              ? 'bg-accent text-[#09090B] font-semibold'
               : 'bg-surface text-ink-muted hover:text-ink border border-line'
           }`}
         >
@@ -625,9 +626,9 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
             key={pat}
             type="button"
             onClick={() => setPatternFilter(pat)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap shrink-0 ${
               patternFilter === pat
-                ? 'bg-amber-500 text-slate-950 font-semibold'
+                ? 'bg-accent text-[#09090B] font-semibold'
                 : 'bg-surface text-ink-muted hover:text-ink border border-line'
             }`}
           >
@@ -639,13 +640,13 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
       {/* Mobile Card List (< md) — eliminates awkward horizontal table scrolling on phones */}
       <div className="md:hidden space-y-2.5">
         {filtered.length === 0 ? (
-          <div className="bg-surface border border-line rounded-xl py-10 px-4 text-center text-ink-muted space-y-3">
+          <div className="bg-surface border border-line rounded-2xl ferro-panel py-10 px-4 text-center text-ink-muted space-y-3">
             <div className="text-sm">{t('ex_no_results')}</div>
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-elevated hover:bg-elevated-hover text-xs font-medium text-amber-700 dark:text-amber-300 transition-colors"
+                className="ferro-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs text-accent-text"
               >
                 {t('reset_filters')}
               </button>
@@ -655,16 +656,16 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
           filtered.map((ex) => {
             const profileColor =
               ex.resistanceProfile === 'allungamento'
-                ? 'text-sky-400'
+                ? 'text-info'
                 : ex.resistanceProfile === 'accorciamento'
-                  ? 'text-amber-400'
-                  : 'text-emerald-400';
+                  ? 'text-accent-text'
+                  : 'text-positive';
 
             return (
               <div
                 key={ex.id}
                 onClick={() => setSelectedExerciseId(ex.id)}
-                className="bg-surface border border-line rounded-xl p-3.5 active:bg-elevated/60 transition-colors space-y-2"
+                className="bg-surface border border-line rounded-2xl ferro-panel p-4 active:bg-elevated/60 transition-colors space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2.5">
                   <div className="min-w-0">
@@ -680,15 +681,15 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                       e.stopPropagation();
                       setSelectedExerciseId(ex.id);
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-ink bg-elevated hover:bg-elevated-hover rounded-lg shrink-0"
+                    className="ferro-btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs shrink-0"
                   >
-                    <Box className="w-3.5 h-3.5 text-amber-400" />
+                    <Box className="w-3.5 h-3.5 text-accent-text" />
                     {t('ex_card_btn')}
                   </button>
                 </div>
-                <div className="flex items-center justify-between gap-2 text-[11px] pt-1 border-t border-line/60">
+                <div className="flex items-center justify-between gap-2 text-[11px] pt-2 border-t border-line/60">
                   <span className="text-ink-muted truncate">{tp(ex.movementPattern)}</span>
-                  <span className={`font-medium shrink-0 ${profileColor}`}>
+                  <span className={`font-semibold shrink-0 ${profileColor}`}>
                     {trShort(ex.resistanceProfile)}
                   </span>
                 </div>
@@ -699,20 +700,20 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
       </div>
 
       {/* High-Density Structured Exercise Table (md+) */}
-      <div className="hidden md:block bg-surface border border-line rounded-xl overflow-hidden">
+      <div className="hidden md:block bg-surface border border-line rounded-2xl ferro-panel overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-line text-xs font-medium text-ink-muted">
-                <th className="py-3 px-4">{t('ex_col_ex')}</th>
-                <th className="py-3 px-4">{t('ex_col_primary')}</th>
-                <th className="py-3 px-4">{t('ex_col_aux')}</th>
-                <th className="py-3 px-4">{t('ex_col_move')}</th>
-                <th className="py-3 px-4">{t('ex_col_peak')}</th>
-                <th className="py-3 px-4 text-right">{t('ex_col_action')}</th>
+                <th className="py-3.5 px-4">{t('ex_col_ex')}</th>
+                <th className="py-3.5 px-4">{t('ex_col_primary')}</th>
+                <th className="py-3.5 px-4">{t('ex_col_aux')}</th>
+                <th className="py-3.5 px-4">{t('ex_col_move')}</th>
+                <th className="py-3.5 px-4">{t('ex_col_peak')}</th>
+                <th className="py-3.5 px-4 text-right">{t('ex_col_action')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line text-sm">
+            <tbody className="divide-y divide-line/60 text-sm">
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-ink-muted space-y-3">
@@ -721,7 +722,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                       <button
                         type="button"
                         onClick={resetFilters}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-elevated hover:bg-elevated-hover text-xs font-medium text-amber-700 dark:text-amber-300 transition-colors"
+                        className="ferro-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs text-accent-text"
                       >
                         {t('reset_filters')}
                       </button>
@@ -732,10 +733,10 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                 filtered.map((ex) => {
                   const profileColor =
                     ex.resistanceProfile === 'allungamento'
-                      ? 'text-sky-400'
+                      ? 'text-info'
                       : ex.resistanceProfile === 'accorciamento'
-                        ? 'text-amber-400'
-                        : 'text-emerald-400';
+                        ? 'text-accent-text'
+                        : 'text-positive';
 
                   return (
                     <tr
@@ -746,7 +747,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                       <td className="py-3.5 px-4">
                         <div className="font-medium text-ink">{ex.name}</div>
                         {ex.isCustom && (
-                          <div className="text-[11px] text-amber-400/90 mt-0.5">
+                          <div className="text-[11px] text-accent-text font-medium mt-0.5">
                             {t('ex_custom_tag')}
                           </div>
                         )}
@@ -761,9 +762,9 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                       </td>
                       <td className="py-3.5 px-4 text-xs text-ink-2">
                         <div>{tp(ex.movementPattern)}</div>
-                        <div className="text-slate-500 mt-0.5">{te(ex.equipment)}</div>
+                        <div className="text-ink-muted mt-0.5">{te(ex.equipment)}</div>
                       </td>
-                      <td className={`py-3.5 px-4 text-xs font-medium whitespace-nowrap ${profileColor}`}>
+                      <td className={`py-3.5 px-4 text-xs font-semibold whitespace-nowrap ${profileColor}`}>
                         {trShort(ex.resistanceProfile)}
                       </td>
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
@@ -774,9 +775,9 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setSelectedExerciseId(ex.id)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-ink bg-elevated hover:bg-elevated-hover rounded-md transition-colors"
+                            className="ferro-btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs"
                           >
-                            <Box className="w-3.5 h-3.5 text-amber-400" />
+                            <Box className="w-3.5 h-3.5 text-accent-text" />
                             {t('ex_card_btn')}
                           </button>
                           {ex.isCustom && (
@@ -791,7 +792,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                                     }
                                     await onDeleteExercise(ex.id);
                                   }}
-                                  className="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold"
+                                  className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold"
                                 >
                                   {t('confirm_delete')}
                                 </button>
@@ -809,7 +810,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                                   type="button"
                                   onClick={() => openEditModal(ex)}
                                   aria-label={t('edit')}
-                                  className="p-1.5 text-ink-muted hover:text-ink rounded-md hover:bg-elevated transition-colors"
+                                  className="p-1.5 text-ink-muted hover:text-ink rounded-lg hover:bg-elevated transition-colors"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" />
                                 </button>
@@ -817,7 +818,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                                   type="button"
                                   onClick={() => setConfirmDeleteId(ex.id)}
                                   aria-label={t('delete')}
-                                  className="p-1.5 text-ink-muted hover:text-rose-400 rounded-md hover:bg-rose-500/10 transition-colors"
+                                  className="p-1.5 text-ink-muted hover:text-danger rounded-lg hover:bg-rose-500/10 transition-colors"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -840,20 +841,20 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setSelectedExerciseId(null)}
         >
           <div
-            className="w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-surface border border-line-strong rounded-xl p-6 space-y-6"
+            className="w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-surface border border-line-strong rounded-2xl ferro-panel-lg p-6 space-y-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
               <div className="space-y-1.5">
-                <h2 className="font-display text-3xl font-bold text-ink">
+                <h2 className="font-display text-3xl font-bold text-ink tracking-tight">
                   {selectedExercise.name}
                 </h2>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-                  <span className="text-amber-400 font-medium">
+                  <span className="text-accent-text font-semibold">
                     {tm(selectedExercise.primaryMuscle)} (1.0×)
                   </span>
                   <span aria-hidden="true">·</span>
@@ -861,7 +862,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                   <span aria-hidden="true">·</span>
                   <span>{te(selectedExercise.equipment)}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="text-sky-400">
+                  <span className="text-info font-medium">
                     {tr(selectedExercise.resistanceProfile)}
                   </span>
                 </div>
@@ -870,7 +871,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                 type="button"
                 onClick={() => setSelectedExerciseId(null)}
                 aria-label={t('close')}
-                className="p-2 text-ink-muted hover:text-ink rounded-lg hover:bg-elevated"
+                className="p-2 text-ink-muted hover:text-ink rounded-xl hover:bg-elevated transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -884,11 +885,11 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
 
               <div className="lg:col-span-5 space-y-4">
                 <ResistanceCurveDiagram profile={selectedExercise.resistanceProfile} />
-                <div className="bg-canvas border border-line rounded-lg p-3.5 space-y-2 text-xs">
-                  <p className="text-ink-2 font-medium">{t('ex_vol_box_title')}</p>
-                  <div className="flex items-center justify-between py-1 border-b border-line">
-                    <span className="text-ink">{tm(selectedExercise.primaryMuscle)}</span>
-                    <span className="font-mono-tabular text-emerald-400 font-semibold">
+                <div className="bg-surface-alt border border-line rounded-xl p-4 space-y-2 text-xs">
+                  <p className="text-ink font-semibold">{t('ex_vol_box_title')}</p>
+                  <div className="flex items-center justify-between py-1.5 border-b border-line">
+                    <span className="text-ink font-medium">{tm(selectedExercise.primaryMuscle)}</span>
+                    <span className="font-mono-tabular text-positive font-semibold">
                       {t('ex_vol_direct')}
                     </span>
                   </div>
@@ -896,16 +897,16 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                     selectedExercise.secondaryMuscles.map((sec) => (
                       <div
                         key={sec}
-                        className="flex items-center justify-between py-1 border-b border-line last:border-0"
+                        className="flex items-center justify-between py-1.5 border-b border-line last:border-0"
                       >
                         <span className="text-ink-muted">{tm(sec)}</span>
-                        <span className="font-mono-tabular text-sky-400">
+                        <span className="font-mono-tabular text-info font-medium">
                           {t('ex_vol_aux')}
                         </span>
                       </div>
                     ))
                   ) : (
-                    <p className="text-slate-500 pt-1">{t('ex_vol_no_aux')}</p>
+                    <p className="text-ink-muted pt-1">{t('ex_vol_no_aux')}</p>
                   )}
                 </div>
               </div>
@@ -925,22 +926,22 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
         >
           <form
             noValidate
             onSubmit={handleSave}
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-surface border border-line-strong rounded-xl p-6 space-y-5"
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-surface border border-line-strong rounded-2xl ferro-panel-lg p-6 space-y-5"
           >
-            <div className="flex items-center justify-between border-b border-line pb-3">
-              <h2 className="font-display text-2xl font-bold text-ink">
+            <div className="flex items-center justify-between border-b border-line pb-3.5">
+              <h2 className="font-display text-2xl font-bold text-ink tracking-tight">
                 {editingId ? t('ex_modal_edit') : t('ex_modal_new')}
               </h2>
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
                 aria-label={t('close')}
-                className="p-1.5 text-ink-muted hover:text-ink"
+                className="p-1.5 rounded-xl text-ink-muted hover:text-ink hover:bg-elevated transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -963,10 +964,10 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                       setNameError(null);
                     }
                   }}
-                  className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3.5 py-2.5 text-sm"
                 />
                 {nameError && (
-                  <p className="text-xs text-rose-400">{nameError}</p>
+                  <p className="text-xs text-danger">{nameError}</p>
                 )}
               </div>
 
@@ -981,7 +982,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                     setFormPrimary(next);
                     setFormSecondaries((prev) => prev.filter((m) => m !== next));
                   }}
-                  className="w-full px-3 py-2.5 bg-canvas border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3 py-2.5 text-sm"
                 >
                   {MUSCLE_GROUPS.map((m) => (
                     <option key={m} value={m}>
@@ -998,7 +999,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                 <select
                   value={formProfile}
                   onChange={(e) => setFormProfile(e.target.value as ResistanceProfile)}
-                  className="w-full px-3 py-2.5 bg-canvas border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3 py-2.5 text-sm"
                 >
                   <option value="allungamento">{tr('allungamento')}</option>
                   <option value="accorciamento">{tr('accorciamento')}</option>
@@ -1013,7 +1014,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                 <select
                   value={formPattern}
                   onChange={(e) => setFormPattern(e.target.value as MovementPattern)}
-                  className="w-full px-3 py-2.5 bg-canvas border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3 py-2.5 text-sm"
                 >
                   {MOVEMENT_PATTERNS.map((p) => (
                     <option key={p} value={p}>
@@ -1030,7 +1031,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                 <select
                   value={formEquipment}
                   onChange={(e) => setFormEquipment(e.target.value as EquipmentType)}
-                  className="w-full px-3 py-2.5 bg-canvas border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3 py-2.5 text-sm"
                 >
                   {EQUIPMENT_TYPES.map((eq) => (
                     <option key={eq} value={eq}>
@@ -1053,9 +1054,9 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                       key={m}
                       type="button"
                       onClick={() => toggleSecondary(m)}
-                      className={`px-2.5 py-1.5 text-xs rounded-md transition-colors ${
+                      className={`px-2.5 py-1.5 text-xs rounded-lg transition-colors ${
                         active
-                          ? 'bg-sky-500/20 text-sky-800 dark:text-sky-300 border border-sky-500/40'
+                          ? 'bg-sky-500/15 text-info border border-sky-500/40 font-medium'
                           : 'bg-canvas text-ink-muted border border-line hover:text-ink'
                       }`}
                     >
@@ -1066,8 +1067,8 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
               </div>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-canvas border border-amber-500/20 flex items-start gap-2.5">
-              <Box className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-xl bg-surface-alt border border-accent/25 flex items-start gap-2.5">
+              <Box className="w-4 h-4 text-accent-text shrink-0 mt-0.5" />
               <div className="space-y-0.5">
                 <div className="text-xs font-semibold text-ink">{t('ex_f_video')}</div>
                 <p className="text-xs text-ink-muted leading-relaxed">{t('ex_3d_auto_note')}</p>
@@ -1075,7 +1076,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
             </div>
 
             <div className="space-y-3">
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="block text-xs font-medium text-ink-2">
                   {t('ex_f_setup')}
                 </label>
@@ -1084,10 +1085,10 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                   maxLength={600}
                   value={formSetup}
                   onChange={(e) => setFormSetup(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-canvas border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3.5 py-2 text-sm"
                 />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="block text-xs font-medium text-ink-2">
                   {t('ex_f_exec')}
                 </label>
@@ -1096,10 +1097,10 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                   maxLength={1000}
                   value={formExecution}
                   onChange={(e) => setFormExecution(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-canvas border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3.5 py-2 text-sm"
                 />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="block text-xs font-medium text-ink-2">
                   {t('ex_f_cues')}
                 </label>
@@ -1108,7 +1109,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                   maxLength={600}
                   value={formCues}
                   onChange={(e) => setFormCues(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-canvas border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3.5 py-2 text-sm"
                 />
               </div>
 
@@ -1123,7 +1124,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                       onClick={() =>
                         setFormMistakes((prev) => [...prev, { mistake: '', fix: '' }])
                       }
-                      className="inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:text-amber-300"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-accent-text hover:opacity-80"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       {t('ex_f_add_mistake')}
@@ -1133,7 +1134,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                 {formMistakes.map((item, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-lg bg-canvas border border-line space-y-2"
+                    className="p-3 rounded-xl bg-surface-alt border border-line space-y-2"
                   >
                     <div className="flex items-center gap-2">
                       <input
@@ -1148,7 +1149,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                           )
                         }
                         placeholder={t('ex_f_mistake_ph')}
-                        className="flex-1 px-3 py-1.5 bg-surface border border-rose-500/25 rounded-md text-xs text-ink placeholder:text-slate-500 focus:outline-none focus:border-rose-400"
+                        className="flex-1 px-3 py-1.5 bg-canvas border border-rose-500/30 rounded-lg text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-rose-400"
                       />
                       <button
                         type="button"
@@ -1156,7 +1157,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                         onClick={() =>
                           setFormMistakes((prev) => prev.filter((_, rIdx) => rIdx !== idx))
                         }
-                        className="p-1.5 text-slate-500 hover:text-rose-400 rounded"
+                        className="p-1.5 text-ink-muted hover:text-danger rounded-lg"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1173,25 +1174,25 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                         )
                       }
                       placeholder={t('ex_f_fix_ph')}
-                      className="w-full px-3 py-1.5 bg-surface border border-emerald-500/25 rounded-md text-xs text-ink placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
+                      className="w-full px-3 py-1.5 bg-canvas border border-emerald-500/30 rounded-lg text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-emerald-400"
                     />
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-2 border-t border-line">
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
-                className="px-4 py-2 text-sm text-ink-2 hover:text-ink"
+                className="ferro-btn-secondary px-4 py-2 text-sm"
               >
                 {t('cancel')}
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-colors disabled:opacity-60"
+                className="ferro-btn-primary px-5 py-2 text-sm disabled:opacity-60"
               >
                 {saving ? t('saving') : t('ex_save_local')}
               </button>

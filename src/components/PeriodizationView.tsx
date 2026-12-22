@@ -12,7 +12,7 @@ import {
 } from 'recharts';
 import { AlertCircle, CheckCircle2, Edit3, Lock, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import headerPlatesImg from '../assets/images/periodization_plates_1797771162014.jpg';
-import { DEFAULT_MUSCLE_LANDMARKS, MUSCLE_GROUPS } from '../data/exercises';
+import { MUSCLE_GROUPS } from '../data/exercises';
 import { useI18n } from '../i18n/I18nContext';
 import type { Language } from '../i18n/translations';
 import type {
@@ -22,15 +22,21 @@ import type {
   MesocycleWeekPlan,
   MuscleVolumeTarget,
   PeriodizationModel,
+  UserProfile,
   WorkoutSession,
 } from '../types/gym';
-import { computeMuscleRecovery, resolveSessionCycleWeeks } from '../utils/analytics';
+import {
+  computeMuscleRecovery,
+  computePersonalizedLandmarks,
+  resolveSessionCycleWeeks,
+} from '../utils/analytics';
 import { NumericInput } from './NumericInput';
 
 interface PeriodizationViewProps {
   mesocycles: Mesocycle[];
   workouts: WorkoutSession[];
   exercises: Exercise[];
+  profile?: UserProfile;
   onSaveMesocycle: (
     data: Omit<Mesocycle, 'id' | 'ownerId' | 'createdAt' | 'updatedAt'>,
     existingId?: string
@@ -46,8 +52,8 @@ const PERIODIZATION_MODELS: PeriodizationModel[] = [
 ];
 
 const STATUS_COLOR: Record<MesocycleStatus, string> = {
-  active: 'text-emerald-400',
-  planned: 'text-sky-400',
+  active: 'text-positive',
+  planned: 'text-info',
   completed: 'text-ink-muted',
 };
 
@@ -262,6 +268,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
   mesocycles,
   workouts,
   exercises,
+  profile,
   onSaveMesocycle,
   onDeleteMesocycle,
 }) => {
@@ -274,6 +281,11 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  const personalizedLandmarks = useMemo(
+    () => computePersonalizedLandmarks(profile),
+    [profile]
+  );
 
   // Form state
   const [name, setName] = useState('');
@@ -289,10 +301,10 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
   const [muscleTargets, setMuscleTargets] = useState<MuscleVolumeTarget[]>(() =>
     MUSCLE_GROUPS.map((m) => ({
       muscle: m,
-      mev: DEFAULT_MUSCLE_LANDMARKS[m].mev,
-      mav: DEFAULT_MUSCLE_LANDMARKS[m].mav,
-      mrv: DEFAULT_MUSCLE_LANDMARKS[m].mrv,
-      targetWeeklySets: DEFAULT_MUSCLE_LANDMARKS[m].mav,
+      mev: personalizedLandmarks[m].mev,
+      mav: personalizedLandmarks[m].mav,
+      mrv: personalizedLandmarks[m].mrv,
+      targetWeeklySets: personalizedLandmarks[m].mav,
     }))
   );
 
@@ -323,8 +335,8 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
   }, [editorOpen]);
 
   const recoveryList = useMemo(
-    () => computeMuscleRecovery(workouts, exerciseMap),
-    [workouts, exerciseMap]
+    () => computeMuscleRecovery(workouts, exerciseMap, new Date(), profile),
+    [workouts, exerciseMap, profile]
   );
 
   // Combine planned weekly curve with actual logged working sets per cycle week
@@ -391,10 +403,10 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
     setMuscleTargets(
       MUSCLE_GROUPS.map((m) => ({
         muscle: m,
-        mev: DEFAULT_MUSCLE_LANDMARKS[m].mev,
-        mav: DEFAULT_MUSCLE_LANDMARKS[m].mav,
-        mrv: DEFAULT_MUSCLE_LANDMARKS[m].mrv,
-        targetWeeklySets: DEFAULT_MUSCLE_LANDMARKS[m].mav,
+        mev: personalizedLandmarks[m].mev,
+        mav: personalizedLandmarks[m].mav,
+        mrv: personalizedLandmarks[m].mrv,
+        targetWeeklySets: personalizedLandmarks[m].mav,
       }))
     );
     setFormError(null);
@@ -519,28 +531,29 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Editorial Split Header */}
-      <div className="grid lg:grid-cols-12 gap-6 items-stretch bg-surface border border-line rounded-xl overflow-hidden">
-        <div className="lg:col-span-8 p-6 flex flex-col justify-between gap-4">
+      <div className="grid lg:grid-cols-12 gap-6 items-stretch bg-surface border border-line rounded-2xl ferro-panel overflow-hidden">
+        <div className="lg:col-span-8 p-6 sm:p-7 flex flex-col justify-between gap-5">
           <div className="space-y-2">
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight">
+            <div className="ferro-kicker">{t('nav_periodization')}</div>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight leading-none">
               {t('per_title')}
             </h1>
             <p className="text-sm text-ink-muted max-w-2xl leading-relaxed">
               {t('per_sub')}
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-line">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-line">
             <div className="flex items-center gap-2 overflow-x-auto">
               {mesocycles.map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => setSelectedId(m.id)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap shrink-0 ${
                     activeMeso?.id === m.id
-                      ? 'bg-elevated text-ink border border-amber-500/45'
+                      ? 'bg-accent-soft text-accent-text border border-accent/40 font-semibold'
                       : 'bg-canvas text-ink-muted hover:text-ink border border-line'
                   }`}
                 >
@@ -551,14 +564,14 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-colors whitespace-nowrap shrink-0"
+              className="ferro-btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               {t('per_new_btn')}
             </button>
           </div>
         </div>
-        <div className="lg:col-span-4 relative min-h-[160px] hidden lg:block">
+        <div className="lg:col-span-4 relative min-h-[168px] hidden lg:block">
           {!imgFailed ? (
             <img
               src={headerPlatesImg}
@@ -570,12 +583,12 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-elevated to-canvas" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-surface via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/25 to-transparent" />
         </div>
       </div>
 
       {!activeMeso ? (
-        <div className="bg-surface border border-line rounded-xl p-10 text-center space-y-4">
+        <div className="bg-surface border border-line rounded-2xl ferro-panel p-10 text-center space-y-4">
           <h2 className="font-display text-2xl font-bold text-ink">
             {t('per_empty_title')}
           </h2>
@@ -585,7 +598,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-colors"
+            className="ferro-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
           >
             <Plus className="w-4 h-4" />
             {t('per_first_btn')}
@@ -594,18 +607,18 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
       ) : (
         <>
           {/* Active Mesocycle Overview + Interactive Workload Chart */}
-          <div className="bg-surface border border-line rounded-xl p-5 space-y-5">
+          <div className="bg-surface border border-line rounded-2xl ferro-panel p-5 sm:p-6 space-y-5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-line pb-4">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className={`font-semibold ${STATUS_COLOR[activeMeso.status]}`}>
                     {tStatus(activeMeso.status)}
                   </span>
-                  <span className="text-slate-600" aria-hidden="true">
+                  <span className="text-ink-muted" aria-hidden="true">
                     ·
                   </span>
-                  <span className="text-ink-2">{tModel(activeMeso.model)}</span>
-                  <span className="text-slate-600" aria-hidden="true">
+                  <span className="text-ink-2 font-medium">{tModel(activeMeso.model)}</span>
+                  <span className="text-ink-muted" aria-hidden="true">
                     ·
                   </span>
                   <span className="font-mono-tabular text-ink-muted">
@@ -613,7 +626,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                     {activeMeso.deloadWeek || '—'})
                   </span>
                 </div>
-                <h2 className="font-display text-3xl font-bold text-ink">
+                <h2 className="font-display text-3xl font-bold text-ink tracking-tight">
                   {activeMeso.name}
                 </h2>
                 <p className="text-xs text-ink-muted">
@@ -628,7 +641,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                     <button
                       type="button"
                       onClick={() => openEdit(activeMeso)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-elevated hover:bg-elevated-hover text-xs font-medium text-ink transition-colors"
+                      className="ferro-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       {t('edit')}
@@ -636,7 +649,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleCompleteMeso(activeMeso)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-500/30 text-xs font-semibold text-positive transition-colors"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       {t('per_archive_btn')}
@@ -651,7 +664,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleReactivateMeso(activeMeso)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-elevated hover:bg-elevated-hover border border-line text-xs font-semibold text-amber-700 dark:text-amber-300 transition-colors whitespace-nowrap"
+                      className="ferro-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs text-accent-text whitespace-nowrap"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       {t('per_reactivate_btn')}
@@ -668,7 +681,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                         setSelectedId('');
                         await onDeleteMesocycle(idToDelete);
                       }}
-                      className="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold whitespace-nowrap"
+                      className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold whitespace-nowrap"
                     >
                       {t('confirm_delete')}
                     </button>
@@ -685,7 +698,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                     type="button"
                     onClick={() => setConfirmDeleteId(activeMeso.id)}
                     aria-label={t('delete')}
-                    className="p-2 rounded-lg text-ink-muted hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                    className="p-2 rounded-xl text-ink-muted hover:text-danger hover:bg-rose-500/10 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -721,7 +734,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                     yAxisId="int"
                     orientation="right"
                     domain={[55, 100]}
-                    tick={{ fill: '#F59E0B', fontSize: 11 }}
+                    tick={{ fill: '#F2A024', fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                     unit="%"
@@ -730,7 +743,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                     contentStyle={{
                       backgroundColor: 'var(--ferro-chart-tooltip-bg)',
                       border: '1px solid var(--ferro-chart-tooltip-border)',
-                      borderRadius: '10px',
+                      borderRadius: '12px',
                       fontSize: '12px',
                       color: 'var(--ferro-ink)',
                     }}
@@ -740,7 +753,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                     yAxisId="vol"
                     dataKey="volumeTarget"
                     name={t('per_leg_target')}
-                    fill="#334155"
+                    fill="#52525B"
                     radius={[4, 4, 0, 0]}
                     barSize={26}
                   />
@@ -757,9 +770,9 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                     type="monotone"
                     dataKey="intensitaPct"
                     name={t('per_leg_intensity')}
-                    stroke="#F59E0B"
+                    stroke="#F2A024"
                     strokeWidth={2.5}
-                    dot={{ r: 4, fill: '#F59E0B' }}
+                    dot={{ r: 4, fill: '#F2A024' }}
                   />
                 </ComposedChart>
               </ResponsiveContainer>
@@ -770,26 +783,26 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-line text-ink-muted">
-                    <th className="py-2.5 pr-3">{t('per_tbl_wk')}</th>
-                    <th className="py-2.5 px-3">{t('per_tbl_phase')}</th>
-                    <th className="py-2.5 px-3 text-right">{t('per_tbl_factor')}</th>
-                    <th className="py-2.5 px-3 text-right">{t('per_tbl_int')}</th>
-                    <th className="py-2.5 px-3 text-right">{t('per_tbl_rir')}</th>
-                    <th className="py-2.5 pl-3">{t('per_tbl_focus')}</th>
+                    <th className="py-2.5 pr-3 font-medium">{t('per_tbl_wk')}</th>
+                    <th className="py-2.5 px-3 font-medium">{t('per_tbl_phase')}</th>
+                    <th className="py-2.5 px-3 text-right font-medium">{t('per_tbl_factor')}</th>
+                    <th className="py-2.5 px-3 text-right font-medium">{t('per_tbl_int')}</th>
+                    <th className="py-2.5 px-3 text-right font-medium">{t('per_tbl_rir')}</th>
+                    <th className="py-2.5 pl-3 font-medium">{t('per_tbl_focus')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line">
+                <tbody className="divide-y divide-line/60">
                   {activeMeso.weeklyPlan.map((wk) => (
                     <tr
                       key={wk.weekNumber}
-                      className={wk.isDeload ? 'bg-sky-500/[0.05]' : 'hover:bg-elevated/60'}
+                      className={wk.isDeload ? 'bg-sky-500/[0.06]' : 'hover:bg-elevated/50 transition-colors'}
                     >
                       <td className="py-2.5 pr-3 font-mono-tabular font-semibold text-ink">
                         W{wk.weekNumber}
                       </td>
                       <td
                         className={`py-2.5 px-3 font-medium ${
-                          wk.isDeload ? 'text-sky-400' : 'text-ink'
+                          wk.isDeload ? 'text-info font-semibold' : 'text-ink'
                         }`}
                       >
                         {wk.phaseName}
@@ -797,7 +810,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                       <td className="py-2.5 px-3 text-right font-mono-tabular text-ink">
                         {Math.round(wk.targetSetsMultiplier * 100)}%
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono-tabular text-amber-400">
+                      <td className="py-2.5 px-3 text-right font-mono-tabular text-accent-text font-semibold">
                         {wk.intensityPct}%
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono-tabular text-ink">
@@ -812,20 +825,20 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
           </div>
 
           {/* SRA Muscle Recovery Optimization Grid */}
-          <div className="bg-surface border border-line rounded-2xl ferro-panel p-5 space-y-4">
+          <div className="bg-surface border border-line rounded-2xl ferro-panel p-5 sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
-                <h2 className="font-display text-2xl font-bold text-ink">
+                <h2 className="font-display text-2xl font-bold text-ink tracking-tight">
                   {t('per_sra_title')}
                 </h2>
                 <p className="text-xs text-ink-muted mt-0.5">
                   {t('per_sra_sub')}
                 </p>
               </div>
-              <div className="flex items-center gap-4 text-xs text-ink-muted">
-                <span className="text-emerald-400">{t('per_sra_ready')}</span>
-                <span className="text-amber-400">{t('per_sra_rec')}</span>
-                <span className="text-rose-400">{t('per_sra_fat')}</span>
+              <div className="flex items-center gap-4 text-xs font-medium">
+                <span className="text-positive">{t('per_sra_ready')}</span>
+                <span className="text-accent-text">{t('per_sra_rec')}</span>
+                <span className="text-danger">{t('per_sra_fat')}</span>
               </div>
             </div>
 
@@ -835,19 +848,19 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                   rec.status === 'pronto'
                     ? 'bg-emerald-500'
                     : rec.status === 'recupero'
-                      ? 'bg-amber-500'
+                      ? 'bg-accent'
                       : 'bg-rose-500';
                 const textColor =
                   rec.status === 'pronto'
-                    ? 'text-emerald-400'
+                    ? 'text-positive'
                     : rec.status === 'recupero'
-                      ? 'text-amber-400'
-                      : 'text-rose-400';
+                      ? 'text-accent-text'
+                      : 'text-danger';
 
                 return (
                   <div
                     key={rec.muscle}
-                    className="bg-canvas border border-line rounded-lg p-3.5 space-y-2"
+                    className="bg-surface-alt border border-line rounded-xl p-3.5 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-medium text-ink truncate">{tm(rec.muscle)}</span>
@@ -861,7 +874,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                         style={{ width: `${rec.readinessPct}%` }}
                       />
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono-tabular">
+                    <div className="flex items-center justify-between text-[11px] text-ink-muted font-mono-tabular">
                       <span>
                         {rec.hoursSinceLastTrained === null
                           ? t('per_sra_none')
@@ -882,29 +895,29 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
         >
           <form
             noValidate
             onSubmit={handleSubmit}
-            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-surface border border-line-strong rounded-xl p-6 space-y-5"
+            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-surface border border-line-strong rounded-2xl ferro-panel-lg p-6 space-y-5"
           >
-            <div className="flex items-center justify-between border-b border-line pb-3">
-              <h2 className="font-display text-2xl font-bold text-ink">
+            <div className="flex items-center justify-between border-b border-line pb-3.5">
+              <h2 className="font-display text-2xl font-bold text-ink tracking-tight">
                 {editingId ? t('per_modal_edit') : t('per_modal_new')}
               </h2>
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
                 aria-label={t('close')}
-                className="p-1.5 text-ink-muted hover:text-ink"
+                className="p-1.5 rounded-xl text-ink-muted hover:text-ink hover:bg-elevated transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
-              <div className="sm:col-span-2 space-y-1">
+              <div className="sm:col-span-2 space-y-1.5">
                 <label className="text-xs font-medium text-ink-2">{t('per_f_name')}</label>
                 <input
                   type="text"
@@ -915,22 +928,22 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                     if (formError && e.target.value.trim()) setFormError(null);
                   }}
                   placeholder={PHASE_COPY[lang].namePlaceholder}
-                  className="w-full px-3.5 py-2 bg-canvas border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3.5 py-2.5 text-sm"
                 />
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="text-xs font-medium text-ink-2">{t('per_f_goal')}</label>
                 <input
                   type="text"
                   maxLength={80}
                   value={goal}
                   onChange={(e) => setGoal(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-canvas border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3.5 py-2.5 text-sm"
                 />
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="text-xs font-medium text-ink-2">
                   {t('per_f_model')}
                 </label>
@@ -943,7 +956,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                       deloadWeek
                     )
                   }
-                  className="w-full px-3 py-2 bg-canvas border border-line rounded-lg text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3 py-2.5 text-sm"
                 >
                   {PERIODIZATION_MODELS.map((k) => (
                     <option key={k} value={k}>
@@ -953,7 +966,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                 </select>
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="text-xs font-medium text-ink-2">
                   {t('per_f_weeks')}
                 </label>
@@ -967,11 +980,11 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                     const nextD = deloadWeek > safeW ? safeW : deloadWeek;
                     regenerateCurve(model, safeW, nextD);
                   }}
-                  className="w-full px-3.5 py-2 bg-canvas border border-line rounded-lg font-mono-tabular text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3.5 py-2.5 font-mono-tabular text-sm"
                 />
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="text-xs font-medium text-ink-2">
                   {t('per_f_deload')}
                 </label>
@@ -984,11 +997,11 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                     const safeD = Math.max(0, Math.min(weeksCount, nextD));
                     regenerateCurve(model, weeksCount, safeD);
                   }}
-                  className="w-full px-3.5 py-2 bg-canvas border border-line rounded-lg font-mono-tabular text-sm text-ink focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full px-3.5 py-2.5 font-mono-tabular text-sm"
                 />
               </div>
 
-              <div className="sm:col-span-2 space-y-1">
+              <div className="sm:col-span-2 space-y-1.5">
                 <label className="text-xs font-medium text-ink-2">{t('per_f_notes')}</label>
                 <textarea
                   rows={2}
@@ -996,7 +1009,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder={PHASE_COPY[lang].notesPlaceholder}
-                  className="w-full px-3.5 py-2 bg-canvas border border-line rounded-lg text-sm text-ink"
+                  className="ferro-input w-full px-3.5 py-2 text-sm"
                 />
               </div>
             </div>
@@ -1010,10 +1023,10 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                 {weeklyPlan.map((wk, idx) => (
                   <div
                     key={wk.weekNumber}
-                    className="bg-canvas border border-line rounded-lg p-2.5 text-xs space-y-2"
+                    className="bg-surface-alt border border-line rounded-xl p-2.5 text-xs space-y-2"
                   >
                     <div className="grid grid-cols-12 gap-2 items-center">
-                      <span className="col-span-1 font-mono-tabular text-ink-muted">
+                      <span className="col-span-1 font-mono-tabular text-ink-muted font-semibold">
                         W{wk.weekNumber}
                       </span>
                       <input
@@ -1026,10 +1039,10 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                             )
                           )
                         }
-                        className="col-span-4 px-2 py-1 bg-surface border border-line rounded text-ink"
+                        className="col-span-4 ferro-input px-2 py-1 text-xs"
                       />
                       <div className="col-span-2 flex items-center gap-1">
-                        <span className="text-slate-500">Vol</span>
+                        <span className="text-ink-muted">Vol</span>
                         <NumericInput
                           decimal
                           min={0.3}
@@ -1043,11 +1056,11 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                               )
                             )
                           }
-                          className="w-full px-1.5 py-1 bg-surface border border-line rounded font-mono-tabular text-ink focus:outline-none focus:border-amber-500"
+                          className="w-full ferro-input px-1.5 py-1 font-mono-tabular text-xs"
                         />
                       </div>
                       <div className="col-span-2 flex items-center gap-1">
-                        <span className="text-slate-500">%</span>
+                        <span className="text-ink-muted">%</span>
                         <NumericInput
                           min={40}
                           max={100}
@@ -1060,11 +1073,11 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                               )
                             )
                           }
-                          className="w-full px-1.5 py-1 bg-surface border border-line rounded font-mono-tabular text-amber-400 focus:outline-none focus:border-amber-500"
+                          className="w-full ferro-input px-1.5 py-1 font-mono-tabular text-xs text-accent-text"
                         />
                       </div>
                       <div className="col-span-3 flex items-center gap-1">
-                        <span className="text-slate-500">RIR</span>
+                        <span className="text-ink-muted">RIR</span>
                         <NumericInput
                           decimal
                           min={0}
@@ -1078,7 +1091,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                               )
                             )
                           }
-                          className="w-full px-1.5 py-1 bg-surface border border-line rounded font-mono-tabular text-ink focus:outline-none focus:border-amber-500"
+                          className="w-full ferro-input px-1.5 py-1 font-mono-tabular text-xs"
                         />
                       </div>
                     </div>
@@ -1110,7 +1123,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                           )
                         }
                         placeholder={t('per_f_focus_col')}
-                        className="flex-1 px-2 py-1 bg-surface border border-line rounded text-[11px] text-ink-2 placeholder:text-slate-600 focus:outline-none focus:border-amber-500"
+                        className="flex-1 ferro-input px-2 py-1 text-[11px]"
                       />
                     </div>
                   </div>
@@ -1119,33 +1132,33 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
             </div>
 
             {formError && (
-              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300">
-                <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+              <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-danger">
+                <AlertCircle className="w-4 h-4 shrink-0 text-danger" />
                 <span>{formError}</span>
               </div>
             )}
 
-            <div className="flex items-center justify-between pt-3 border-t border-line">
+            <div className="flex items-center justify-between pt-3.5 border-t border-line">
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as MesocycleStatus)}
-                className="px-3 py-2 bg-canvas border border-line rounded-lg text-xs text-ink"
+                className="ferro-input px-3 py-2 text-xs"
               >
                 <option value="active">{tStatus('active')}</option>
                 <option value="planned">{tStatus('planned')}</option>
               </select>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => setEditorOpen(false)}
-                  className="px-4 py-2 text-sm text-ink-muted hover:text-ink"
+                  className="ferro-btn-secondary px-4 py-2 text-sm"
                 >
                   {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-colors disabled:opacity-60"
+                  className="ferro-btn-primary px-5 py-2 text-sm disabled:opacity-60"
                 >
                   {saving ? t('saving') : t('per_save_btn')}
                 </button>

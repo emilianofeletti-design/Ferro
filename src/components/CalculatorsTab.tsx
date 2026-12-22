@@ -30,10 +30,10 @@ export const CalculatorsTab: React.FC<CalculatorsTabProps> = ({ unit }) => {
     <div className="space-y-6">
       <div className="grid xl:grid-cols-12 gap-6 items-start">
         {/* 1RM & Percentage Load Calculator */}
-        <div className="xl:col-span-6 bg-surface border border-line rounded-xl p-5 space-y-5">
+        <div className="xl:col-span-6 bg-surface border border-line rounded-2xl ferro-panel p-5 space-y-5">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-amber-400" />
+              <Calculator className="w-4 h-4 text-accent-text" />
               <h2 className="font-display text-2xl font-bold text-ink">
                 {t('calc_1rm_title')}
               </h2>
@@ -53,7 +53,7 @@ export const CalculatorsTab: React.FC<CalculatorsTabProps> = ({ unit }) => {
                 fallback={0}
                 value={weight}
                 onChange={setWeight}
-                className="w-full px-3 py-2 bg-canvas border border-line rounded-lg font-mono-tabular text-base font-semibold text-ink focus:outline-none focus:border-amber-500"
+                className="ferro-input w-full px-3 py-2 rounded-xl font-mono-tabular text-base font-semibold"
               />
             </div>
             <div className="space-y-1">
@@ -66,34 +66,34 @@ export const CalculatorsTab: React.FC<CalculatorsTabProps> = ({ unit }) => {
                 fallback={1}
                 value={reps}
                 onChange={setReps}
-                className="w-full px-3 py-2 bg-canvas border border-line rounded-lg font-mono-tabular text-base font-semibold text-ink focus:outline-none focus:border-amber-500"
+                className="ferro-input w-full px-3 py-2 rounded-xl font-mono-tabular text-base font-semibold"
               />
             </div>
           </div>
 
           {/* 3 Formula Cards + Average */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="bg-canvas border border-amber-500/35 rounded-lg p-3">
-              <div className="text-[10px] uppercase font-mono text-amber-400">
+            <div className="bg-surface-alt border border-accent/40 rounded-xl p-3">
+              <div className="text-[10px] uppercase font-mono font-semibold text-accent-text">
                 {t('calc_avg_1rm')}
               </div>
               <div className="font-mono-tabular text-xl font-bold text-ink mt-0.5">
                 {breakdown.average} <span className="text-xs text-ink-muted">{unit}</span>
               </div>
             </div>
-            <div className="bg-canvas border border-line rounded-lg p-3">
+            <div className="bg-surface-alt border border-line rounded-xl p-3">
               <div className="text-[10px] uppercase font-mono text-ink-muted">Epley</div>
               <div className="font-mono-tabular text-lg font-semibold text-ink mt-0.5">
                 {breakdown.epley}
               </div>
             </div>
-            <div className="bg-canvas border border-line rounded-lg p-3">
+            <div className="bg-surface-alt border border-line rounded-xl p-3">
               <div className="text-[10px] uppercase font-mono text-ink-muted">Brzycki</div>
               <div className="font-mono-tabular text-lg font-semibold text-ink mt-0.5">
                 {breakdown.brzycki}
               </div>
             </div>
-            <div className="bg-canvas border border-line rounded-lg p-3">
+            <div className="bg-surface-alt border border-line rounded-xl p-3">
               <div className="text-[10px] uppercase font-mono text-ink-muted">Lombardi</div>
               <div className="font-mono-tabular text-lg font-semibold text-ink mt-0.5">
                 {breakdown.lombardi}
@@ -103,19 +103,19 @@ export const CalculatorsTab: React.FC<CalculatorsTabProps> = ({ unit }) => {
 
           {/* % Load Table */}
           {breakdown.percentages.length > 0 && (
-            <div className="overflow-x-auto border border-line rounded-lg">
+            <div className="overflow-x-auto border border-line rounded-xl">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-line bg-canvas text-ink-muted">
-                    <th className="py-2 px-3">{t('calc_pct_col')}</th>
-                    <th className="py-2 px-3">{t('calc_load_col')}</th>
-                    <th className="py-2 px-3 text-right">{t('calc_reps_col')}</th>
+                  <tr className="border-b border-line bg-surface-alt text-ink-muted">
+                    <th className="py-2.5 px-3 font-semibold">{t('calc_pct_col')}</th>
+                    <th className="py-2.5 px-3 font-semibold">{t('calc_load_col')}</th>
+                    <th className="py-2.5 px-3 font-semibold text-right">{t('calc_reps_col')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line font-mono-tabular">
                   {breakdown.percentages.map((row) => (
-                    <tr key={row.pct} className="hover:bg-elevated/60">
-                      <td className="py-2 px-3 text-amber-400 font-semibold">{row.pct}%</td>
+                    <tr key={row.pct} className="hover:bg-elevated/50 transition-colors">
+                      <td className="py-2 px-3 text-accent-text font-semibold">{row.pct}%</td>
                       <td className="py-2 px-3 text-ink font-semibold">
                         {row.load} {unit}
                       </td>
@@ -129,9 +129,9 @@ export const CalculatorsTab: React.FC<CalculatorsTabProps> = ({ unit }) => {
         </div>
 
         {/* Visual Barbell Plate Calculator */}
-        <div className="xl:col-span-6 bg-surface border border-line rounded-xl p-5 space-y-4">
+        <div className="xl:col-span-6 bg-surface border border-line rounded-2xl ferro-panel p-5 space-y-4">
           <div className="flex items-center gap-2">
-            <Disc3 className="w-4 h-4 text-amber-400" />
+            <Disc3 className="w-4 h-4 text-accent-text" />
             <h2 className="font-display text-2xl font-bold text-ink">
               {t('plate_title')}
             </h2>
@@ -141,10 +141,10 @@ export const CalculatorsTab: React.FC<CalculatorsTabProps> = ({ unit }) => {
       </div>
 
       {/* RIR ↔ RPE Reference Matrix */}
-      <div className="bg-surface border border-line rounded-xl p-5 space-y-3">
+      <div className="bg-surface border border-line rounded-2xl ferro-panel p-5 space-y-3.5">
         <div>
           <div className="flex items-center gap-2">
-            <Gauge className="w-4 h-4 text-emerald-400" />
+            <Gauge className="w-4 h-4 text-positive" />
             <h3 className="font-display text-2xl font-bold text-ink">
               {t('calc_rir_title')}
             </h3>
@@ -156,18 +156,18 @@ export const CalculatorsTab: React.FC<CalculatorsTabProps> = ({ unit }) => {
           {RIR_RPE_ROWS.map((row) => (
             <div
               key={row.rir}
-              className="bg-canvas border border-line rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-3"
+              className="bg-surface-alt border border-line rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3"
             >
               <div className="space-y-0.5">
                 <div className="font-mono-tabular text-xs font-bold text-ink">
-                  RIR {row.rir} <span className="text-slate-500">↔</span>{' '}
-                  <span className="text-amber-400">RPE {row.rpe}</span>
+                  RIR {row.rir} <span className="text-ink-muted">↔</span>{' '}
+                  <span className="text-accent-text">RPE {row.rpe}</span>
                 </div>
                 <div className="text-[11px] text-ink-muted">
                   {row.note[lang] ?? row.note.it}
                 </div>
               </div>
-              <span className="font-mono-tabular text-[11px] text-emerald-400 shrink-0">
+              <span className="font-mono-tabular text-[11px] font-semibold text-positive shrink-0">
                 {row.pct1rm}
               </span>
             </div>

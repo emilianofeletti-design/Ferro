@@ -105,12 +105,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       : undefined;
 
   const muscleVolumes = useMemo(
-    () => computeWeeklyMuscleVolumes(workouts, exerciseMap),
-    [workouts, exerciseMap]
+    () => computeWeeklyMuscleVolumes(workouts, exerciseMap, new Date(), profile),
+    [workouts, exerciseMap, profile]
   );
   const rolling7dMuscleVolumes = useMemo(
-    () => computeMuscleVolumesForWindow(workouts, exerciseMap, 'last_7_days'),
-    [workouts, exerciseMap]
+    () => computeMuscleVolumesForWindow(workouts, exerciseMap, 'last_7_days', new Date(), profile),
+    [workouts, exerciseMap, profile]
   );
   const weeklyTrend = useMemo(
     () => computeWeeklyTrend(workouts, exerciseMap, 6),
@@ -252,31 +252,34 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   );
 
   return (
-    <div className="space-y-6">
-      {/* Editorial Hero Card with Barbell Studio Backdrop & Weekly Goal Ring */}
-      <div className="relative rounded-2xl overflow-hidden border border-line-strong ferro-panel bg-surface dark:bg-[#0A0C10]">
+    <div className="space-y-7">
+      {/* Architectural Studio Hero Banner */}
+      <section className="relative rounded-2xl overflow-hidden border border-line-strong ferro-panel-lg bg-[#0B0B0E] text-[#F5F4F0]">
         <img
           src={heroBarbellImg}
-          alt="Minimalist barbell power rack in dramatic lighting"
+          alt="Minimalist barbell power rack in dramatic tungsten lighting"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-22 dark:opacity-55"
+          className="absolute inset-0 w-full h-full object-cover object-right opacity-75 scale-[1.01]"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#FFFFFF]/96 via-[#F8F9FB]/88 to-[#F4F5F7]/70 dark:from-[#090B0E]/95 dark:via-[#090B0E]/82 dark:to-[#090B0E]/55" />
+        {/* Calibrated editorial scrim — lets warm rack photography breathe on the right while locking contrast on the left */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/95 via-[#09090B]/74 to-[#09090B]/28" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/70 via-transparent to-transparent" />
 
-        <div className="relative z-10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2.5 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-ink-2 dark:text-slate-300">
+        <div className="relative z-10 p-6 sm:p-8 lg:px-10 lg:py-9 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+          <div className="space-y-3.5 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs text-white/75">
+              <span className="inline-block w-5 h-[2px] rounded-full bg-accent" aria-hidden="true" />
               <span>{t('dash_welcome')}</span>
-              <span className="text-ink dark:text-white font-semibold">{profile.displayName}</span>
+              <span className="text-white font-semibold">{profile.displayName}</span>
               {activeMesocycle && (
                 <>
-                  <span aria-hidden="true" className="text-ink-muted dark:text-slate-500">·</span>
-                  <span className="text-amber-600 dark:text-amber-400 font-medium">{activeMesocycle.name}</span>
+                  <span aria-hidden="true" className="text-white/35">·</span>
+                  <span className="text-[#F5AE3D] font-medium">{activeMesocycle.name}</span>
                 </>
               )}
             </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl font-bold text-ink dark:text-white leading-[0.98] tracking-tight text-balance">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold text-white leading-[0.95] tracking-[-0.015em] text-balance">
               {todayTemplate
                 ? `${t('dash_today_prefix')} ${todayTemplate.name}`
                 : todayDay?.isRestDay
@@ -284,7 +287,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   : t('dash_ready_title')}
             </h1>
 
-            <p className="text-sm text-ink-2 dark:text-slate-300 max-w-xl leading-relaxed">
+            <p className="text-sm sm:text-[15px] text-white/72 max-w-xl leading-relaxed">
               {todayTemplate && activeProgram
                 ? `${todayTemplate.items.length} ${t('exercises_unit')} · ${t('prg_week_of', {
                     cur: activeProgram.currentWeek,
@@ -298,7 +301,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onStartTemplate(todayTemplate, activeProgram)}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-transform active:scale-[0.98] whitespace-nowrap"
+                  className="ferro-btn-primary inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm whitespace-nowrap cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   {t('dash_start_today')}
@@ -307,7 +310,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={onStartEmpty}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-transform active:scale-[0.98] whitespace-nowrap"
+                  className="ferro-btn-primary inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm whitespace-nowrap cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   {t('dash_new_session')}
@@ -316,7 +319,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('program')}
-                className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-ink/8 hover:bg-ink/12 border border-line-strong text-ink dark:bg-white/10 dark:hover:bg-white/15 dark:border-white/15 dark:text-white text-sm font-medium backdrop-blur-sm transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white text-sm font-medium backdrop-blur-md transition-colors whitespace-nowrap cursor-pointer"
               >
                 {t('dash_weekly_program_btn')}
                 <ArrowRight className="w-4 h-4" />
@@ -324,55 +327,56 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
 
-          {/* Weekly Target SVG Progress Ring */}
-          <div className="flex items-center gap-4 lg:flex-col lg:items-center lg:gap-2 shrink-0 bg-surface/85 dark:bg-black/35 backdrop-blur-md border border-line dark:border-white/10 rounded-2xl px-5 py-4">
-            <div className="relative w-20 h-20 flex items-center justify-center">
-              <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
+          {/* Integrated Architectural Weekly Target Ring (no boxed card-within-card) */}
+          <div className="flex items-center gap-5 lg:border-l lg:border-white/15 lg:pl-8 shrink-0">
+            <div className="relative w-[84px] h-[84px] flex items-center justify-center shrink-0">
+              <svg className="w-[84px] h-[84px] -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
                 <circle
                   cx="40"
                   cy="40"
                   r={goalRingRadius}
                   fill="none"
-                  stroke="currentColor"
-                  className="text-line-strong dark:text-white/15"
-                  strokeWidth="6"
+                  stroke="rgba(255,255,255,0.14)"
+                  strokeWidth="5"
                 />
                 <circle
                   cx="40"
                   cy="40"
                   r={goalRingRadius}
                   fill="none"
-                  stroke={goalPct >= 1 ? '#10B981' : '#F59E0B'}
-                  strokeWidth="6"
+                  stroke={goalPct >= 1 ? '#34D399' : '#F2A024'}
+                  strokeWidth="5"
                   strokeLinecap="round"
                   strokeDasharray={goalRingCirc}
                   strokeDashoffset={goalRingOffset}
+                  className="transition-[stroke-dashoffset] duration-500 ease-out"
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-                <span className="font-mono-tabular text-lg font-bold text-ink dark:text-white">
+                <span className="font-mono-tabular text-lg font-bold text-white">
                   {weeklySessionsDone}/{weeklyGoalTarget}
                 </span>
               </div>
             </div>
-            <div className="text-left lg:text-center">
-              <div className="text-xs font-semibold text-ink dark:text-white">
+            <div className="space-y-1">
+              <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white/60">
                 {t('dash_goal_ring_label')}
               </div>
-              <div className="text-[11px] text-ink-muted dark:text-slate-300 font-mono-tabular mt-0.5">
-                {currentWeek?.totalEffectiveSets ?? 0} {t('sets_unit')}
+              <div className="font-display text-3xl font-bold text-white tabular-nums leading-none">
+                {currentWeek?.totalEffectiveSets ?? 0}
+                <span className="font-sans text-xs font-medium text-white/65 ml-1.5">
+                  {t('sets_unit')}
+                </span>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Interactive 7-Day Week Strip (inspired by openGym & GymMane) */}
-      <div className="bg-surface border border-line rounded-2xl p-4 sm:px-5 ferro-panel space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-ink">
-            {t('dash_week_strip_title')}
-          </span>
+      {/* Unified 7-Day Cadence Strip (single crisp container divided by hairlines) */}
+      <section className="bg-surface border border-line rounded-2xl ferro-panel overflow-hidden">
+        <div className="px-5 py-3 border-b border-line flex items-center justify-between gap-2">
+          <span className="ferro-kicker">{t('dash_week_strip_title')}</span>
           {activeProgram && (
             <span className="text-[11px] font-mono-tabular text-ink-muted">
               {t('prg_week_of', {
@@ -382,7 +386,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </span>
           )}
         </div>
-        <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+        <div className="grid grid-cols-7 divide-x divide-line">
           {weekDaysStrip.map((d) => {
             const clickable = Boolean(d.template);
             const Tag = clickable ? 'button' : 'div';
@@ -395,29 +399,35 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       onClick: () => onStartTemplate(d.template!, activeProgram),
                     }
                   : {})}
-                className={`rounded-xl px-1.5 py-2.5 flex flex-col items-center justify-between gap-1.5 border text-center transition-colors ${
+                className={`relative px-1.5 py-3.5 flex flex-col items-center justify-between gap-2 text-center transition-colors ${
                   d.isToday
-                    ? 'bg-amber-500/12 border-amber-500/50 text-ink'
+                    ? 'bg-accent-soft/75 text-ink'
                     : d.completed
-                      ? 'bg-emerald-500/10 border-emerald-500/35 text-ink'
-                      : 'bg-canvas border-line text-ink-muted'
-                } ${clickable ? 'hover:border-amber-500/60 cursor-pointer' : ''}`}
+                      ? 'bg-emerald-500/[0.04] text-ink'
+                      : 'bg-transparent text-ink-muted'
+                } ${clickable ? 'hover:bg-elevated/70 cursor-pointer' : ''}`}
               >
-                <span className="text-[10px] font-mono-tabular uppercase tracking-wider">
+                {d.isToday && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 inset-x-3 h-[2px] rounded-b-full bg-accent"
+                  />
+                )}
+                <span className="text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted">
                   {tDay(d.idx).slice(0, 3)}
                 </span>
                 <div
-                  className={`w-7 h-7 rounded-full flex items-center justify-center font-mono-tabular text-xs font-bold ${
+                  className={`w-7 h-7 rounded-full flex items-center justify-center font-mono-tabular text-xs font-bold transition-transform ${
                     d.completed
                       ? 'bg-emerald-500 text-slate-950'
                       : d.isToday
-                        ? 'bg-amber-500 text-slate-950'
-                        : 'bg-elevated text-ink'
+                        ? 'bg-accent text-[#0D0D0F]'
+                        : 'bg-surface-alt text-ink'
                   }`}
                 >
                   {d.completed ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : d.dateNum}
                 </div>
-                <span className="hidden sm:block text-[10px] truncate max-w-full px-1">
+                <span className="hidden sm:block text-[11px] font-medium truncate max-w-full px-1.5 text-ink-2">
                   {d.completed
                     ? t('dash_done_short')
                     : d.template
@@ -428,11 +438,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             );
           })}
         </div>
-      </div>
+      </section>
 
       {/* Optional one-time starter pack loader for fresh accounts */}
       {!profile.demoSeeded && workouts.length === 0 && (
-        <div className="bg-surface-alt border border-amber-500/30 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-surface border border-accent/35 rounded-2xl ferro-panel p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="text-sm font-semibold text-ink">{t('dash_starter_title')}</h2>
             <p className="text-xs text-ink-muted max-w-2xl leading-relaxed">
@@ -443,7 +453,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             type="button"
             disabled={seeding}
             onClick={handleSeed}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent-soft hover:bg-accent/20 border border-accent/35 text-accent-text text-xs font-semibold transition-colors whitespace-nowrap shrink-0 disabled:opacity-60 cursor-pointer"
           >
             <Database className="w-4 h-4" />
             {seeding ? t('dash_starter_loading') : t('dash_starter_btn')}
@@ -451,22 +461,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       )}
 
-      {/* Editorial Open KPI Band (single surface with clean hairline dividers) */}
-      <div className="bg-surface border border-line rounded-2xl ferro-panel grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-line">
-        <div className="p-5 space-y-1">
-          <div className="text-xs text-ink-muted">{t('dash_kpi_sets')}</div>
-          <div className="font-display text-4xl font-bold text-ink tabular-nums leading-none">
+      {/* Editorial Open KPI Band */}
+      <section className="bg-surface border border-line rounded-2xl ferro-panel grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-line">
+        <div className="p-5 sm:p-6 space-y-1.5">
+          <div className="ferro-kicker">{t('dash_kpi_sets')}</div>
+          <div className="font-display text-4xl sm:text-[44px] font-bold text-ink tabular-nums leading-none">
             {currentWeek?.totalEffectiveSets ?? 0}
           </div>
           <div className="text-xs font-mono-tabular text-ink-muted">
             {t('dash_kpi_prev')} {prevWeek?.totalEffectiveSets ?? 0} {t('sets_unit')}
           </div>
         </div>
-        <div className="p-5 space-y-1 border-l lg:border-l-0 border-line">
-          <div className="text-xs text-ink-muted">{t('dash_kpi_tonnage')}</div>
-          <div className="font-display text-4xl font-bold text-amber-500 tabular-nums leading-none">
+        <div className="p-5 sm:p-6 space-y-1.5 border-l lg:border-l-0 border-line">
+          <div className="ferro-kicker">{t('dash_kpi_tonnage')}</div>
+          <div className="font-display text-4xl sm:text-[44px] font-bold text-accent-text tabular-nums leading-none">
             {formatTonnageNumber(currentWeek?.tonnageKg ?? 0, unit, locale)}
-            <span className="font-mono-tabular text-xs font-medium text-ink-muted ml-1">
+            <span className="font-mono-tabular text-xs font-medium text-ink-muted ml-1.5">
               {unit}
             </span>
           </div>
@@ -474,25 +484,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {currentWeek?.sessionsCount ?? 0} {t('dash_kpi_sessions_week')}
           </div>
         </div>
-        <div className="p-5 space-y-1">
-          <div className="text-xs text-ink-muted">{t('dash_kpi_templates')}</div>
-          <div className="font-display text-4xl font-bold text-ink tabular-nums leading-none">
+        <div className="p-5 sm:p-6 space-y-1.5">
+          <div className="ferro-kicker">{t('dash_kpi_templates')}</div>
+          <div className="font-display text-4xl sm:text-[44px] font-bold text-ink tabular-nums leading-none">
             {templates.length}
           </div>
           <div className="text-xs text-ink-muted">
             {exercises.length} {t('dash_kpi_in_library')}
           </div>
         </div>
-        <div className="p-5 space-y-1 border-l lg:border-l-0 border-line">
-          <div className="text-xs text-ink-muted">{t('dash_kpi_saved')}</div>
-          <div className="font-display text-4xl font-bold text-emerald-500 tabular-nums leading-none">
+        <div className="p-5 sm:p-6 space-y-1.5 border-l lg:border-l-0 border-line">
+          <div className="ferro-kicker">{t('dash_kpi_saved')}</div>
+          <div className="font-display text-4xl sm:text-[44px] font-bold text-positive tabular-nums leading-none">
             {workouts.length}
           </div>
           <div className="text-xs text-ink-muted">
             {t('dash_kpi_avg_rpe')} {allTimeAvgRpe !== null ? allTimeAvgRpe.toFixed(1) : '—'}
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Activity Heatmap + Monthly Recap */}
       <div className="grid xl:grid-cols-12 gap-6">
@@ -500,10 +510,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <ActivityHeatmap workouts={workouts} unit={unit} />
         </div>
 
-        <div className="xl:col-span-5 bg-surface border border-line rounded-2xl ferro-panel p-5 flex flex-col justify-between gap-4">
-          <div className="flex items-start justify-between gap-2 border-b border-line pb-3">
+        <div className="xl:col-span-5 bg-surface border border-line rounded-2xl ferro-panel p-5 sm:p-6 flex flex-col justify-between gap-5">
+          <div className="flex items-start justify-between gap-2 border-b border-line pb-3.5">
             <div>
-              <h2 className="font-display text-2xl font-bold text-ink">
+              <h2 className="font-display text-2xl font-bold text-ink leading-tight">
                 {t('dash_recap_title')}
               </h2>
               <p className="text-xs text-ink-muted capitalize mt-0.5">
@@ -514,8 +524,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span
                 className={`font-mono-tabular text-xs font-semibold ${
                   monthlyRecap.tonnageDeltaPct >= 0
-                    ? 'text-emerald-500'
-                    : 'text-rose-500'
+                    ? 'text-positive'
+                    : 'text-danger'
                 }`}
               >
                 {monthlyRecap.tonnageDeltaPct >= 0 ? '+' : ''}
@@ -529,11 +539,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {t('dash_recap_empty')}
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div className="grid grid-cols-2 gap-x-6 gap-y-4">
                 <div>
-                  <div className="text-[11px] text-ink-muted">{t('sessions_unit')}</div>
-                  <div className="font-display text-3xl font-bold text-ink tabular-nums leading-tight">
+                  <div className="ferro-kicker">{t('sessions_unit')}</div>
+                  <div className="font-display text-3xl font-bold text-ink tabular-nums leading-tight mt-0.5">
                     {monthlyRecap.sessionsCount}
                     <span className="font-mono-tabular text-xs font-normal text-ink-muted ml-1.5">
                       {monthlyRecap.workingSets} {t('sets_unit')}
@@ -541,22 +551,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-ink-muted">{t('dash_kpi_tonnage')}</div>
-                  <div className="font-display text-3xl font-bold text-amber-500 tabular-nums leading-tight">
+                  <div className="ferro-kicker">{t('dash_kpi_tonnage')}</div>
+                  <div className="font-display text-3xl font-bold text-accent-text tabular-nums leading-tight mt-0.5">
                     {formatTonnage(monthlyRecap.tonnageKg, unit, locale)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-ink-muted">{t('dash_recap_duration')}</div>
-                  <div className="font-display text-3xl font-bold text-sky-500 tabular-nums leading-tight">
+                  <div className="ferro-kicker">{t('dash_recap_duration')}</div>
+                  <div className="font-display text-3xl font-bold text-info tabular-nums leading-tight mt-0.5">
                     {monthlyRecap.totalDurationSeconds > 0
                       ? formatDuration(monthlyRecap.totalDurationSeconds)
                       : '—'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-ink-muted">{t('dash_recap_prs')}</div>
-                  <div className="font-display text-3xl font-bold text-emerald-500 tabular-nums leading-tight inline-flex items-center gap-1.5">
+                  <div className="ferro-kicker">{t('dash_recap_prs')}</div>
+                  <div className="font-display text-3xl font-bold text-positive tabular-nums leading-tight inline-flex items-center gap-1.5 mt-0.5">
                     <Award className="w-5 h-5" />
                     {monthlyRecap.prCount}
                   </div>
@@ -564,22 +574,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
 
               {monthlyRecap.topMuscles.length > 0 && (
-                <div className="space-y-2.5 pt-3 border-t border-line">
-                  <div className="text-[11px] font-medium text-ink-muted">
-                    {t('dash_recap_top_muscles')}
-                  </div>
-                  <div className="space-y-2">
+                <div className="space-y-2.5 pt-4 border-t border-line">
+                  <div className="ferro-kicker">{t('dash_recap_top_muscles')}</div>
+                  <div className="space-y-2.5">
                     {monthlyRecap.topMuscles.map((m) => (
                       <div key={m.muscle} className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-ink-2 truncate">{tm(m.muscle)}</span>
+                          <span className="text-ink-2 font-medium truncate">{tm(m.muscle)}</span>
                           <span className="font-mono-tabular font-semibold text-ink shrink-0">
                             {m.sets}
                           </span>
                         </div>
-                        <div className="h-1.5 w-full rounded-full bg-elevated overflow-hidden">
+                        <div className="h-1.5 w-full rounded-full bg-surface-alt overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-amber-500"
+                            className="h-full rounded-full bg-accent transition-all duration-300"
                             style={{
                               width: `${Math.max(8, Math.round((m.sets / topMonthMaxSets) * 100))}%`,
                             }}
@@ -595,38 +603,38 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {/* Main Split: Recent Sessions Logbook + Weekly Volume Mini Chart */}
+      {/* Main Split: Recent Sessions Logbook + Weekly Volume Snapshot */}
       <div className="grid xl:grid-cols-12 gap-6">
-        {/* Recent Sessions + Inline Session Notes Editor */}
+        {/* Recent Sessions Ledger + Inline Session Notes Editor */}
         <div className="xl:col-span-7 bg-surface border border-line rounded-2xl ferro-panel overflow-hidden">
-          <div className="px-5 py-4 border-b border-line space-y-3">
+          <div className="px-5 sm:px-6 py-4 border-b border-line space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-2xl font-bold text-ink">
+                <h2 className="font-display text-2xl font-bold text-ink leading-tight">
                   {t('dash_history_title')}
                 </h2>
                 <p className="text-xs text-ink-muted mt-0.5">{t('dash_history_sub')}</p>
               </div>
-              <span className="font-mono-tabular text-xs text-slate-500 whitespace-nowrap">
+              <span className="font-mono-tabular text-xs text-ink-muted whitespace-nowrap">
                 {visibleWorkouts.length}/{filteredWorkouts.length}
               </span>
             </div>
             {workouts.length > 0 && (
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={historySearch}
                   onChange={(e) => setHistorySearch(e.target.value)}
                   placeholder={t('dash_search_history')}
-                  className="w-full pl-8 pr-8 py-1.5 bg-canvas border border-line rounded-lg text-xs text-ink placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+                  className="ferro-input w-full pl-9 pr-8 py-2 rounded-xl text-xs placeholder:text-ink-muted"
                 />
                 {historySearch && (
                   <button
                     type="button"
                     onClick={() => setHistorySearch('')}
                     aria-label={t('close')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-500 hover:text-ink"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-ink-muted hover:text-ink"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -658,7 +666,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <button
                         type="button"
                         onClick={() => openSessionDetails(w)}
-                        className="w-full text-left px-5 py-4 hover:bg-elevated/60 flex items-center justify-between gap-4"
+                        className="w-full text-left px-5 sm:px-6 py-4 hover:bg-surface-alt/80 flex items-center justify-between gap-4 transition-colors cursor-pointer"
                       >
                         <div className="min-w-0 space-y-1">
                           <div className="flex items-center gap-2">
@@ -666,7 +674,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                               {w.title}
                             </span>
                             {w.notes && (
-                              <StickyNote className="w-3.5 h-3.5 text-amber-400/80 shrink-0" />
+                              <StickyNote className="w-3.5 h-3.5 text-accent-text shrink-0" />
                             )}
                           </div>
                           <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted font-mono-tabular">
@@ -676,7 +684,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                               {w.totalWorkingSets} {t('sets_unit')}
                             </span>
                             <span aria-hidden="true">·</span>
-                            <span>{formatTonnage(w.totalVolumeKg, unit, locale)}</span>
+                            <span className="text-ink-2">
+                              {formatTonnage(w.totalVolumeKg, unit, locale)}
+                            </span>
                             <span aria-hidden="true">·</span>
                             <span>RPE {w.sessionRpe}</span>
                             {w.durationSeconds > 0 && (
@@ -695,9 +705,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       </button>
 
                       {isOpen && (
-                        <div className="px-5 pb-5 pt-2 bg-surface-alt border-t border-line space-y-4">
+                        <div className="px-5 sm:px-6 pb-5 pt-3 bg-surface-alt/70 border-t border-line space-y-4">
                           {/* Exercise sets summary */}
-                          <div className="space-y-2">
+                          <div className="space-y-1.5">
                             {w.entries.map((e, idx) => {
                               const working = e.sets.filter(
                                 (s) => s.completed && s.setType !== 'riscaldamento' && s.reps > 0
@@ -721,8 +731,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           </div>
 
                           {/* Session Title, RPE & Notes Editor */}
-                          <div className="space-y-2.5 pt-2 border-t border-line">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                          <div className="space-y-2.5 pt-3 border-t border-line">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
                               <label className="flex-1 flex items-center gap-2 min-w-0">
                                 <span className="text-ink-muted shrink-0">
                                   {t('dash_session_title_label')}:
@@ -732,7 +742,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                   maxLength={120}
                                   value={titleDraft}
                                   onChange={(e) => setTitleDraft(e.target.value)}
-                                  className="flex-1 min-w-0 px-2.5 py-1 bg-canvas border border-line rounded text-xs text-ink focus:outline-none focus:border-amber-500"
+                                  className="ferro-input flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs"
                                 />
                               </label>
                               <label className="inline-flex items-center gap-2 text-ink-muted shrink-0">
@@ -749,11 +759,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                       : w.sessionRpe || 8;
                                     setRpeDraftStr(String(clamped));
                                   }}
-                                  className="w-16 px-2 py-1 bg-canvas border border-line rounded font-mono-tabular text-ink focus:outline-none focus:border-amber-500"
+                                  className="ferro-input w-16 px-2.5 py-1.5 rounded-lg font-mono-tabular text-xs"
                                 />
                               </label>
                             </div>
-                            <div className="text-xs font-medium text-amber-400">
+                            <div className="text-xs font-semibold text-accent-text">
                               {t('dash_session_notes')}
                             </div>
                             <textarea
@@ -762,7 +772,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                               value={noteDraft}
                               onChange={(e) => setNoteDraft(e.target.value)}
                               placeholder={t('dash_notes_placeholder')}
-                              className="w-full px-3 py-2 bg-canvas border border-line rounded-lg text-xs text-ink focus:outline-none focus:border-amber-500"
+                              className="ferro-input w-full px-3 py-2 rounded-xl text-xs placeholder:text-ink-muted"
                             />
                             <div className="flex items-center justify-between pt-1 gap-2">
                               {confirmDeleteId === w.id ? (
@@ -774,14 +784,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                       setExpandedWorkoutId(null);
                                       await onDeleteSession(w.id);
                                     }}
-                                    className="px-2.5 py-1.5 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold"
+                                    className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer"
                                   >
                                     {t('confirm_delete')}
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteId(null)}
-                                    className="px-2 py-1.5 text-xs text-ink-muted hover:text-ink"
+                                    className="px-2 py-1.5 text-xs text-ink-muted hover:text-ink cursor-pointer"
                                   >
                                     {t('no')}
                                   </button>
@@ -790,7 +800,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(w.id)}
-                                  className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-rose-400 transition-colors"
+                                  className="inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-danger transition-colors cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                   {t('dash_delete_session')}
@@ -800,9 +810,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                 type="button"
                                 disabled={savingNote}
                                 onClick={() => handleSaveNote(w)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-elevated hover:bg-amber-500 hover:text-slate-950 text-xs font-semibold text-ink transition-colors"
+                                className="ferro-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer"
                               >
-                                <Save className="w-3.5 h-3.5" />
+                                <Save className="w-3.5 h-3.5 text-accent-text" />
                                 {savingNote ? t('saving') : t('dash_save_notes')}
                               </button>
                             </div>
@@ -814,11 +824,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 })}
               </div>
               {!historySearch.trim() && filteredWorkouts.length > 10 && (
-                <div className="px-5 py-3 border-t border-line text-center">
+                <div className="px-5 py-3.5 border-t border-line text-center">
                   <button
                     type="button"
                     onClick={() => setShowAllHistory((prev) => !prev)}
-                    className="text-xs font-medium text-amber-400 hover:text-amber-300 transition-colors"
+                    className="text-xs font-semibold text-accent-text hover:opacity-80 transition-opacity cursor-pointer"
                   >
                     {showAllHistory
                       ? t('dash_show_less_history')
@@ -831,10 +841,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Weekly Direct/Indirect Volume Snapshot */}
-        <div className="xl:col-span-5 bg-surface border border-line rounded-2xl ferro-panel p-5 flex flex-col justify-between gap-4">
-          <div className="flex items-center justify-between gap-2">
+        <div className="xl:col-span-5 bg-surface border border-line rounded-2xl ferro-panel p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-start justify-between gap-2">
             <div>
-              <h2 className="font-display text-2xl font-bold text-ink">
+              <h2 className="font-display text-2xl font-bold text-ink leading-tight">
                 {t('dash_top_volume_title')}
               </h2>
               <p className="text-xs text-ink-muted mt-0.5">
@@ -844,18 +854,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('analytics')}
-              className="text-xs font-medium text-amber-400 hover:text-amber-300 whitespace-nowrap"
+              className="text-xs font-semibold text-accent-text hover:opacity-80 transition-opacity whitespace-nowrap cursor-pointer"
             >
               {t('dash_details_link')}
             </button>
           </div>
 
           {topTrainedMuscles.length === 0 ? (
-            <div className="flex-1 min-h-[220px] flex items-center justify-center text-center text-xs text-slate-500 border border-dashed border-line rounded-lg p-6">
+            <div className="flex-1 min-h-[220px] flex items-center justify-center text-center text-xs text-ink-muted border border-dashed border-line rounded-xl p-6">
               {t('dash_top_volume_empty')}
             </div>
           ) : (
-            <div className="h-[250px] w-full">
+            <div className="h-[256px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={topTrainedMuscles}
@@ -882,38 +892,42 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     tickLine={false}
                   />
                   <Tooltip
+                    cursor={{ fill: 'var(--ferro-chart-grid)' }}
                     contentStyle={{
                       backgroundColor: 'var(--ferro-chart-tooltip-bg)',
                       border: '1px solid var(--ferro-chart-tooltip-border)',
-                      borderRadius: '10px',
+                      borderRadius: '12px',
                       fontSize: '12px',
                       color: 'var(--ferro-ink)',
+                      boxShadow: 'var(--ferro-card-shadow)',
                     }}
                   />
                   <Bar
                     dataKey="directSets"
                     name={t('an_leg_direct')}
                     stackId="a"
-                    fill="#F59E0B"
+                    fill="#F2A024"
+                    barSize={16}
                   />
                   <Bar
                     dataKey="indirectSets"
                     name={t('an_leg_indirect')}
                     stackId="a"
                     fill="#38BDF8"
-                    radius={[0, 4, 4, 0]}
+                    radius={[0, 5, 5, 0]}
+                    barSize={16}
                   />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           )}
 
-          <div className="pt-3 border-t border-line flex items-center justify-between text-xs text-ink-muted">
+          <div className="pt-3.5 border-t border-line flex items-center justify-between text-xs text-ink-muted">
             <span>{t('dash_fractional_ref')}</span>
             <button
               type="button"
               onClick={() => onNavigate('periodization')}
-              className="text-ink hover:text-amber-400 transition-colors whitespace-nowrap"
+              className="text-ink font-medium hover:text-accent-text transition-colors whitespace-nowrap cursor-pointer"
             >
               {t('dash_sra_link')}
             </button>

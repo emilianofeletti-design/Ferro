@@ -3,8 +3,118 @@ import type {
   Exercise,
   MuscleGroup,
   ResistanceProfile,
+  UserProfile,
   WorkoutSession,
 } from '../types/gym';
+
+export interface MuscleLandmarkSet {
+  mev: number;
+  mav: number;
+  mrv: number;
+  recoveryHours: number;
+}
+
+const HEAVY_AXIAL_MUSCLES = new Set<MuscleGroup>([
+  'Quadricipiti',
+  'Femorali',
+  'Glutei',
+  'Dorsali',
+  'Petto',
+]);
+
+/**
+ * Evidence-based Personalized Volume Landmarks (MEV / MAV / MRV & SRA recovery hours).
+ * Synthesizes Israetel/RP coaching landmarks with Schoenfeld (2017), Pelland et al. (2024/2025)
+ * fractional dose-response meta-regressions, sex fatigue-resistance findings, and age-related
+ * anabolic resistance / connective-tissue recovery kinetics.
+ */
+export function computePersonalizedLandmarks(
+  profile?: Partial<UserProfile>
+): Record<MuscleGroup, MuscleLandmarkSet> {
+  const sex = profile?.sex ?? 'male';
+  const age = Math.max(14, Math.min(90, Number(profile?.age) || 28));
+  const exp = profile?.experienceLevel ?? 'intermediate';
+  const phase = profile?.nutritionPhase ?? 'maintenance';
+  const recovery = profile?.recoveryQuality ?? 'normal';
+  const bw = Math.max(35, Math.min(220, Number(profile?.bodyweightKg) || 78));
+
+  // 1. Training experience (strongest modulator of MEV & MAV)
+  const expMev = exp === 'beginner' ? 0.55 : exp === 'advanced' ? 1.18 : 1.0;
+  const expMav = exp === 'beginner' ? 0.72 : exp === 'advanced' ? 1.06 : 1.0;
+  const expRec = exp === 'beginner' ? 1.1 : 1.0;
+
+  // 2. Biological sex (females typically exhibit greater intra-set/local fatigue resistance)
+  const sexMav = sex === 'female' ? 1.08 : 1.0;
+  const sexMrv = sex === 'female' ? 1.15 : 1.0;
+  const sexRec = sex === 'female' ? 0.88 : 1.0;
+
+  // 3. Age (anabolic resistance preserves MEV floor, while joint/connective tissue recovery lowers MRV)
+  const ageMav = age >= 60 ? 0.88 : age >= 50 ? 0.92 : age >= 40 ? 0.96 : 1.0;
+  const ageMrv =
+    age >= 60 ? 0.8 : age >= 50 ? 0.86 : age >= 40 ? 0.93 : age < 25 ? 1.05 : 1.0;
+  const ageRec =
+    age >= 60 ? 1.24 : age >= 50 ? 1.16 : age >= 40 ? 1.08 : age < 25 ? 0.94 : 1.0;
+
+  // 4. Nutrition phase (energy availability directly shifts systemic recovery ceiling)
+  const nutMev = phase === 'surplus' ? 0.95 : 1.0;
+  const nutMav = phase === 'surplus' ? 1.06 : phase === 'deficit' ? 0.86 : 1.0;
+  const nutMrv = phase === 'surplus' ? 1.1 : phase === 'deficit' ? 0.8 : 1.0;
+  const nutRec = phase === 'surplus' ? 0.92 : phase === 'deficit' ? 1.15 : 1.0;
+
+  // 5. Sleep & life-stress recovery quality
+  const recMav = recovery === 'high' ? 1.05 : recovery === 'low' ? 0.86 : 1.0;
+  const recMrv = recovery === 'high' ? 1.1 : recovery === 'low' ? 0.78 : 1.0;
+  const recHoursMult = recovery === 'high' ? 0.9 : recovery === 'low' ? 1.2 : 1.0;
+
+  const result = {} as Record<MuscleGroup, MuscleLandmarkSet>;
+
+  for (const muscle of MUSCLE_GROUPS) {
+    const base = DEFAULT_MUSCLE_LANDMARKS[muscle];
+    const isHeavyAxial = HEAVY_AXIAL_MUSCLES.has(muscle);
+
+    // Advanced lifters carry higher absolute systemic/CNS load on big axial groups
+    const expMrv =
+      exp === 'beginner'
+        ? 0.78
+        : exp === 'advanced'
+          ? isHeavyAxial
+            ? 0.96
+            : 1.06
+          : 1.0;
+
+    // Bodyweight systemic fatigue modifier on heavy compound-dominant muscles
+    const bwMrv = isHeavyAxial
+      ? bw >= 110
+        ? 0.9
+        : bw >= 95
+          ? 0.95
+          : bw <= 62
+            ? 1.05
+            : 1.0
+      : 1.0;
+
+    const rawMev = Math.round(base.mev * expMev * nutMev);
+    const rawMav = Math.round(base.mav * expMav * sexMav * ageMav * nutMav * recMav);
+    const rawMrv = Math.round(
+      base.mrv * expMrv * sexMrv * ageMrv * bwMrv * nutMrv * recMrv
+    );
+
+    const mev = Math.max(2, Math.min(20, rawMev));
+    const mav = Math.max(mev + 2, Math.min(30, rawMav));
+    const mrv = Math.max(mav + 2, Math.min(36, rawMrv));
+    const recoveryHours = Math.max(
+      18,
+      Math.min(
+        96,
+        Math.round(base.recoveryHours * expRec * sexRec * ageRec * nutRec * recHoursMult)
+      )
+    );
+
+    result[muscle] = { mev, mav, mrv, recoveryHours };
+  }
+
+  return result;
+}
 
 /**
  * Accent/diacritic and punctuation-insensitive search normalizer for IT / EN / ES / FR strings.
@@ -114,8 +224,10 @@ export function computeMuscleVolumesForWindow(
   sessions: WorkoutSession[],
   exerciseMap: Map<string, Exercise>,
   windowMode: VolumeWindowMode = 'current_week',
-  referenceDate: Date = new Date()
+  referenceDate: Date = new Date(),
+  profile?: Partial<UserProfile>
 ): MuscleVolumeBreakdown[] {
+  const landmarks = computePersonalizedLandmarks(profile);
   const currentWeekStart = getWeekStart(referenceDate);
   const prevWeekStart = new Date(currentWeekStart);
   prevWeekStart.setDate(prevWeekStart.getDate() - 7);
@@ -250,7 +362,7 @@ export function computeMuscleVolumesForWindow(
 
   return MUSCLE_GROUPS.map((muscle) => {
     const b = acc.get(muscle)!;
-    const lm = DEFAULT_MUSCLE_LANDMARKS[muscle];
+    const lm = landmarks[muscle];
     const directSets = Math.round((b.direct / primaryDivisor) * 10) / 10;
     const indirectSets = Math.round((b.indirect / primaryDivisor) * 10) / 10;
     const totalEffective = Math.round(((b.direct + b.indirect) / primaryDivisor) * 10) / 10;
@@ -285,9 +397,16 @@ export function computeMuscleVolumesForWindow(
 export function computeWeeklyMuscleVolumes(
   sessions: WorkoutSession[],
   exerciseMap: Map<string, Exercise>,
-  referenceDate: Date = new Date()
+  referenceDate: Date = new Date(),
+  profile?: Partial<UserProfile>
 ): MuscleVolumeBreakdown[] {
-  return computeMuscleVolumesForWindow(sessions, exerciseMap, 'current_week', referenceDate);
+  return computeMuscleVolumesForWindow(
+    sessions,
+    exerciseMap,
+    'current_week',
+    referenceDate,
+    profile
+  );
 }
 
 /**
@@ -534,8 +653,10 @@ export interface MuscleRecoveryStatus {
 export function computeMuscleRecovery(
   sessions: WorkoutSession[],
   exerciseMap: Map<string, Exercise>,
-  now: Date = new Date()
+  now: Date = new Date(),
+  profile?: Partial<UserProfile>
 ): MuscleRecoveryStatus[] {
+  const landmarks = computePersonalizedLandmarks(profile);
   const stimuliMap = new Map<MuscleGroup, { date: Date; sets: number }[]>();
   const nowMs = now.getTime();
 
@@ -573,7 +694,7 @@ export function computeMuscleRecovery(
   }
 
   return MUSCLE_GROUPS.map((muscle) => {
-    const lm = DEFAULT_MUSCLE_LANDMARKS[muscle];
+    const lm = landmarks[muscle];
     const stimuli = stimuliMap.get(muscle);
     if (!stimuli || stimuli.length === 0) {
       return {

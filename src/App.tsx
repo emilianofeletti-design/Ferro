@@ -910,181 +910,17 @@ function GymAppShell() {
 
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-clip bg-canvas text-ink flex">
-      {/* Desktop Sidebar (248px) — unmounted whenever mobile viewport or F12 mobile emulation is active */}
+      {/* Desktop Sidebar (252px) — unmounted whenever mobile viewport or F12 mobile emulation is active */}
       {!isMobile && (
-        <aside className="flex w-[248px] shrink-0 flex-col bg-surface-alt border-r border-line sticky top-0 h-screen">
-        <div className="h-16 px-4 flex items-center justify-between gap-2 border-b border-line">
-          <button
-            type="button"
-            onClick={() => navigateTo('dashboard')}
-            className="flex items-center gap-2 whitespace-nowrap shrink-0 group min-w-0"
-          >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              className="shrink-0"
-            >
-              <rect x="2" y="7" width="3.5" height="10" rx="1" fill="#F59E0B" />
-              <rect x="18.5" y="7" width="3.5" height="10" rx="1" fill="#F59E0B" />
-              <rect x="6" y="4.5" width="2.5" height="15" rx="0.8" fill="currentColor" className="text-ink" />
-              <rect x="15.5" y="4.5" width="2.5" height="15" rx="0.8" fill="currentColor" className="text-ink" />
-              <rect x="8.5" y="10.75" width="7" height="2.5" rx="0.6" fill="currentColor" className="text-ink" />
-            </svg>
-            <span className="font-display text-2xl font-bold tracking-[0.12em] text-ink">
-              FERRO
-            </span>
-          </button>
-          <div className="flex items-center gap-1.5 shrink-0">
+        <aside className="flex w-[252px] shrink-0 flex-col bg-surface-alt/95 border-r border-line sticky top-0 h-screen">
+          {/* Clean Brand Lockup */}
+          <div className="h-[68px] px-5 flex items-center justify-between gap-2 border-b border-line">
             <button
               type="button"
-              onClick={() => handleSetTheme(isDarkTheme ? 'light' : 'dark')}
-              aria-label={isDarkTheme ? t('set_theme_light') : t('set_theme_dark')}
-              aria-pressed={!isDarkTheme}
-              title={isDarkTheme ? t('set_theme_light') : t('set_theme_dark')}
-              className="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-surface hover:bg-elevated border border-line text-ink-muted hover:text-ink transition-colors shrink-0 cursor-pointer"
+              onClick={() => navigateTo('dashboard')}
+              className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group min-w-0 cursor-pointer"
             >
-              {isDarkTheme ? (
-                <Sun className="w-4 h-4 text-amber-400" />
-              ) : (
-                <Moon className="w-4 h-4 text-slate-700" />
-              )}
-            </button>
-            <span className="font-mono-tabular text-[10px] text-ink-muted whitespace-nowrap">
-              v{APP_VERSION}
-            </span>
-          </div>
-        </div>
-
-        <nav
-          className="flex-1 px-3 py-5 space-y-1 overflow-y-auto"
-          aria-label="Main navigation"
-        >
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = section === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => navigateTo(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                  active
-                    ? 'bg-elevated text-ink'
-                    : 'text-ink-muted hover:text-ink hover:bg-surface/60'
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <Icon
-                    className={`w-4 h-4 ${
-                      active ? 'text-amber-500 dark:text-amber-400' : 'text-ink-muted'
-                    }`}
-                  />
-                  {t(item.labelKey)}
-                </span>
-                {item.id === 'workout' && activeDraft && (
-                  <span className="font-mono-tabular text-[11px] text-amber-600 dark:text-amber-400">
-                    {t('in_progress')}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Bottom Offline Tools, Quick Language Switcher & Local Profile */}
-        <div className="p-4 border-t border-line space-y-2.5">
-          <PWAInstallButton />
-
-          {/* Quick 4-language segmented switcher */}
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-canvas border border-line">
-            <Globe className="w-3.5 h-3.5 text-ink-muted ml-1.5 mr-0.5 shrink-0" />
-            {LANGUAGE_OPTIONS.map((opt) => (
-              <button
-                key={opt.code}
-                type="button"
-                onClick={() => setLang(opt.code)}
-                title={opt.label}
-                className={`flex-1 py-1 text-[11px] font-mono-tabular font-semibold rounded transition-colors ${
-                  lang === opt.code
-                    ? 'bg-amber-500 text-slate-950'
-                    : 'text-ink-muted hover:text-ink'
-                }`}
-              >
-                {opt.short}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setTimerVisible((v) => !v);
-              if (!timerVisible && timerRemaining === 0) {
-                setTimerRemaining(timerTotal);
-              }
-            }}
-            className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-surface hover:bg-elevated border border-line text-xs text-ink-2 transition-colors"
-          >
-            <span className="flex items-center gap-2 whitespace-nowrap">
-              <Timer className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-              {t('rest_timer_btn')}
-            </span>
-            <span className="font-mono-tabular text-ink-muted">
-              {Math.floor(timerRemaining / 60)}:{String(timerRemaining % 60).padStart(2, '0')}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSettingsOpen(true)}
-            className="w-full flex items-center justify-between gap-2.5 pt-1 text-left rounded-lg p-1.5 hover:bg-surface/70 transition-colors"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              {!avatarFailed ? (
-                <img
-                  src={fallbackAvatarImg}
-                  alt={profile.displayName}
-                  onError={() => setAvatarFailed(true)}
-                  className="w-8 h-8 rounded-lg object-cover border border-line shrink-0"
-                />
-              ) : (
-                <div className="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-500/30 text-amber-600 dark:text-amber-300 font-display font-bold text-sm flex items-center justify-center shrink-0">
-                  {initials || 'F'}
-                </div>
-              )}
-              <div className="min-w-0">
-                <div className="text-xs font-semibold text-ink truncate">
-                  {profile.displayName}
-                </div>
-                <div className="text-[11px] text-ink-muted truncate">
-                  {t('local_backup_apk')}
-                </div>
-              </div>
-            </div>
-            <Settings className="w-4 h-4 text-ink-muted shrink-0" />
-          </button>
-        </div>
-        </aside>
-      )}
-
-      {/* Main Content Viewport */}
-      <div className="flex-1 flex flex-col min-w-0 max-w-full">
-        {/* Clean Contextual Top Bar */}
-        <header
-          className={`safe-pt border-b border-line bg-canvas/90 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between gap-2 w-full max-w-full ${
-            isMobile ? 'min-h-14 px-3 sm:px-5' : 'h-16 px-8'
-          }`}
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            {isMobile ? (
-              <button
-                type="button"
-                onClick={() => navigateTo('dashboard')}
-                className="flex items-center gap-1.5 shrink-0"
-              >
+              <div className="w-8 h-8 rounded-xl bg-surface border border-line-strong flex items-center justify-center shadow-sm group-hover:border-accent/50 transition-colors">
                 <svg
                   width="18"
                   height="18"
@@ -1093,20 +929,207 @@ function GymAppShell() {
                   aria-hidden="true"
                   className="shrink-0"
                 >
-                  <rect x="2" y="7" width="3.5" height="10" rx="1" fill="#F59E0B" />
-                  <rect x="18.5" y="7" width="3.5" height="10" rx="1" fill="#F59E0B" />
+                  <rect x="2" y="7" width="3.5" height="10" rx="1" fill="var(--ferro-accent)" />
+                  <rect x="18.5" y="7" width="3.5" height="10" rx="1" fill="var(--ferro-accent)" />
                   <rect x="6" y="4.5" width="2.5" height="15" rx="0.8" fill="currentColor" className="text-ink" />
                   <rect x="15.5" y="4.5" width="2.5" height="15" rx="0.8" fill="currentColor" className="text-ink" />
                   <rect x="8.5" y="10.75" width="7" height="2.5" rx="0.6" fill="currentColor" className="text-ink" />
                 </svg>
-                <span className="font-display text-xl sm:text-2xl font-bold tracking-[0.12em] text-ink">
+              </div>
+              <span className="font-display text-[26px] font-bold tracking-[0.14em] text-ink leading-none">
+                FERRO
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleSetTheme(isDarkTheme ? 'light' : 'dark')}
+              aria-label={isDarkTheme ? t('set_theme_light') : t('set_theme_dark')}
+              aria-pressed={!isDarkTheme}
+              title={isDarkTheme ? t('set_theme_light') : t('set_theme_dark')}
+              className="w-8 h-8 inline-flex items-center justify-center rounded-lg hover:bg-elevated text-ink-muted hover:text-ink transition-colors shrink-0 cursor-pointer"
+            >
+              {isDarkTheme ? (
+                <Sun className="w-4 h-4 text-accent-text" />
+              ) : (
+                <Moon className="w-4 h-4 text-ink-2" />
+              )}
+            </button>
+          </div>
+
+          {/* Grouped Navigation */}
+          <nav
+            className="flex-1 px-3 py-5 space-y-5 overflow-y-auto"
+            aria-label="Main navigation"
+          >
+            {[NAV_ITEMS.slice(0, 4), NAV_ITEMS.slice(4)].map((group, groupIdx) => (
+              <div key={groupIdx} className="space-y-1">
+                {groupIdx === 1 && <div className="mx-3 mb-3 border-t border-line" />}
+                {group.map((item) => {
+                  const Icon = item.icon;
+                  const active = section === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => navigateTo(item.id)}
+                      className={`relative w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13.5px] transition-all whitespace-nowrap cursor-pointer ${
+                        active
+                          ? 'bg-surface text-ink font-semibold border border-line ferro-panel'
+                          : 'text-ink-muted font-medium border border-transparent hover:text-ink hover:bg-elevated/60'
+                      }`}
+                    >
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-r-full bg-accent"
+                        />
+                      )}
+                      <span className="flex items-center gap-3">
+                        <Icon
+                          className={`w-[17px] h-[17px] transition-colors ${
+                            active ? 'text-accent-text' : 'text-ink-muted'
+                          }`}
+                        />
+                        {t(item.labelKey)}
+                      </span>
+                      {item.id === 'workout' && activeDraft && (
+                        <span className="font-mono-tabular text-[10.5px] font-semibold text-accent-text">
+                          {t('in_progress')}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+
+          {/* Streamlined Bottom Utility Dock */}
+          <div className="p-3.5 border-t border-line space-y-2.5">
+            <PWAInstallButton />
+
+            {/* Compact Rest Timer Trigger */}
+            <button
+              type="button"
+              onClick={() => {
+                setTimerVisible((v) => !v);
+                if (!timerVisible && timerRemaining === 0) {
+                  setTimerRemaining(timerTotal);
+                }
+              }}
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-xs transition-colors cursor-pointer ${
+                timerRunning
+                  ? 'bg-accent-soft border-accent/35 text-ink font-medium'
+                  : 'bg-surface/75 hover:bg-surface border-line text-ink-2'
+              }`}
+            >
+              <span className="flex items-center gap-2 whitespace-nowrap">
+                <Timer className="w-3.5 h-3.5 text-accent-text shrink-0" />
+                {t('rest_timer_btn')}
+              </span>
+              <span className="font-mono-tabular text-[11px] font-semibold text-ink-muted">
+                {Math.floor(timerRemaining / 60)}:{String(timerRemaining % 60).padStart(2, '0')}
+              </span>
+            </button>
+
+            {/* Quiet Inline Language Selector */}
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-canvas/80 border border-line">
+              <Globe className="w-3.5 h-3.5 text-ink-muted ml-1.5 mr-0.5 shrink-0" />
+              {LANGUAGE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.code}
+                  type="button"
+                  onClick={() => setLang(opt.code)}
+                  title={opt.label}
+                  className={`flex-1 py-1 text-[10.5px] font-mono-tabular font-semibold rounded-lg transition-all cursor-pointer ${
+                    lang === opt.code
+                      ? 'bg-surface text-ink shadow-sm border border-line'
+                      : 'text-ink-muted hover:text-ink border border-transparent'
+                  }`}
+                >
+                  {opt.short}
+                </button>
+              ))}
+            </div>
+
+            {/* Athlete Profile & Settings Trigger */}
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              className="w-full flex items-center justify-between gap-2.5 text-left rounded-xl p-2 hover:bg-surface border border-transparent hover:border-line transition-all cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                {!avatarFailed ? (
+                  <img
+                    src={fallbackAvatarImg}
+                    alt={profile.displayName}
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarFailed(true)}
+                    className="w-9 h-9 rounded-xl object-cover border border-line shrink-0"
+                  />
+                ) : (
+                  <div className="w-9 h-9 rounded-xl bg-accent-soft border border-accent/30 text-accent-text font-display font-bold text-base flex items-center justify-center shrink-0">
+                    {initials || 'F'}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="text-[13px] font-semibold text-ink truncate leading-tight">
+                    {profile.displayName}
+                  </div>
+                  <div className="text-[11px] text-ink-muted truncate mt-0.5">
+                    {t('local_backup_apk')}
+                  </div>
+                </div>
+              </div>
+              <Settings className="w-4 h-4 text-ink-muted shrink-0" />
+            </button>
+          </div>
+        </aside>
+      )}
+
+      {/* Main Content Viewport */}
+      <div className="flex-1 flex flex-col min-w-0 max-w-full ferro-canvas-atmosphere">
+        {/* Clean Contextual Top Bar */}
+        <header
+          className={`safe-pt border-b border-line bg-canvas/82 backdrop-blur-xl sticky top-0 z-30 flex items-center justify-between gap-3 w-full max-w-full ${
+            isMobile ? 'min-h-[58px] px-3.5 sm:px-5' : 'h-[68px] px-8'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            {isMobile ? (
+              <button
+                type="button"
+                onClick={() => navigateTo('dashboard')}
+                className="flex items-center gap-2 shrink-0 min-h-[44px] pr-1"
+              >
+                <div className="w-7 h-7 rounded-lg bg-surface border border-line-strong flex items-center justify-center">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                    className="shrink-0"
+                  >
+                    <rect x="2" y="7" width="3.5" height="10" rx="1" fill="var(--ferro-accent)" />
+                    <rect x="18.5" y="7" width="3.5" height="10" rx="1" fill="var(--ferro-accent)" />
+                    <rect x="6" y="4.5" width="2.5" height="15" rx="0.8" fill="currentColor" className="text-ink" />
+                    <rect x="15.5" y="4.5" width="2.5" height="15" rx="0.8" fill="currentColor" className="text-ink" />
+                    <rect x="8.5" y="10.75" width="7" height="2.5" rx="0.6" fill="currentColor" className="text-ink" />
+                  </svg>
+                </div>
+                <span className="font-display text-[22px] font-bold tracking-[0.13em] text-ink leading-none">
                   FERRO
                 </span>
               </button>
             ) : (
-              <span className="text-xs font-medium text-ink-muted truncate">
-                {t(SECTION_BREADCRUMB_KEYS[section])}
-              </span>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
+                <span className="text-xs font-medium tracking-wide text-ink-muted truncate">
+                  {t(SECTION_BREADCRUMB_KEYS[section])}
+                </span>
+              </div>
             )}
           </div>
 
@@ -1119,12 +1142,12 @@ function GymAppShell() {
                 aria-label={isDarkTheme ? t('set_theme_light') : t('set_theme_dark')}
                 aria-pressed={!isDarkTheme}
                 title={isDarkTheme ? t('set_theme_light') : t('set_theme_dark')}
-                className="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-surface hover:bg-elevated border border-line text-ink-2 hover:text-ink shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-surface/90 hover:bg-elevated border border-line text-ink-2 hover:text-ink shrink-0 cursor-pointer transition-colors"
               >
                 {isDarkTheme ? (
-                  <Sun className="w-4 h-4 text-amber-400" />
+                  <Sun className="w-4 h-4 text-accent-text" />
                 ) : (
-                  <Moon className="w-4 h-4 text-slate-700" />
+                  <Moon className="w-4 h-4 text-ink-2" />
                 )}
               </button>
             )}
@@ -1138,13 +1161,13 @@ function GymAppShell() {
                   }
                 }}
                 aria-label={t('rest_timer_btn')}
-                className={`inline-flex items-center justify-center gap-1 h-8 sm:h-9 px-2 rounded-lg border text-xs font-mono-tabular shrink-0 ${
+                className={`inline-flex items-center justify-center gap-1 h-10 min-w-10 px-2.5 rounded-xl border text-xs font-mono-tabular shrink-0 transition-colors ${
                   timerRunning
-                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-300'
-                    : 'bg-surface border-line text-ink-2 hover:text-ink'
+                    ? 'bg-accent-soft border-accent/40 text-accent-text font-semibold'
+                    : 'bg-surface/90 border-line text-ink-2 hover:text-ink'
                 }`}
               >
-                <Timer className="w-3.5 h-3.5 shrink-0" />
+                <Timer className="w-4 h-4 shrink-0" />
                 {timerRunning && (
                   <span>
                     {Math.floor(timerRemaining / 60)}:{String(timerRemaining % 60).padStart(2, '0')}
@@ -1157,16 +1180,16 @@ function GymAppShell() {
                 type="button"
                 onClick={() => setSettingsOpen(true)}
                 aria-label={t('set_title')}
-                className="inline-flex items-center justify-center gap-1 w-8 h-8 sm:w-auto sm:h-9 sm:px-2.5 rounded-lg bg-surface border border-line text-ink-2 hover:text-ink text-xs font-mono-tabular shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 min-w-10 h-10 sm:px-3 rounded-xl bg-surface/90 border border-line text-ink-2 hover:text-ink text-xs font-mono-tabular shrink-0 transition-colors"
               >
                 <span className="hidden sm:inline">{lang.toUpperCase()}</span>
-                <Settings className="w-3.5 h-3.5 shrink-0" />
+                <Settings className="w-4 h-4 shrink-0" />
               </button>
             )}
             <button
               type="button"
               onClick={() => navigateTo('workout')}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 h-8 sm:h-9 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-colors whitespace-nowrap shrink-0"
+              className="ferro-btn-primary inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 h-10 rounded-xl text-xs whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current shrink-0" />
               <span className="sm:hidden">
@@ -1181,8 +1204,8 @@ function GymAppShell() {
 
         {/* Auto-Update Notification Banner (APK or PWA) */}
         {(updateInfo?.hasUpdate || pwaUpdateReady) && (
-          <div className="bg-amber-500/10 border-b border-amber-500/30 px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs text-amber-900 dark:text-amber-200">
+          <div className="bg-accent-soft border-b border-accent/30 px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs font-medium text-ink">
               {updateInfo?.hasUpdate
                 ? `${t('update_banner_apk')} v${updateInfo.latestVersion} (v${APP_VERSION})`
                 : t('update_banner_pwa')}
@@ -1192,7 +1215,7 @@ function GymAppShell() {
                 <a
                   href={updateInfo.apkDownloadUrl}
                   download={updateInfo.apkFileName || undefined}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs whitespace-nowrap"
+                  className="ferro-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" />
                   {t('update_apk_btn')}
@@ -1201,7 +1224,7 @@ function GymAppShell() {
                 <button
                   type="button"
                   onClick={() => applySwFn()}
-                  className="px-3 py-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs whitespace-nowrap"
+                  className="ferro-btn-primary px-3 py-1.5 rounded-lg text-xs whitespace-nowrap"
                 >
                   {t('reload_update_btn')}
                 </button>
@@ -1209,7 +1232,7 @@ function GymAppShell() {
                 <button
                   type="button"
                   onClick={() => setSettingsOpen(true)}
-                  className="px-3 py-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs whitespace-nowrap"
+                  className="ferro-btn-primary px-3 py-1.5 rounded-lg text-xs whitespace-nowrap"
                 >
                   {t('update_details_btn')}
                 </button>
@@ -1220,8 +1243,8 @@ function GymAppShell() {
 
         {/* Scrollable Workspace Body */}
         <main
-          className={`flex-1 py-5 sm:py-6 max-w-[1360px] w-full mx-auto min-w-0 ${
-            isMobile ? 'px-3.5 sm:px-6 pb-24' : 'px-8 pb-12'
+          className={`flex-1 py-6 sm:py-8 max-w-[1380px] w-full mx-auto min-w-0 ${
+            isMobile ? 'px-3.5 sm:px-6 pb-24' : 'px-8 pb-14'
           }`}
         >
           {section === 'dashboard' && (
@@ -1315,10 +1338,12 @@ function GymAppShell() {
               workouts={workouts}
               exercises={allExercises}
               unit={profile.unit || 'kg'}
+              profile={profile}
               profileBodyweightKg={profile.bodyweightKg || 78}
               measurements={measurements}
               onSaveMeasurement={handleSaveMeasurement}
               onDeleteMeasurement={handleDeleteMeasurement}
+              onOpenProfileSettings={() => setSettingsOpen(true)}
             />
           )}
 
@@ -1327,6 +1352,7 @@ function GymAppShell() {
               mesocycles={mesocycles}
               workouts={workouts}
               exercises={allExercises}
+              profile={profile}
               onSaveMesocycle={handleSaveMesocycle}
               onDeleteMesocycle={handleDeleteMesocycle}
             />
@@ -1337,7 +1363,7 @@ function GymAppShell() {
       {/* Mobile Compact Bottom Navigation */}
       {isMobile && (
         <nav
-          className="fixed bottom-0 inset-x-0 min-h-14 safe-pb bg-surface-alt/95 backdrop-blur-md border-t border-line z-30 grid grid-cols-7 px-0.5"
+          className="fixed bottom-0 inset-x-0 min-h-[60px] safe-pb bg-surface/92 backdrop-blur-xl border-t border-line z-30 grid grid-cols-7 px-1"
           aria-label="Mobile navigation"
         >
           {NAV_ITEMS.map((item) => {
@@ -1348,14 +1374,20 @@ function GymAppShell() {
                 key={item.id}
                 type="button"
                 onClick={() => navigateTo(item.id)}
-                className={`relative flex flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 min-w-0 text-[9.5px] sm:text-[10.5px] font-medium leading-tight transition-colors ${
-                  active ? 'text-amber-500 dark:text-amber-400' : 'text-ink-muted'
+                className={`relative flex flex-col items-center justify-center gap-1 px-0.5 py-2 min-w-0 text-[9.5px] sm:text-[10.5px] font-medium leading-tight transition-colors ${
+                  active ? 'text-accent-text font-semibold' : 'text-ink-muted'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 inset-x-2.5 h-[2px] rounded-b-full bg-accent"
+                  />
+                )}
+                <Icon className="w-[18px] h-[18px] shrink-0" />
                 <span className="truncate max-w-full">{t(item.shortKey)}</span>
                 {item.id === 'workout' && activeDraft && (
-                  <span className="absolute top-1 right-1.5 w-1.5 h-1.5 rounded-full bg-amber-500" />
+                  <span className="absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-accent" />
                 )}
               </button>
             );
@@ -1415,16 +1447,16 @@ function GymAppShell() {
       {/* Active Session Overwrite Guard Modal */}
       {pendingStart && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setPendingStart(null)}
         >
           <div
             role="dialog"
             aria-modal="true"
-            className="w-full max-w-md bg-surface border border-line-strong rounded-xl p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md bg-surface border border-line-strong rounded-2xl ferro-panel-lg p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-3 text-amber-500">
+            <div className="flex items-center gap-3 text-accent-text">
               <AlertTriangle className="w-5 h-5 shrink-0" />
               <h3 className="font-display text-2xl font-bold text-ink">
                 {t('wrk_replace_title')}
@@ -1438,7 +1470,7 @@ function GymAppShell() {
                   setPendingStart(null);
                   navigateTo('workout');
                 }}
-                className="px-3.5 py-2 rounded-lg bg-elevated hover:bg-elevated-hover text-xs font-semibold text-ink transition-colors"
+                className="ferro-btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 {t('return_to_session')}
               </button>
@@ -1453,7 +1485,7 @@ function GymAppShell() {
                     executeStartEmpty();
                   }
                 }}
-                className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition-colors"
+                className="ferro-btn-primary px-4 py-2 rounded-xl text-xs cursor-pointer"
               >
                 {t('wrk_replace_confirm')}
               </button>
@@ -1491,6 +1523,11 @@ function GymAppShell() {
               unit: updates.unit,
               theme: updates.theme,
               autoRestTimer: updates.autoRestTimer,
+              sex: updates.sex,
+              age: updates.age,
+              experienceLevel: updates.experienceLevel,
+              nutritionPhase: updates.nutritionPhase,
+              recoveryQuality: updates.recoveryQuality,
               updatedAt: new Date().toISOString(),
             },
           }));
@@ -1512,7 +1549,7 @@ function GymAppShell() {
       {toast && (
         <div
           role="status"
-          className="fixed top-16 right-4 sm:right-6 z-50 bg-surface border border-amber-500/40 text-ink text-xs font-medium px-4 py-2.5 rounded-lg shadow-xl max-w-[calc(100vw-2rem)]"
+          className="fixed top-[72px] right-4 sm:right-6 z-50 bg-surface/95 backdrop-blur-md border border-accent/40 text-ink text-xs font-medium px-4 py-2.5 rounded-xl ferro-panel-lg max-w-[calc(100vw-2rem)]"
         >
           {toast}
         </div>
