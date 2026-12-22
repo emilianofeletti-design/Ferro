@@ -191,10 +191,11 @@ function reSolveArmIK(
 // ---------------------------------------------------------------------------
 export function computeBenchSeatBox(b: BenchProp): OrientedBoxDef {
   const sLen = b.seatLength ?? 0.44;
+  const rotZ = b.kind === 'decline' ? (b.backAngleDeg * Math.PI) / 180 : 0;
   return {
     name: 'benchSeat',
     center: v3(b.seatPos.x, b.seatPos.y - 0.035, 0),
-    rotZ: 0,
+    rotZ,
     sx: sLen,
     sy: ATLAS_BODY_RADII.seatThick,
     sz: 0.34,
@@ -202,7 +203,7 @@ export function computeBenchSeatBox(b: BenchProp): OrientedBoxDef {
 }
 
 export function computeBenchBackBox(b: BenchProp): OrientedBoxDef | null {
-  if (b.backAngleDeg <= 5) return null;
+  if (b.kind === 'decline' || b.backAngleDeg <= 5) return null;
   const sLen = b.seatLength ?? 0.44;
   const rad = (b.backAngleDeg * Math.PI) / 180;
 
@@ -382,11 +383,11 @@ function resolveBenchAndPads(pose: ExercisePose3D, arch: string) {
     if (b.seatPos.y > leftLowY) {
       b.seatPos = { ...b.seatPos, y: Math.max(0.40, leftLowY) };
     }
-  } else if (b.kind === 'chest_pad' && !onSeatX) {
-    // Standing/leaning chest-supported row: bench base stays strictly below knees/thighs
-    const minLegY = Math.min(pose.knees.left.y, pose.knees.right.y) - ATLAS_BODY_RADII.shinRadius;
-    if (b.seatPos.y > minLegY) {
-      b.seatPos = { ...b.seatPos, y: Math.max(0.26, minLegY) };
+  } else if (b.kind === 'chest_pad') {
+    // Prone chest-supported incline bench: keep seat compact under hips/pelvis (never stretch forward under hanging dumbbells)
+    const targetSeatY = Math.min(b.seatPos.y, hipMidY - ATLAS_BODY_RADII.pelvisAnt - 0.01);
+    if (b.seatPos.y > targetSeatY) {
+      b.seatPos = { ...b.seatPos, y: Math.max(0.28, targetSeatY) };
     }
   } else if (isSupineOrProne && onSeatX) {
     // Supine/prone bench: position pelvis near the foot edge of the bench so thighs drop freely downward
@@ -424,23 +425,6 @@ function resolveBenchAndPads(pose: ExercisePose3D, arch: string) {
         const pt = lerpP(hip, knee, t);
         if (Math.abs(pt.x - b.seatPos.x) <= seatHalfX) {
           lowestY = Math.min(lowestY, pt.y - ATLAS_BODY_RADII.thighRadius);
-        }
-      }
-    }
-    // For chest-pad machines (chest-supported row), also clear shins below the front edge
-    if (b.kind === 'chest_pad') {
-      const kneeMid = lerpP(pose.knees.left, pose.knees.right, 0.5);
-      const thighMid = lerpP(pose.hips.left, pose.knees.left, 0.55);
-      if (Math.abs(kneeMid.x - b.seatPos.x) <= seatHalfX + 0.14) {
-        const seatBox = computeBenchSeatBox(b);
-        const legDist = Math.min(
-          distSegOBB(pose.hips.left, pose.knees.left, seatBox),
-          distSegOBB(pose.knees.left, pose.ankles.left, seatBox)
-        );
-        if (legDist < ATLAS_BODY_RADII.thighRadius) {
-          // Slide seat back behind the knees (toward pelvis)
-          const shift = -(b.seatPos.x + sLen * 0.5 - (thighMid.x - 0.04));
-          if (shift < 0) b.seatPos = { ...b.seatPos, x: b.seatPos.x + shift };
         }
       }
     }
@@ -766,17 +750,19 @@ function resolveMachineClearance(pose: ExercisePose3D) {
   }
 
   if (m.kind === 'lat_pulldown') {
-    // Ensure bar shaft clears head/face cleanly
-    const res = closestPointsSegSeg(m.barLeft, m.barRight, pose.neckBase, pose.head);
-    const reqR = ATLAS_BODY_RADII.headRadius + 0.022;
-    if (res.dist < reqR) {
-      const push = v3(reqR - res.dist + 0.01, 0, 0);
-      m.barLeft = add(m.barLeft, push);
-      m.barRight = add(m.barRight, push);
-      const ikL = reSolveArmIK(pose.shoulders.left, pose.elbows.left, m.barLeft);
-      const ikR = reSolveArmIK(pose.shoulders.right, pose.elbows.right, m.barRight);
-      pose.elbows = { left: ikL.elbow, right: ikR.elbow };
-      pose.wrists = { left: ikL.wrist, right: ikR.wrist };
+    // Ensure bilateral bar shaft clears head/face cleanly (skip for single-arm D-handle)
+    if (m.handleStyle !== 'single_d_handle') {
+      const res = closestPointsSegSeg(m.barLeft, m.barRight, pose.neckBase, pose.head);
+      const reqR = ATLAS_BODY_RADII.headRadius + 0.022;
+      if (res.dist < reqR) {
+        const push = v3(reqR - res.dist + 0.01, 0, 0);
+        m.barLeft = add(m.barLeft, push);
+        m.barRight = add(m.barRight, push);
+        const ikL = reSolveArmIK(pose.shoulders.left, pose.elbows.left, m.barLeft);
+        const ikR = reSolveArmIK(pose.shoulders.right, pose.elbows.right, m.barRight);
+        pose.elbows = { left: ikL.elbow, right: ikR.elbow };
+        pose.wrists = { left: ikL.wrist, right: ikR.wrist };
+      }
     }
     // Keep thigh hold-down roller resting snugly on top of knees/distal thighs
     const kneeY = (pose.knees.left.y + pose.knees.right.y) * 0.5;
@@ -973,7 +959,7 @@ export function auditPoseCollisions(pose: ExercisePose3D): CollisionIssue[] {
       }
     }
   }
-  if (m?.kind === 'lat_pulldown') {
+  if (m?.kind === 'lat_pulldown' && m.handleStyle !== 'single_d_handle') {
     const res = closestPointsSegSeg(m.barLeft, m.barRight, pose.neckBase, pose.head);
     const pen = ATLAS_BODY_RADII.headRadius + 0.016 - res.dist;
     if (pen > 0.015) {

@@ -143,6 +143,7 @@ function createStriatedMuscleMaterial(baseColor: THREE.Color): THREE.MeshPhysica
   const uActivation = { value: 0.0 };
   const uWindowMode = { value: 0.0 };
   const uWindowStrength = { value: 0.0 };
+  const uDeltMask = { value: new THREE.Vector3(1, 1, 1) };
 
   const mat = new THREE.MeshPhysicalMaterial({
     color: baseColor.clone(),
@@ -160,11 +161,13 @@ function createStriatedMuscleMaterial(baseColor: THREE.Color): THREE.MeshPhysica
   mat.userData.uActivation = uActivation;
   mat.userData.uWindowMode = uWindowMode;
   mat.userData.uWindowStrength = uWindowStrength;
+  mat.userData.uDeltMask = uDeltMask;
 
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uActivation = uActivation;
     shader.uniforms.uWindowMode = uWindowMode;
     shader.uniforms.uWindowStrength = uWindowStrength;
+    shader.uniforms.uDeltMask = uDeltMask;
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -185,6 +188,7 @@ function createStriatedMuscleMaterial(baseColor: THREE.Color): THREE.MeshPhysica
         uniform float uActivation;
         uniform float uWindowMode;
         uniform float uWindowStrength;
+        uniform vec3 uDeltMask;
         varying vec3 vRestPos;`
       )
       .replace(
@@ -210,11 +214,19 @@ function createStriatedMuscleMaterial(baseColor: THREE.Color): THREE.MeshPhysica
             windowEdge = 1.0 - smoothstep(0.0, 0.007, distToEdge);
           }
         }
+        float deltHeadBlend = 1.0;
+        if (uDeltMask.x + uDeltMask.y + uDeltMask.z < 2.95) {
+          float wPost = 1.0 - smoothstep(-0.056, -0.034, vRestPos.x);
+          float wLat = smoothstep(-0.060, -0.040, vRestPos.x) * (1.0 - smoothstep(-0.020, 0.000, vRestPos.x));
+          float wAnt = smoothstep(-0.024, -0.004, vRestPos.x);
+          deltHeadBlend = clamp(wAnt * uDeltMask.x + wLat * uDeltMask.y + wPost * uDeltMask.z, 0.0, 1.0);
+          diffuseColor.rgb = mix(vec3(0.194, 0.171, 0.162), diffuseColor.rgb, deltHeadBlend);
+        }
         float flow = sin(vRestPos.y * 24.0 + vRestPos.x * 16.0) * 0.28 + cos(vRestPos.y * 13.0 - vRestPos.z * 18.0) * 0.22;
         float microA = sin((vRestPos.x * 340.0 + vRestPos.z * 340.0) + flow * 5.0);
         float microB = sin((vRestPos.x * 580.0 - vRestPos.z * 520.0) + vRestPos.y * 42.0);
         float bundle = sin((vRestPos.x * 165.0 + vRestPos.z * 165.0) + flow * 3.2);
-        float fiberContrast = 1.0 + uActivation * 0.42;
+        float fiberContrast = 1.0 + uActivation * deltHeadBlend * 0.42;
         float fiberShade = 0.92 + (0.065 * microA + 0.035 * microB + 0.045 * bundle) * fiberContrast;
         float groove = smoothstep(0.68, 0.98, abs(bundle));
         diffuseColor.rgb *= fiberShade * (1.0 - groove * 0.09);
@@ -224,11 +236,11 @@ function createStriatedMuscleMaterial(baseColor: THREE.Color): THREE.MeshPhysica
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
         float emFiber = 0.85 + 0.18 * (0.5 + 0.5 * sin((vRestPos.x * 340.0 + vRestPos.z * 340.0) + vRestPos.y * 22.0));
-        totalEmissiveRadiance *= mix(1.0, emFiber, clamp(uActivation * 1.2, 0.0, 1.0));`
+        totalEmissiveRadiance *= mix(1.0, emFiber, clamp(uActivation * 1.2, 0.0, 1.0)) * deltHeadBlend;`
       );
   };
 
-  mat.customProgramCacheKey = () => 'ferro-striated-ecorche-v1';
+  mat.customProgramCacheKey = () => 'ferro-striated-ecorche-v2';
   return mat;
 }
 
@@ -1365,6 +1377,7 @@ export function updateAnatomyAtlasRig(
     const b = app.bench;
     const seatBox = computeBenchSeatBox(b);
     rig.benchSeat.position.set(seatBox.center.x, seatBox.center.y, seatBox.center.z);
+    rig.benchSeat.rotation.set(0, 0, seatBox.rotZ);
     rig.benchSeat.scale.set(seatBox.sx, seatBox.sy, seatBox.sz);
 
     const backBox = computeBenchBackBox(b);
@@ -1378,11 +1391,14 @@ export function updateAnatomyAtlasRig(
     }
 
     const sLen = seatBox.sx;
-    const legH = Math.max(0.12, b.seatPos.y - 0.05);
-    rig.benchLegF.position.set(b.seatPos.x + sLen * 0.35, legH * 0.5, 0);
-    rig.benchLegF.scale.set(0.06, legH, 0.22);
-    rig.benchLegR.position.set(b.seatPos.x - sLen * 0.35, legH * 0.5, 0);
-    rig.benchLegR.scale.set(0.06, legH, 0.22);
+    const dxLeg = sLen * 0.35;
+    const tanSlope = Math.sin(seatBox.rotZ);
+    const legHF = Math.max(0.12, b.seatPos.y + dxLeg * tanSlope - 0.05);
+    const legHR = Math.max(0.12, b.seatPos.y - dxLeg * tanSlope - 0.05);
+    rig.benchLegF.position.set(b.seatPos.x + dxLeg, legHF * 0.5, 0);
+    rig.benchLegF.scale.set(0.06, legHF, 0.22);
+    rig.benchLegR.position.set(b.seatPos.x - dxLeg, legHR * 0.5, 0);
+    rig.benchLegR.scale.set(0.06, legHR, 0.22);
   } else {
     rig.benchGroup.visible = false;
   }
@@ -1457,6 +1473,24 @@ export function updateAnatomyAtlasRig(
   rig.machinesRig.update(app.machine, stackLift01);
 
   // 5) Display Mode & Dynamic Muscle Illumination (Primary 1.0x vs Auxiliary 0.5x)
+  // Exclude lumbar erector spinae on chest-supported, seated, pull-up, shrug, and upper-back isolation movements
+  // where the torso is braced or not loaded in spinal flexion (keep erectors active on unsupported hip hinges & standing rows).
+  const isSpinalErectorExercise =
+    exercise.id === 'ex_rematore_bilanciere' ||
+    exercise.id === 'ex_tbar_row_bil' ||
+    exercise.id === 'ex_stacco_rumeno_bil' ||
+    exercise.id === 'ex_stacco_terra_conv' ||
+    exercise.id === 'ex_stacco_sumo_bil' ||
+    exercise.id === 'ex_rdl_manubri' ||
+    exercise.id === 'ex_good_morning_bil' ||
+    exercise.id === 'ex_back_extension_45' ||
+    exercise.id === 'ex_cable_pull_through' ||
+    exercise.movementPattern === 'Accosciata (Knee-Dominant)' ||
+    exercise.movementPattern === "Cerniera d'Anca (Hip Hinge)";
+  const isChestSupportedTorso =
+    app.bench?.kind === 'chest_pad' ||
+    (app.machine?.kind === 'tbar_row' && Boolean(app.machine.chestPad));
+
   const primaryAtlasSet = new Set(FERRO_MUSCLE_TO_ATLAS_GROUPS[exercise.primaryMuscle] ?? []);
   const auxAtlasSet = new Set<string>();
   for (const sec of exercise.secondaryMuscles) {
@@ -1464,6 +1498,22 @@ export function updateAnatomyAtlasRig(
       if (!primaryAtlasSet.has(g)) auxAtlasSet.add(g);
     }
   }
+  if (!isSpinalErectorExercise || isChestSupportedTorso) {
+    primaryAtlasSet.delete('erector');
+    auxAtlasSet.delete('erector');
+  }
+
+  // Compute regional deltoid head mask (anterior / lateral / posterior) so rear-delt rows never glow on the front delt
+  const activeDeltAnt =
+    exercise.primaryMuscle === 'Deltoidi Anteriori' ||
+    exercise.secondaryMuscles.includes('Deltoidi Anteriori');
+  const activeDeltLat =
+    exercise.primaryMuscle === 'Deltoidi Laterali' ||
+    exercise.secondaryMuscles.includes('Deltoidi Laterali');
+  const activeDeltPost =
+    exercise.primaryMuscle === 'Deltoidi Posteriori' ||
+    exercise.secondaryMuscles.includes('Deltoidi Posteriori');
+  const hasAnyActiveDelt = activeDeltAnt || activeDeltLat || activeDeltPost;
 
   const tension = pose.telemetry.tensionFactor;
   const isXray = displayMode === 'xray';
@@ -1494,6 +1544,7 @@ export function updateAnatomyAtlasRig(
 
     const uWinMode = mat.userData.uWindowMode as { value: number } | undefined;
     const uWinStr = mat.userData.uWindowStrength as { value: number } | undefined;
+    const uDeltMask = mat.userData.uDeltMask as { value: THREE.Vector3 } | undefined;
     if (uWinMode && uWinStr) {
       if (groupId === 'obliques') {
         uWinMode.value = 4.0;
@@ -1503,6 +1554,13 @@ export function updateAnatomyAtlasRig(
         uWinStr.value = openRhomboidWindow ? 1.0 : 0.0;
       } else {
         uWinStr.value = 0.0;
+      }
+    }
+    if (uDeltMask) {
+      if (groupId === 'deltoids' && hasAnyActiveDelt && highlightedAtlasGroup !== 'deltoids') {
+        uDeltMask.value.set(activeDeltAnt ? 1 : 0, activeDeltLat ? 1 : 0, activeDeltPost ? 1 : 0);
+      } else {
+        uDeltMask.value.set(1, 1, 1);
       }
     }
 

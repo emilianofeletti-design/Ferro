@@ -437,9 +437,11 @@ export function createGymMachinesRig(
 
   const rsFootplateL = new THREE.Mesh(boxGeo, brushedMat);
   const rsFootplateR = new THREE.Mesh(boxGeo, brushedMat);
-  rsFootplateL.rotation.z = -0.52;
-  rsFootplateR.rotation.z = -0.52;
-  rowStationGroup.add(rsFootplateL, rsFootplateR);
+  rsFootplateL.rotation.z = -Math.PI / 6;
+  rsFootplateR.rotation.z = -Math.PI / 6;
+  const rsFootPostL = new THREE.Mesh(boxGeo, darkFrameMat);
+  const rsFootPostR = new THREE.Mesh(boxGeo, darkFrameMat);
+  rowStationGroup.add(rsFootplateL, rsFootplateR, rsFootPostL, rsFootPostR);
 
   const rsPulley = new THREE.Mesh(cylGeo, amberAccentMat);
   rsPulley.rotation.x = Math.PI / 2;
@@ -1160,8 +1162,66 @@ export function createGymMachinesRig(
         const barMidX = (machine.barLeft.x + machine.barRight.x) * 0.5;
         const barMidY = (machine.barLeft.y + machine.barRight.y) * 0.5;
         const isNeutralHandle = machine.handleStyle === 'neutral_parallel';
+        const isSingleDHandle = machine.handleStyle === 'single_d_handle';
 
-        if (isNeutralHandle) {
+        if (isSingleDHandle) {
+          // Single-arm triangular D-handle stirrup clipped directly to the overhead Lat Pulldown cable
+          latBar.visible = false;
+          latBarGripL.visible = false;
+          latBarGripR.visible = false;
+          latNeuCross.visible = false;
+          latNeuGripL.visible = false;
+          latNeuCapFL.visible = false;
+          latNeuCapRL.visible = false;
+          latNeuClip.visible = true;
+          latNeuYokeL.visible = true;
+          latNeuYokeR.visible = true;
+          latNeuGripR.visible = true;
+          latNeuCapFR.visible = true;
+          latNeuCapRR.visible = true;
+
+          const hand = machine.barRight;
+          const ddx = pul.x - hand.x;
+          const ddy = pul.y - hand.y;
+          const ddz = pul.z - hand.z;
+          const dLen = Math.max(0.08, Math.hypot(ddx, ddy, ddz));
+          const clipX = hand.x + (ddx / dLen) * 0.115;
+          const clipY = hand.y + (ddy / dLen) * 0.115;
+          const clipZ = hand.z + (ddz / dLen) * 0.115;
+
+          orientCylinderBetween(latPullCable, pul.x, pul.y, pul.z, clipX, clipY, clipZ, 0.006);
+          latNeuClip.position.set(clipX, clipY, clipZ);
+
+          // Twin angled D-handle stirrup straps from swivel clip down to front & rear ends of the horizontal grip bar
+          orientCylinderBetween(
+            latNeuYokeL,
+            clipX,
+            clipY,
+            clipZ,
+            hand.x + 0.062,
+            hand.y,
+            hand.z,
+            0.0085
+          );
+          orientCylinderBetween(
+            latNeuYokeR,
+            clipX,
+            clipY,
+            clipZ,
+            hand.x - 0.062,
+            hand.y,
+            hand.z,
+            0.0085
+          );
+
+          // Horizontal front-to-back (X-axis) neutral grip seated 100% flush inside the closed right palm
+          latNeuGripR.position.set(hand.x, hand.y, hand.z);
+          latNeuGripR.scale.set(0.018, 0.132, 0.018);
+          latNeuCapFR.position.set(hand.x + 0.068, hand.y, hand.z);
+          latNeuCapFR.scale.set(0.023, 0.014, 0.023);
+          latNeuCapRR.position.set(hand.x - 0.068, hand.y, hand.z);
+          latNeuCapRR.scale.set(0.023, 0.014, 0.023);
+        } else if (isNeutralHandle) {
           // Parallel neutral-grip V-bar / MAG attachment (two X-aligned parallel handles + top steel V-yoke)
           latBar.visible = false;
           latBarGripL.visible = false;
@@ -1275,10 +1335,16 @@ export function createGymMachinesRig(
         rowStack.movingGroup.position.y = lift * rowStack.maxLift;
         const p = machine.pulleyPos;
         rsPulley.position.set(p.x, p.y, p.z);
-        rsFootplateL.position.set(machine.footPos.x + 0.08, machine.footPos.y + 0.02, -0.17);
-        rsFootplateL.scale.set(0.042, 0.34, 0.21);
-        rsFootplateR.position.set(machine.footPos.x + 0.08, machine.footPos.y + 0.02, 0.17);
-        rsFootplateR.scale.set(0.042, 0.34, 0.21);
+        // Flush 60°-from-horizontal angled footplates positioned strictly behind the sole surface
+        // along outward normal (+0.866, -0.50) so heels & toes press flat on the metal plate without sinking!
+        const fpX = machine.footPos.x + 0.048 * 0.866;
+        const fpY = machine.footPos.y - 0.048 * 0.5;
+        rsFootplateL.position.set(fpX, fpY, -0.16);
+        rsFootplateL.scale.set(0.042, 0.34, 0.20);
+        rsFootplateR.position.set(fpX, fpY, 0.16);
+        rsFootplateR.scale.set(0.042, 0.34, 0.20);
+        orientBoxBetween(rsFootPostL, fpX + 0.03, 0.04, -0.16, fpX + 0.015, fpY - 0.01, -0.16, 0.05, 0.05);
+        orientBoxBetween(rsFootPostR, fpX + 0.03, 0.04, 0.16, fpX + 0.015, fpY - 0.01, 0.16, 0.05, 0.05);
         const midX = (machine.leftHand.x + machine.rightHand.x) * 0.5;
         const midY = (machine.leftHand.y + machine.rightHand.y) * 0.5;
         const midZ = (machine.leftHand.z + machine.rightHand.z) * 0.5;
@@ -1827,49 +1893,101 @@ export function createGymMachinesRig(
               tg.attClip.position.set(endPt.x, endPt.y, endPt.z);
 
               if (att.kind === 'rope') {
-                // Thick braided V-rope splitting from carabiner apex to each hand + amber rubber end-stoppers
-                const dxL = att.left.x - endPt.x;
-                const dyL = att.left.y - endPt.y;
-                const dzL = att.left.z - endPt.z;
-                const lenL = Math.max(0.04, Math.hypot(dxL, dyL, dzL));
-                const endLX = att.left.x + (dxL / lenL) * 0.045;
-                const endLY = att.left.y + (dyL / lenL) * 0.045;
-                const endLZ = att.left.z + (dzL / lenL) * 0.045;
-
-                const dxR = att.right.x - endPt.x;
-                const dyR = att.right.y - endPt.y;
-                const dzR = att.right.z - endPt.z;
-                const lenR = Math.max(0.04, Math.hypot(dxR, dyR, dzR));
-                const endRX = att.right.x + (dxR / lenR) * 0.045;
-                const endRY = att.right.y + (dyR / lenR) * 0.045;
-                const endRZ = att.right.z + (dzR / lenR) * 0.045;
-
                 tg.ropeL.visible = true;
                 tg.ropeR.visible = true;
                 tg.ropeStopL.visible = true;
                 tg.ropeStopR.visible = true;
-                orientCylinderBetween(tg.ropeL, endPt.x, endPt.y, endPt.z, endLX, endLY, endLZ, 0.016);
-                orientCylinderBetween(tg.ropeR, endPt.x, endPt.y, endPt.z, endRX, endRY, endRZ, 0.016);
-                orientCylinderBetween(
-                  tg.ropeStopL,
-                  endLX - (dxL / lenL) * 0.015,
-                  endLY - (dyL / lenL) * 0.015,
-                  endLZ - (dzL / lenL) * 0.015,
-                  endLX + (dxL / lenL) * 0.025,
-                  endLY + (dyL / lenL) * 0.025,
-                  endLZ + (dzL / lenL) * 0.025,
-                  0.030
-                );
-                orientCylinderBetween(
-                  tg.ropeStopR,
-                  endRX - (dxR / lenR) * 0.015,
-                  endRY - (dyR / lenR) * 0.015,
-                  endRZ - (dzR / lenR) * 0.015,
-                  endRX + (dxR / lenR) * 0.025,
-                  endRY + (dyR / lenR) * 0.025,
-                  endRZ + (dzR / lenR) * 0.025,
-                  0.030
-                );
+
+                if (att.gripAxisL && att.gripAxisR) {
+                  // Flexible rope enters pinky/bottom side of each closed neutral fist, runs dead-center
+                  // through the cupped palm along gripAxis (90° perpendicular to forearm), and caps cleanly
+                  // with the rubber end-stopper flush against the thumb/radial side!
+                  const gL = att.gripAxisL;
+                  const gR = att.gripAxisR;
+                  const botLX = att.left.x - gL.x * 0.044;
+                  const botLY = att.left.y - gL.y * 0.044;
+                  const botLZ = att.left.z - gL.z * 0.044;
+                  const topLX = att.left.x + gL.x * 0.052;
+                  const topLY = att.left.y + gL.y * 0.052;
+                  const topLZ = att.left.z + gL.z * 0.052;
+
+                  const botRX = att.right.x - gR.x * 0.044;
+                  const botRY = att.right.y - gR.y * 0.044;
+                  const botRZ = att.right.z - gR.z * 0.044;
+                  const topRX = att.right.x + gR.x * 0.052;
+                  const topRY = att.right.y + gR.y * 0.052;
+                  const topRZ = att.right.z + gR.z * 0.052;
+
+                  // V-strands from carabiner apex to pinky side of each fist
+                  orientCylinderBetween(tg.ropeL, endPt.x, endPt.y, endPt.z, botLX, botLY, botLZ, 0.015);
+                  orientCylinderBetween(tg.ropeR, endPt.x, endPt.y, endPt.z, botRX, botRY, botRZ, 0.015);
+                  // Gripped rope cylinders passing cleanly through the fists (reusing barGripL/R meshes!)
+                  tg.barGripL.visible = true;
+                  tg.barGripR.visible = true;
+                  orientCylinderBetween(tg.barGripL, botLX, botLY, botLZ, topLX, topLY, topLZ, 0.0155);
+                  orientCylinderBetween(tg.barGripR, botRX, botRY, botRZ, topRX, topRY, topRZ, 0.0155);
+                  // Rubber end-stoppers seated flush on the thumb-side face of each closed fist
+                  orientCylinderBetween(
+                    tg.ropeStopL,
+                    topLX - gL.x * 0.008,
+                    topLY - gL.y * 0.008,
+                    topLZ - gL.z * 0.008,
+                    topLX + gL.x * 0.024,
+                    topLY + gL.y * 0.024,
+                    topLZ + gL.z * 0.024,
+                    0.024
+                  );
+                  orientCylinderBetween(
+                    tg.ropeStopR,
+                    topRX - gR.x * 0.008,
+                    topRY - gR.y * 0.008,
+                    topRZ - gR.z * 0.008,
+                    topRX + gR.x * 0.024,
+                    topRY + gR.y * 0.024,
+                    topRZ + gR.z * 0.024,
+                    0.024
+                  );
+                } else {
+                  // Thick braided V-rope splitting from carabiner apex through each closed fist to rubber end-stoppers
+                  const dxL = att.left.x - endPt.x;
+                  const dyL = att.left.y - endPt.y;
+                  const dzL = att.left.z - endPt.z;
+                  const lenL = Math.max(0.04, Math.hypot(dxL, dyL, dzL));
+                  const endLX = att.left.x + (dxL / lenL) * 0.036;
+                  const endLY = att.left.y + (dyL / lenL) * 0.036;
+                  const endLZ = att.left.z + (dzL / lenL) * 0.036;
+
+                  const dxR = att.right.x - endPt.x;
+                  const dyR = att.right.y - endPt.y;
+                  const dzR = att.right.z - endPt.z;
+                  const lenR = Math.max(0.04, Math.hypot(dxR, dyR, dzR));
+                  const endRX = att.right.x + (dxR / lenR) * 0.036;
+                  const endRY = att.right.y + (dyR / lenR) * 0.036;
+                  const endRZ = att.right.z + (dzR / lenR) * 0.036;
+
+                  orientCylinderBetween(tg.ropeL, endPt.x, endPt.y, endPt.z, endLX, endLY, endLZ, 0.015);
+                  orientCylinderBetween(tg.ropeR, endPt.x, endPt.y, endPt.z, endRX, endRY, endRZ, 0.015);
+                  orientCylinderBetween(
+                    tg.ropeStopL,
+                    endLX - (dxL / lenL) * 0.012,
+                    endLY - (dyL / lenL) * 0.012,
+                    endLZ - (dzL / lenL) * 0.012,
+                    endLX + (dxL / lenL) * 0.022,
+                    endLY + (dyL / lenL) * 0.022,
+                    endLZ + (dzL / lenL) * 0.022,
+                    0.025
+                  );
+                  orientCylinderBetween(
+                    tg.ropeStopR,
+                    endRX - (dxR / lenR) * 0.012,
+                    endRY - (dyR / lenR) * 0.012,
+                    endRZ - (dzR / lenR) * 0.012,
+                    endRX + (dxR / lenR) * 0.022,
+                    endRY + (dyR / lenR) * 0.022,
+                    endRZ + (dzR / lenR) * 0.022,
+                    0.025
+                  );
+                }
               } else if (att.kind === 'bar') {
                 tg.barMesh.visible = true;
                 tg.barGripL.visible = true;
