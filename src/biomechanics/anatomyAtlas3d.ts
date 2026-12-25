@@ -27,6 +27,25 @@ export const BONE = {
 
 const BONE_COUNT = 16;
 
+export const BONE_NAMES: readonly string[] = [
+  'pelvis',
+  'spine_mid',
+  'thorax',
+  'neck_head',
+  'thigh_l',
+  'thigh_r',
+  'shin_l',
+  'shin_r',
+  'foot_l',
+  'foot_r',
+  'upper_arm_l',
+  'upper_arm_r',
+  'forearm_l',
+  'forearm_r',
+  'hand_l',
+  'hand_r',
+];
+
 interface BoneSegmentDef {
   a: [number, number, number];
   b: [number, number, number];
@@ -564,9 +583,11 @@ function makeDumbbellGroup(
 
 export function createAnatomyAtlasRig(cache: AnatomyAtlasCache): AnatomyAtlasRig {
   const root = new THREE.Group();
+  root.name = 'ferro_mannequin_rig';
   const bones: THREE.Bone[] = [];
   for (let i = 0; i < BONE_COUNT; i++) {
     const b = new THREE.Bone();
+    b.name = BONE_NAMES[i] ?? `bone_${i}`;
     b.matrixAutoUpdate = false;
     b.matrix.copy(cache.restMatrices[i]);
     b.matrixWorld.copy(cache.restMatrices[i]);
@@ -587,6 +608,7 @@ export function createAnatomyAtlasRig(cache: AnatomyAtlasCache): AnatomyAtlasRig
     sheenColor: new THREE.Color('#FFFBF2'),
   });
   const skeletonMesh = new THREE.SkinnedMesh(cache.skeletonGeo, skeletonMat);
+  skeletonMesh.name = 'skeleton_mesh';
   skeletonMesh.bind(skeleton, identityBindMatrix);
   skeletonMesh.frustumCulled = false;
   skeletonMesh.castShadow = true;
@@ -611,6 +633,7 @@ export function createAnatomyAtlasRig(cache: AnatomyAtlasCache): AnatomyAtlasRig
           );
 
     const skinned = new THREE.SkinnedMesh(geo, mat);
+    skinned.name = `muscle_${groupId}`;
     skinned.bind(skeleton, identityBindMatrix);
     skinned.frustumCulled = false;
     skinned.castShadow = true;
@@ -662,13 +685,16 @@ export function createAnatomyAtlasRig(cache: AnatomyAtlasCache): AnatomyAtlasRig
 
   // 1) Barbell Assembly (Straight Olympic Bar + Cambered W-Shaped EZ-Curl Bar)
   const barGroup = new THREE.Group();
+  barGroup.name = 'prop_barbell';
   const barShaft = new THREE.Mesh(cylGeo, steelMat);
+  barShaft.name = 'prop_barbell_shaft';
   barShaft.rotation.x = Math.PI / 2;
   barShaft.castShadow = true;
   barGroup.add(barShaft);
 
   // Cambered W-shaped EZ-Curl Bar (angled ergonomic grip zones at z = ±0.175m, ~25.2° slope)
   const ezBarGroup = new THREE.Group();
+  ezBarGroup.name = 'prop_ez_bar';
   ezBarGroup.visible = false;
   const ezCurve = new THREE.CatmullRomCurve3(
     [
@@ -756,27 +782,36 @@ export function createAnatomyAtlasRig(cache: AnatomyAtlasCache): AnatomyAtlasRig
 
   // 2) Dumbbells
   const dbLeft = makeDumbbellGroup(cylGeo, steelMat, rubberMat, amberAccentMat);
+  dbLeft.name = 'prop_dumbbell_left';
   const dbRight = makeDumbbellGroup(cylGeo, steelMat, rubberMat, amberAccentMat);
+  dbRight.name = 'prop_dumbbell_right';
   root.add(dbLeft, dbRight);
 
   // 3) Bench / Machine Seat
   const benchGroup = new THREE.Group();
+  benchGroup.name = 'prop_bench';
   const benchSeat = new THREE.Mesh(boxGeo, padMat);
+  benchSeat.name = 'prop_bench_seat';
   benchSeat.receiveShadow = true;
   benchGroup.add(benchSeat);
 
   const benchBack = new THREE.Mesh(boxGeo, padMat);
+  benchBack.name = 'prop_bench_back';
   benchBack.receiveShadow = true;
   benchGroup.add(benchBack);
 
   const benchLegF = new THREE.Mesh(boxGeo, darkFrameMat);
+  benchLegF.name = 'prop_bench_leg_f';
   const benchLegR = new THREE.Mesh(boxGeo, darkFrameMat);
+  benchLegR.name = 'prop_bench_leg_r';
   benchGroup.add(benchLegF, benchLegR);
   root.add(benchGroup);
 
   // 4) Pull-up Bar Rig
   const pullupGroup = new THREE.Group();
+  pullupGroup.name = 'prop_pullup_rig';
   const pullupBarMesh = new THREE.Mesh(cylGeo, steelMat);
+  pullupBarMesh.name = 'prop_pullup_bar';
   pullupBarMesh.rotation.x = Math.PI / 2;
   pullupGroup.add(pullupBarMesh);
   const postL = new THREE.Mesh(boxGeo, darkFrameMat);
@@ -790,6 +825,7 @@ export function createAnatomyAtlasRig(cache: AnatomyAtlasCache): AnatomyAtlasRig
 
   // 5) Parallel Dip Bars
   const dipGroup = new THREE.Group();
+  dipGroup.name = 'prop_dip_bars';
   for (const side of [-1, 1]) {
     const rail = new THREE.Mesh(cylGeo, steelMat);
     rail.rotation.z = Math.PI / 2;
@@ -805,10 +841,12 @@ export function createAnatomyAtlasRig(cache: AnatomyAtlasCache): AnatomyAtlasRig
 
   // 6) Calf Block & Leg Press Sled
   const calfBlockMesh = new THREE.Mesh(boxGeo, darkFrameMat);
+  calfBlockMesh.name = 'prop_calf_block';
   calfBlockMesh.receiveShadow = true;
   root.add(calfBlockMesh);
 
   const sledMesh = new THREE.Mesh(boxGeo, darkFrameMat);
+  sledMesh.name = 'prop_leg_sled';
   root.add(sledMesh);
 
   // 7) Dynamic Cable Lines + Pulley Wheels (up to 2)
@@ -816,11 +854,13 @@ export function createAnatomyAtlasRig(cache: AnatomyAtlasCache): AnatomyAtlasRig
   const pulleyKnobs: THREE.Mesh[] = [];
   for (let i = 0; i < 2; i++) {
     const cMesh = new THREE.Mesh(cylGeo, cableMat);
+    cMesh.name = `prop_cable_${i}`;
     cMesh.visible = false;
     root.add(cMesh);
     cableLines.push(cMesh);
 
     const pMesh = new THREE.Mesh(cylGeo, amberAccentMat);
+    pMesh.name = `prop_pulley_${i}`;
     pMesh.rotation.x = Math.PI / 2;
     pMesh.scale.set(0.055, 0.03, 0.055);
     pMesh.visible = false;
@@ -837,6 +877,7 @@ export function createAnatomyAtlasRig(cache: AnatomyAtlasCache): AnatomyAtlasRig
     amberAccentMat,
     cableMat,
   });
+  machinesRig.group.name = 'prop_machines_rig';
   root.add(machinesRig.group);
 
   return {
@@ -1028,7 +1069,7 @@ export function updateAnatomyAtlasRig(
     if (_femAnt.lengthSq() < 1e-4) _femAnt.copy(_torsoAnt);
     else _femAnt.normalize();
     if (isSupine) _femAnt.negate();
-    else if (isProne && _femAnt.y > 0) _femAnt.negate();
+    else if (isProne && _torsoUp.x < 0) _femAnt.negate();
     setBone(thighIdx, hip, knee, _femAnt, 1.02, 1.02);
 
     _vTmp2.set(ankle.x - knee.x, ankle.y - knee.y, ankle.z - knee.z);

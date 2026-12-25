@@ -59,7 +59,15 @@ export type MachineProp =
     }
   | { kind: 'leg_press_45'; seatPos: Vec3; backAngleDeg: number; footPos: Vec3; mode?: 'press' | 'calf' }
   | { kind: 'hack_squat'; backPos: Vec3; shoulderPos: Vec3; footPos: Vec3 }
-  | { kind: 'leg_rotary'; mode: 'extension' | 'seated_curl' | 'lying_curl'; seatPos: Vec3; backAngleDeg: number; pivot: Vec3; anklePad: Vec3 }
+  | {
+      kind: 'leg_rotary';
+      mode: 'extension' | 'seated_curl' | 'lying_curl';
+      seatPos: Vec3;
+      backAngleDeg: number;
+      pivot: Vec3;
+      anklePad: Vec3;
+      singleLeg?: 'left';
+    }
   | { kind: 'calf_standing'; blockPos: Vec3; shoulderPos: Vec3 }
   | { kind: 'calf_seated'; seatPos: Vec3; blockPos: Vec3; kneePos: Vec3 }
   | { kind: 'hip_abductor'; seatPos: Vec3; backAngleDeg: number; kneeLeft: Vec3; kneeRight: Vec3 }
@@ -101,8 +109,11 @@ export type MachineProp =
           gripAxisR?: Vec3;
         };
       }[];
+      stackTravelM?: number;
     }
-  | { kind: 'ab_wheel'; center: Vec3 };
+  | { kind: 'ab_wheel'; center: Vec3 }
+  | { kind: 'nordic_bench'; kneePos: Vec3; anklePos: Vec3 }
+  | { kind: 'meadows_landmine'; pivotPos: Vec3; gripPos: Vec3 };
 
 export interface ExerciseApparatus {
   barbell?: {
@@ -530,6 +541,93 @@ function resolveExerciseArchetype(ex: Exercise): string {
     'ex_plank_zavorrato',
     'ex_cable_woodchopper',
     'ex_russian_twist_kb',
+    // Unilateral / monopodalic lower-body variants (10)
+    'ex_pistol_squat_corpo',
+    'ex_affondi_inversi_man',
+    'ex_affondi_laterali_man',
+    'ex_split_squat_smith',
+    'ex_rdl_monopodalico_man',
+    'ex_hip_thrust_monopodalico',
+    'ex_leg_press_monopodalica',
+    'ex_leg_extension_unilaterale',
+    'ex_leg_curl_seduto_unilaterale',
+    'ex_leg_curl_sdraiato_unilaterale',
+    'ex_glute_kickback_cavo',
+    'ex_stacco_gambe_tese_bil',
+    // Additional 10 iconic staples across Back, Traps, Shoulders, Glutes, Calves & Core
+    'ex_pullover_manubrio_panca',
+    'ex_scrollate_manubri',
+    'ex_shoulder_press_smith',
+    'ex_alzate_frontali_cavo',
+    'ex_alzate_laterali_egiziane_cavo',
+    'ex_alzate_posteriori_90_man',
+    'ex_abduzione_anca_cavo',
+    'ex_calf_raise_smith',
+    'ex_pallof_press_cavo',
+    'ex_crunch_declinata',
+    // 20 additional high-value staples & variants (Chest, Back, Shoulders, Arms, Legs, Calves, Core)
+    'ex_panca_inclinata_smith',
+    'ex_spinte_declinata_man',
+    'ex_squeeze_press_man',
+    'ex_trazioni_presa_neutra',
+    'ex_rematore_cavo_in_piedi_singolo',
+    'ex_rematore_smith',
+    'ex_rack_pull_bil',
+    'ex_alzate_laterali_seduto_man',
+    'ex_tirate_mento_man',
+    'ex_extrarotazioni_cavo',
+    'ex_curl_zottman_man',
+    'ex_curl_inverso_bil',
+    'ex_drag_curl_bil',
+    'ex_french_press_inclinata_ez',
+    'ex_kickback_manubrio_panca',
+    'ex_bulgarian_split_squat_smith',
+    'ex_stacco_rumeno_smith',
+    'ex_donkey_calf_raise',
+    'ex_dead_bug_corpo',
+    'ex_crunch_inverso_panca',
+    // Batch 2: 20 additional distinct exercises & variants (143 -> 163)
+    'ex_panca_piana_smith',
+    'ex_pushup_declinati',
+    'ex_floor_press_man',
+    'ex_rematore_pendlay_bil',
+    'ex_rematore_supino_bil',
+    'ex_australian_pullup_corpo',
+    'ex_push_press_bil',
+    'ex_lento_avanti_man_in_piedi',
+    'ex_alzate_y_inclinata_man',
+    'ex_curl_martello_incrociato_man',
+    'ex_curl_cavo_basso_singolo',
+    'ex_curl_hercules_cavi',
+    'ex_pushdown_presa_inversa_cavo',
+    'ex_jm_press_smith',
+    'ex_sumo_squat_man',
+    'ex_hip_thrust_smith',
+    'ex_nordic_hamstring_curl',
+    'ex_stacco_valigia_man',
+    'ex_v_up_corpo',
+    'ex_mountain_climber_corpo',
+    // Batch 3: 20 additional distinct exercises & variants (163 -> 183)
+    'ex_pushup_diamante_corpo',
+    'ex_spinte_inclinata_presa_neutra_man',
+    'ex_croci_cavo_unilaterale_petto',
+    'ex_meadows_row_bil',
+    'ex_pulley_presa_inversa_cavo',
+    'ex_scrollate_smith',
+    'ex_pull_apart_cavi_alti',
+    'ex_arnold_press_in_piedi_man',
+    'ex_lento_manubrio_unilaterale_in_piedi',
+    'ex_alzate_frontali_bilanciere',
+    'ex_tirate_mento_bilanciere_ez',
+    'ex_squat_zercher_bil',
+    'ex_hack_squat_inverso_smith',
+    'ex_good_morning_smith',
+    'ex_stacco_sumo_manubrio',
+    'ex_glute_bridge_monopodalico',
+    'ex_calf_raise_monopodalico_smith',
+    'ex_curl_concentrato_cavo',
+    'ex_estensioni_tricipiti_singolo_man_overhead',
+    'ex_hanging_knee_raise_sbarra',
   ]);
   if (knownIds.has(ex.id)) return ex.id;
   if (EXTRA_POSE_ARCHETYPE_MAP[ex.id]) return EXTRA_POSE_ARCHETYPE_MAP[ex.id];
@@ -2181,18 +2279,20 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
     arch === 'ex_military_press_bil' ||
     arch === 'ex_lento_manubri_seduto' ||
     arch === 'ex_arnold_press_man' ||
-    arch === 'ex_shoulder_press_macchina'
+    arch === 'ex_shoulder_press_macchina' ||
+    arch === 'ex_shoulder_press_smith'
   ) {
     const isShMachine = arch === 'ex_shoulder_press_macchina';
+    const isSmithPress = arch === 'ex_shoulder_press_smith';
     const isArnold = arch === 'ex_arnold_press_man';
     const isDbSeated = arch === 'ex_lento_manubri_seduto';
-    const isSeated = isDbSeated || isArnold || isShMachine;
+    const isSeated = isDbSeated || isArnold || isShMachine || isSmithPress;
     stretchFactor = 1 - d; // d=0 bottom rack (stretched), d=1 overhead lockout
     stretchAtHalf = false;
 
     const pelvis = isSeated ? v3(-0.08, 0.54, 0) : v3(0, 0.86, 0);
     const torso = isSeated
-      ? buildBenchTorso(pelvis, isDbSeated ? 12 : 14)
+      ? buildBenchTorso(pelvis, isDbSeated || isSmithPress ? 12 : 14)
       : buildUprightTorso(pelvis, lerp(-4, 2, d));
     const ankles = isSeated ? pair(0.32, 0.06, 0.17) : pair(0.0, 0.06, 0.16);
     const legs = solveSymmetricLegs(torso.hips, ankles, v3(1, 0.2, 0), 0);
@@ -2209,26 +2309,30 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
     const arnPress = smoothStep(0.28, 1.0, d);
     const arnRot = smoothStep(0.06, 0.72, d);
 
-    // Textbook Seated DB Shoulder Press (Lento Avanti):
-    // Bottom at ear/temple level (shY + 0.19) with VERTICAL forearms stacked directly under dumbbells in the ~29° scapular plane,
-    // pressing along a smooth converging overhead arc to soft lockout (shY + 0.55, z = ±0.21) with level horizontal dumbbells!
+    // Textbook Seated DB Shoulder Press (Lento Avanti) & strictly vertical Seated Smith Overhead Press
     const wY = isArnold
       ? torso.shoulders.left.y + 0.04 + arnOpen * 0.09 + arnPress * 0.40
       : isDbSeated
         ? lerp(torso.shoulders.left.y + 0.19, torso.shoulders.left.y + 0.55, d)
-        : lerp(torso.shoulders.left.y + 0.07, torso.shoulders.left.y + 0.53, d);
+        : isSmithPress
+          ? lerp(torso.shoulders.left.y + 0.09, torso.shoulders.left.y + 0.52, d)
+          : lerp(torso.shoulders.left.y + 0.07, torso.shoulders.left.y + 0.53, d);
     const wX = isArnold
       ? torso.shoulders.left.x + lerp(0.24, 0.10, arnOpen) - arnPress * 0.07
-      : isDbSeated
-        ? lerp(torso.shoulders.left.x + 0.13, torso.shoulders.left.x + 0.04, d)
-        : lerp(torso.shoulders.left.x + 0.13, torso.shoulders.left.x + 0.03, d);
+      : isSmithPress
+        ? torso.shoulders.left.x + 0.15 // strictly vertical Smith guide rails cleanly clearing chin/nose
+        : isDbSeated
+          ? lerp(torso.shoulders.left.x + 0.13, torso.shoulders.left.x + 0.04, d)
+          : lerp(torso.shoulders.left.x + 0.13, torso.shoulders.left.x + 0.03, d);
     const wZ = isArnold
       ? lerp(lerp(0.14, 0.31, arnOpen), 0.19, arnPress)
       : isDbSeated
         ? lerp(0.41, 0.21, d)
-        : isSeated
-          ? lerp(0.30, isShMachine ? 0.16 : 0.19, d)
-          : 0.27;
+        : isSmithPress
+          ? 0.31
+          : isSeated
+            ? lerp(0.30, isShMachine ? 0.16 : 0.19, d)
+            : 0.27;
     const wristsT = pair(wX, wY, wZ);
     // Arnold starts elbows neatly tucked directly under wrists in front of upper chest, sweeps wide into scapular plane, then presses up
     const arnLatPole = lerp(-0.18, 0.72, arnOpen);
@@ -2279,27 +2383,43 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
                 rightHand: arms.wrists.right,
               },
             }
-          : isSeated
+          : isSmithPress
             ? {
-                bench: { kind: 'seated', seatPos: v3(pelvis.x, 0.46, 0), backAngleDeg: isDbSeated ? 78 : 76 },
-                dumbbells: { left: arms.wrists.left, right: arms.wrists.right, axis: 'z' },
-              }
-            : {
+                bench: { kind: 'seated', seatPos: v3(pelvis.x, 0.46, 0), backAngleDeg: 78 },
                 barbell: {
                   center: v3(wX, wY, 0),
-                  halfLength: 0.90,
-                  plateRadius: 0.18,
-                  plateThickness: 0.042,
+                  halfLength: 0.96,
+                  plateRadius: 0.20,
+                  plateThickness: 0.048,
                 },
                 machine: {
-                  kind: 'squat_rack',
-                  rackX: 0.18,
-                  rackWidth: 1.08,
-                  hookY: 1.32,
+                  kind: 'smith_machine',
+                  barX: wX,
+                  barY: wY,
+                  rackWidth: 1.24,
                 },
-              },
-        cameraTarget: v3(-0.08, isSeated ? 1.08 : 1.22, 0),
-        cameraDist: isShMachine ? 2.85 : 2.75,
+              }
+            : isSeated
+              ? {
+                  bench: { kind: 'seated', seatPos: v3(pelvis.x, 0.46, 0), backAngleDeg: isDbSeated ? 78 : 76 },
+                  dumbbells: { left: arms.wrists.left, right: arms.wrists.right, axis: 'z' },
+                }
+              : {
+                  barbell: {
+                    center: v3(wX, wY, 0),
+                    halfLength: 0.90,
+                    plateRadius: 0.18,
+                    plateThickness: 0.042,
+                  },
+                  machine: {
+                    kind: 'squat_rack',
+                    rackX: 0.18,
+                    rackWidth: 1.08,
+                    hookY: 1.32,
+                  },
+                },
+        cameraTarget: v3(-0.04, isSeated ? 1.08 : 1.22, 0),
+        cameraDist: isShMachine || isSmithPress ? 2.95 : 2.75,
       },
       'shoulder',
       shAng
@@ -2658,10 +2778,279 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
     arch === 'ex_bulgarian_split_squat' ||
     arch === 'ex_affondi_camminati_man' ||
     arch === 'ex_step_up_man' ||
-    arch === 'ex_sissy_squat_corpo'
+    arch === 'ex_sissy_squat_corpo' ||
+    arch === 'ex_pistol_squat_corpo' ||
+    arch === 'ex_affondi_inversi_man' ||
+    arch === 'ex_affondi_laterali_man' ||
+    arch === 'ex_split_squat_smith'
   ) {
     stretchFactor = d;
     stretchAtHalf = true;
+
+    if (arch === 'ex_pistol_squat_corpo') {
+      // Single-Leg Pistol Squat: planted right foot, free left leg extended straight ahead off the floor,
+      // both arms reaching forward as counterbalance during deep single-leg flexion.
+      const pelvis = v3(lerp(0.0, -0.12, d), lerp(0.84, 0.37, d), 0);
+      const torso = buildUprightTorso(pelvis, lerp(6, 34, d));
+      const rightAnkle = v3(0.0, 0.06, 0.11);
+      const legR = solveIK3D(torso.hips.right, rightAnkle, SEG.thigh, SEG.shin, v3(1, 0.15, 0.14));
+
+      // Extended free left leg held cleanly forward & clear of floor across full depth
+      const freePitchRad = (lerp(-32, 4, d) * Math.PI) / 180;
+      const fx = Math.cos(freePitchRad);
+      const fy = Math.sin(freePitchRad);
+      const leftKnee = v3(
+        torso.hips.left.x + fx * SEG.thigh,
+        torso.hips.left.y + fy * SEG.thigh,
+        torso.hips.left.z - 0.01
+      );
+      const leftAnkle = v3(
+        leftKnee.x + fx * SEG.shin,
+        leftKnee.y + fy * SEG.shin,
+        leftKnee.z
+      );
+      const ankles = { left: leftAnkle, right: legR.end };
+      const footHeels: BilateralPair = {
+        left: v3(leftAnkle.x - fx * 0.02, leftAnkle.y - 0.05, leftAnkle.z),
+        right: v3(legR.end.x - 0.04, 0.01, legR.end.z),
+      };
+      const footToes: BilateralPair = {
+        left: v3(leftAnkle.x + 0.05, leftAnkle.y + 0.10, leftAnkle.z),
+        right: v3(legR.end.x + 0.13, 0.01, legR.end.z),
+      };
+      const wristsT = pair(
+        torso.shoulders.left.x + lerp(0.32, 0.50, d),
+        torso.shoulders.left.y - lerp(0.36, 0.06, d),
+        0.18
+      );
+      const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(0.15, -0.8, -0.5), v3(0.15, -0.8, 0.5));
+      const kneeAng = jointAngleDeg(torso.hips.right, legR.mid, legR.end);
+      const hipAng = jointAngleDeg(torso.neckBase, pelvis, legR.mid);
+
+      return finalize(
+        {
+          orientation: 'upright',
+          pelvisCenter: pelvis,
+          neckBase: torso.neckBase,
+          head: torso.head,
+          lumbarCurveOffsetM: -0.01,
+          thoracicCurveOffsetM: -0.006,
+          shoulders: torso.shoulders,
+          elbows: arms.elbows,
+          wrists: arms.wrists,
+          hips: torso.hips,
+          knees: { left: leftKnee, right: legR.mid },
+          ankles,
+          footHeels,
+          footToes,
+          palmDir: v3(0, -1, 0),
+          apparatus: {},
+          cameraTarget: v3(0.08, 0.72, 0),
+          cameraDist: 2.6,
+        },
+        'knee',
+        kneeAng,
+        'hip',
+        hipAng
+      );
+    }
+
+    if (arch === 'ex_affondi_inversi_man') {
+      // Dumbbell Reverse Lunge (Glute-Biased): right lead foot stays planted firmly in front while
+      // left leg steps smoothly backward into deep hip flexion with near-vertical front shin.
+      const stepT = Math.min(1, d * 1.45);
+      const stepEase = stepT * stepT * (3 - 2 * stepT);
+      const pelvis = v3(lerp(0.11, 0.01, d), lerp(0.845, 0.51, d), 0);
+      const torso = buildUprightTorso(pelvis, lerp(4, 20, d));
+      const frontAnkle = v3(0.14, 0.06, 0.14);
+      const backAnkleT = v3(
+        lerp(0.10, -0.44, stepEase),
+        0.06 + Math.sin(stepEase * Math.PI) * 0.045 + d * 0.055,
+        -0.14
+      );
+      const legR = solveIK3D(torso.hips.right, frontAnkle, SEG.thigh, SEG.shin, v3(1, 0.15, 0.22));
+      const legL = solveIK3D(torso.hips.left, backAnkleT, SEG.thigh, SEG.shin, v3(0.85, -0.58, -0.20));
+      const ankles = { left: legL.end, right: legR.end };
+      const footHeels: BilateralPair = {
+        left: v3(ankles.left.x - 0.04, Math.max(0.01, ankles.left.y - 0.04 + d * 0.06), ankles.left.z),
+        right: v3(ankles.right.x - 0.04, 0.01, ankles.right.z),
+      };
+      const footToes: BilateralPair = {
+        left: v3(ankles.left.x + 0.10, Math.max(0.01, 0.01 + Math.sin(stepEase * Math.PI) * 0.03), ankles.left.z),
+        right: v3(ankles.right.x + 0.13, 0.01, ankles.right.z),
+      };
+      const wristsT = pair(torso.shoulders.left.x + 0.01, torso.shoulders.left.y - 0.54, 0.25);
+      const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.35, 0, -0.6), v3(-0.35, 0, 0.6));
+      const kneeAng = jointAngleDeg(torso.hips.right, legR.mid, legR.end);
+      const hipAng = jointAngleDeg(torso.neckBase, pelvis, legR.mid);
+
+      return finalize(
+        {
+          orientation: 'upright',
+          pelvisCenter: pelvis,
+          neckBase: torso.neckBase,
+          head: torso.head,
+          lumbarCurveOffsetM: -0.01,
+          thoracicCurveOffsetM: -0.005,
+          shoulders: torso.shoulders,
+          elbows: arms.elbows,
+          wrists: arms.wrists,
+          hips: torso.hips,
+          knees: { left: legL.mid, right: legR.mid },
+          ankles,
+          footHeels,
+          footToes,
+          palmDir: v3(0, 0, -1),
+          apparatus: {
+            dumbbells: { left: arms.wrists.left, right: arms.wrists.right, axis: 'x' },
+          },
+          cameraTarget: v3(-0.04, 0.80, 0),
+          cameraDist: 2.65,
+        },
+        'hip',
+        hipAng,
+        'knee',
+        kneeAng
+      );
+    }
+
+    if (arch === 'ex_affondi_laterali_man') {
+      // Frontal-Plane Lateral Lunge / Cossack Squat (Goblet Dumbbell):
+      // Wide stance (z = ±0.44m), pelvis shifts laterally & slightly back onto working right leg while
+      // left leg stays extended straight out to the side, torso translated cleanly along +Z!
+      const shiftZ = lerp(0, 0.26, d);
+      const pelvis = v3(lerp(0.0, -0.14, d), lerp(0.75, 0.44, d), shiftZ);
+      const baseTorso = buildUprightTorso(v3(pelvis.x, pelvis.y, 0), lerp(6, 22, d));
+      const neckBase = v3(baseTorso.neckBase.x, baseTorso.neckBase.y, shiftZ);
+      const head = v3(baseTorso.head.x, baseTorso.head.y, shiftZ);
+      const shoulders: BilateralPair = {
+        left: v3(baseTorso.shoulders.left.x, baseTorso.shoulders.left.y, baseTorso.shoulders.left.z + shiftZ),
+        right: v3(baseTorso.shoulders.right.x, baseTorso.shoulders.right.y, baseTorso.shoulders.right.z + shiftZ),
+      };
+      const hips: BilateralPair = {
+        left: v3(baseTorso.hips.left.x, baseTorso.hips.left.y, baseTorso.hips.left.z + shiftZ),
+        right: v3(baseTorso.hips.right.x, baseTorso.hips.right.y, baseTorso.hips.right.z + shiftZ),
+      };
+      const ankleL = v3(0.0, 0.06, -0.44);
+      const ankleR = v3(0.0, 0.06, 0.44);
+      const legR = solveIK3D(hips.right, ankleR, SEG.thigh, SEG.shin, v3(1, 0.16, 0.28));
+      const legL = solveIK3D(hips.left, ankleL, SEG.thigh, SEG.shin, v3(0.85, 0.12, -0.20));
+      const ankles = { left: legL.end, right: legR.end };
+      const footHeels: BilateralPair = {
+        left: v3(ankles.left.x - 0.04, 0.01, ankles.left.z),
+        right: v3(ankles.right.x - 0.04, 0.01, ankles.right.z),
+      };
+      const footToes: BilateralPair = {
+        left: v3(ankles.left.x + 0.12, 0.01, ankles.left.z - 0.03),
+        right: v3(ankles.right.x + 0.12, 0.01, ankles.right.z + 0.03),
+      };
+      const dbPos = v3(shoulders.left.x + 0.22, shoulders.left.y - 0.14, shiftZ);
+      const wristsT: BilateralPair = {
+        left: v3(dbPos.x, dbPos.y, shiftZ - 0.075),
+        right: v3(dbPos.x, dbPos.y, shiftZ + 0.075),
+      };
+      const arms = solveSymmetricArms(shoulders, wristsT, v3(0.35, -0.8, -0.45), v3(0.35, -0.8, 0.45));
+      const kneeAng = jointAngleDeg(hips.right, legR.mid, legR.end);
+      const hipAng = jointAngleDeg(neckBase, pelvis, legR.mid);
+
+      return finalize(
+        {
+          orientation: 'upright',
+          pelvisCenter: pelvis,
+          neckBase,
+          head,
+          lumbarCurveOffsetM: -0.012,
+          thoracicCurveOffsetM: -0.008,
+          shoulders,
+          elbows: arms.elbows,
+          wrists: arms.wrists,
+          hips,
+          knees: { left: legL.mid, right: legR.mid },
+          ankles,
+          footHeels,
+          footToes,
+          palmDir: v3(0, 0.85, -0.5),
+          apparatus: {
+            dumbbells: { left: dbPos, right: v3(99, 99, 99), axis: 'y' },
+          },
+          cameraTarget: v3(0.0, 0.72, 0.08),
+          cameraDist: 2.75,
+        },
+        'knee',
+        kneeAng,
+        'hip',
+        hipAng
+      );
+    }
+
+    if (arch === 'ex_split_squat_smith') {
+      // Smith Machine Static Split Squat: strictly vertical bar drop along guided rails, front foot
+      // anchored ahead of bar line, trailing foot staggered back on toes with rear knee hovering cleanly.
+      const leanDeg = lerp(5, 11, d);
+      const leanRad = (leanDeg * Math.PI) / 180;
+      const baseLeanRad = (5 * Math.PI) / 180;
+      const pelvisX = -0.06 - (Math.sin(leanRad) - Math.sin(baseLeanRad)) * SEG.torso;
+      const pelvis = v3(pelvisX, lerp(0.82, 0.52, d), 0);
+      const torso = buildUprightTorso(pelvis, leanDeg);
+      const frontAnkle = v3(0.24, 0.06, 0.14);
+      const backAnkle = v3(-0.44, lerp(0.09, 0.13, d), -0.14);
+      const legR = solveIK3D(torso.hips.right, frontAnkle, SEG.thigh, SEG.shin, v3(1, 0.15, 0.22));
+      const legL = solveIK3D(torso.hips.left, backAnkle, SEG.thigh, SEG.shin, v3(0.70, -0.55, -0.18));
+      const ankles = { left: legL.end, right: legR.end };
+      const footHeels: BilateralPair = {
+        left: v3(ankles.left.x - 0.04, ankles.left.y + 0.02, ankles.left.z),
+        right: v3(ankles.right.x - 0.04, 0.01, ankles.right.z),
+      };
+      const footToes: BilateralPair = {
+        left: v3(ankles.left.x + 0.10, 0.01, ankles.left.z),
+        right: v3(ankles.right.x + 0.13, 0.01, ankles.right.z),
+      };
+      const barPos = v3(torso.neckBase.x - 0.08, torso.neckBase.y - 0.02, 0);
+      const wristsT = pair(barPos.x, barPos.y, 0.34);
+      const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.55, -0.65, -0.5), v3(-0.55, -0.65, 0.5));
+      const kneeAng = jointAngleDeg(torso.hips.right, legR.mid, legR.end);
+      const hipAng = jointAngleDeg(torso.neckBase, pelvis, legR.mid);
+
+      return finalize(
+        {
+          orientation: 'upright',
+          pelvisCenter: pelvis,
+          neckBase: torso.neckBase,
+          head: torso.head,
+          lumbarCurveOffsetM: -0.012,
+          thoracicCurveOffsetM: -0.008,
+          shoulders: torso.shoulders,
+          elbows: arms.elbows,
+          wrists: arms.wrists,
+          hips: torso.hips,
+          knees: { left: legL.mid, right: legR.mid },
+          ankles,
+          footHeels,
+          footToes,
+          palmDir: v3(-1, 0, 0),
+          apparatus: {
+            barbell: {
+              center: barPos,
+              halfLength: 0.96,
+              plateRadius: 0.22,
+              plateThickness: 0.052,
+            },
+            machine: {
+              kind: 'smith_machine',
+              barX: barPos.x,
+              barY: barPos.y,
+              rackWidth: 1.24,
+            },
+          },
+          cameraTarget: v3(-0.08, 0.86, 0),
+          cameraDist: 2.95,
+        },
+        'knee',
+        kneeAng,
+        'hip',
+        hipAng
+      );
+    }
 
     if (arch === 'ex_sissy_squat_corpo') {
       // Bodyweight Sissy Squat: exact FK from fixed balls of feet up through shins & thighs with straight knee-hip-shoulder line
@@ -3094,10 +3483,15 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
   }
 
   // =========================================================================
-  // 11. LEG PRESS 45° & LEG PRESS CALF RAISE
+  // 11. LEG PRESS 45° (BILATERAL, SINGLE-LEG & CALF RAISE)
   // =========================================================================
-  if (arch === 'ex_leg_press_45' || arch === 'ex_leg_press_calf_raise') {
+  if (
+    arch === 'ex_leg_press_45' ||
+    arch === 'ex_leg_press_monopodalica' ||
+    arch === 'ex_leg_press_calf_raise'
+  ) {
     const isCalf = arch === 'ex_leg_press_calf_raise';
+    const isSingle = arch === 'ex_leg_press_monopodalica';
     stretchFactor = d;
     stretchAtHalf = true;
     const pelvis = v3(-0.22, 0.44, 0);
@@ -3107,8 +3501,16 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
     // and drive full plantarflexion -> dorsiflexion sliding the sled ~11.5cm along the 45° chrome rails.
     const sledX = isCalf ? 0.37 : lerp(0.46, 0.06, d);
     const sledY = isCalf ? 0.96 : lerp(1.04, 0.68, d);
-    const ankles = pair(sledX, sledY, isCalf ? 0.16 : 0.17);
-    const legL = solveIK3D(torso.hips.left, ankles.left, SEG.thigh, SEG.shin, v3(-0.35, 0.9, -0.24));
+    const ankles: BilateralPair = isSingle
+      ? { left: v3(0.22, 0.11, -0.18), right: v3(sledX, sledY, 0.09) }
+      : pair(sledX, sledY, isCalf ? 0.16 : 0.17);
+    const legL = solveIK3D(
+      torso.hips.left,
+      ankles.left,
+      SEG.thigh,
+      SEG.shin,
+      isSingle ? v3(0.75, 0.65, -0.22) : v3(-0.35, 0.9, -0.24)
+    );
     const legR = solveIK3D(torso.hips.right, ankles.right, SEG.thigh, SEG.shin, v3(-0.35, 0.9, 0.24));
     const fixedAnkles = { left: legL.end, right: legR.end };
     // Full calf ROM: 64° peak plantarflexion (d=0) -> 118° deep dorsiflexion stretch (d=1)
@@ -3118,19 +3520,29 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
           left: v3(fixedAnkles.left.x - Math.cos(calfFootRad) * 0.045, fixedAnkles.left.y - Math.sin(calfFootRad) * 0.045, fixedAnkles.left.z),
           right: v3(fixedAnkles.right.x - Math.cos(calfFootRad) * 0.045, fixedAnkles.right.y - Math.sin(calfFootRad) * 0.045, fixedAnkles.right.z),
         }
-      : {
-          left: v3(fixedAnkles.left.x + 0.04, fixedAnkles.left.y - 0.01, fixedAnkles.left.z),
-          right: v3(fixedAnkles.right.x + 0.04, fixedAnkles.right.y - 0.01, fixedAnkles.right.z),
-        };
+      : isSingle
+        ? {
+            left: v3(fixedAnkles.left.x - 0.04, 0.065, fixedAnkles.left.z),
+            right: v3(fixedAnkles.right.x + 0.04, fixedAnkles.right.y - 0.01, fixedAnkles.right.z),
+          }
+        : {
+            left: v3(fixedAnkles.left.x + 0.04, fixedAnkles.left.y - 0.01, fixedAnkles.left.z),
+            right: v3(fixedAnkles.right.x + 0.04, fixedAnkles.right.y - 0.01, fixedAnkles.right.z),
+          };
     const footToes: BilateralPair = isCalf
       ? {
           left: v3(fixedAnkles.left.x + Math.cos(calfFootRad) * 0.175, fixedAnkles.left.y + Math.sin(calfFootRad) * 0.175, fixedAnkles.left.z),
           right: v3(fixedAnkles.right.x + Math.cos(calfFootRad) * 0.175, fixedAnkles.right.y + Math.sin(calfFootRad) * 0.175, fixedAnkles.right.z),
         }
-      : {
-          left: v3(fixedAnkles.left.x - 0.08, fixedAnkles.left.y + 0.11, fixedAnkles.left.z),
-          right: v3(fixedAnkles.right.x - 0.08, fixedAnkles.right.y + 0.11, fixedAnkles.right.z),
-        };
+      : isSingle
+        ? {
+            left: v3(fixedAnkles.left.x + 0.12, 0.065, fixedAnkles.left.z),
+            right: v3(fixedAnkles.right.x - 0.08, fixedAnkles.right.y + 0.11, fixedAnkles.right.z),
+          }
+        : {
+            left: v3(fixedAnkles.left.x - 0.08, fixedAnkles.left.y + 0.11, fixedAnkles.left.z),
+            right: v3(fixedAnkles.right.x - 0.08, fixedAnkles.right.y + 0.11, fixedAnkles.right.z),
+          };
     const wristsT = pair(pelvis.x + 0.05, pelvis.y - 0.05, 0.26);
     const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.5, -0.5, -0.7), v3(-0.5, -0.5, 0.7));
     const kneeAng = jointAngleDeg(torso.hips.right, legR.mid, fixedAnkles.right);
@@ -3180,9 +3592,15 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
   }
 
   // =========================================================================
-  // 12. LEG EXTENSION, SEATED LEG CURL & HIP ABDUCTOR MACHINE
+  // 12. LEG EXTENSION (BI/UNI), SEATED LEG CURL (BI/UNI) & HIP ABDUCTOR
   // =========================================================================
-  if (arch === 'ex_leg_extension' || arch === 'ex_seated_leg_curl' || arch === 'ex_abductor_machine') {
+  if (
+    arch === 'ex_leg_extension' ||
+    arch === 'ex_leg_extension_unilaterale' ||
+    arch === 'ex_seated_leg_curl' ||
+    arch === 'ex_leg_curl_seduto_unilaterale' ||
+    arch === 'ex_abductor_machine'
+  ) {
     if (arch === 'ex_abductor_machine') {
       stretchFactor = 1 - d; // d=0 knees together, d=1 abducted wide
       stretchAtHalf = false;
@@ -3234,41 +3652,50 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
       );
     }
 
-    const isExt = arch === 'ex_leg_extension';
+    const isExt = arch === 'ex_leg_extension' || arch === 'ex_leg_extension_unilaterale';
+    const isSingle = arch === 'ex_leg_extension_unilaterale' || arch === 'ex_leg_curl_seduto_unilaterale';
     stretchFactor = isExt ? 1 - d : d;
     stretchAtHalf = !isExt;
 
     const seatY = 0.56;
     const pelvis = v3(-0.14, seatY + 0.08, 0);
     const torso = buildBenchTorso(pelvis, 14);
-    const knees = pair(pelvis.x + SEG.thigh, seatY + 0.06, 0.14);
+    const knees = pair(pelvis.x + SEG.thigh, seatY + 0.06, isSingle ? 0.15 : 0.14);
 
-    const shinDeg = isExt ? lerp(-88, -6, d) : lerp(-105, -8, d);
-    const rad = (shinDeg * Math.PI) / 180;
-    const sDirX = Math.cos(rad);
-    const sDirY = Math.sin(rad);
-    const footFwdX = -sDirY;
-    const footFwdY = sDirX;
+    // Left leg is the working leg on unilateral rotary machines (aligned directly with z=-0.28 lever arm)
+    const shinDegL = isExt ? lerp(-88, -6, d) : lerp(-105, -8, d);
+    const shinDegR = isSingle ? (isExt ? -96 : -78) : shinDegL;
+    const radL = (shinDegL * Math.PI) / 180;
+    const radR = (shinDegR * Math.PI) / 180;
+    const sDirXL = Math.cos(radL);
+    const sDirYL = Math.sin(radL);
+    const fFwdXL = -sDirYL;
+    const fFwdYL = sDirXL;
+    const sDirXR = Math.cos(radR);
+    const sDirYR = Math.sin(radR);
+    const fFwdXR = -sDirYR;
+    const fFwdYR = sDirXR;
+
     const ankles = {
-      left: v3(knees.left.x + sDirX * SEG.shin, knees.left.y + sDirY * SEG.shin, knees.left.z),
-      right: v3(knees.right.x + sDirX * SEG.shin, knees.right.y + sDirY * SEG.shin, knees.right.z),
+      left: v3(knees.left.x + sDirXL * SEG.shin, knees.left.y + sDirYL * SEG.shin, knees.left.z),
+      right: v3(knees.right.x + sDirXR * SEG.shin, knees.right.y + sDirYR * SEG.shin, knees.right.z),
     };
     const feet = {
       heels: {
-        left: v3(ankles.left.x + sDirX * 0.05 - footFwdX * 0.04, ankles.left.y + sDirY * 0.05 - footFwdY * 0.04, ankles.left.z),
-        right: v3(ankles.right.x + sDirX * 0.05 - footFwdX * 0.04, ankles.right.y + sDirY * 0.05 - footFwdY * 0.04, ankles.right.z),
+        left: v3(ankles.left.x + sDirXL * 0.05 - fFwdXL * 0.04, ankles.left.y + sDirYL * 0.05 - fFwdYL * 0.04, ankles.left.z),
+        right: v3(ankles.right.x + sDirXR * 0.05 - fFwdXR * 0.04, ankles.right.y + sDirYR * 0.05 - fFwdYR * 0.04, ankles.right.z),
       },
       toes: {
-        left: v3(ankles.left.x + sDirX * 0.05 + footFwdX * 0.14, ankles.left.y + sDirY * 0.05 + footFwdY * 0.14, ankles.left.z),
-        right: v3(ankles.right.x + sDirX * 0.05 + footFwdX * 0.14, ankles.right.y + sDirY * 0.05 + footFwdY * 0.14, ankles.right.z),
+        left: v3(ankles.left.x + sDirXL * 0.05 + fFwdXL * 0.14, ankles.left.y + sDirYL * 0.05 + fFwdYL * 0.14, ankles.left.z),
+        right: v3(ankles.right.x + sDirXR * 0.05 + fFwdXR * 0.14, ankles.right.y + sDirYR * 0.05 + fFwdYR * 0.14, ankles.right.z),
       },
     };
     const wristsT = pair(pelvis.x + 0.08, seatY + 0.02, 0.25);
     const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.4, -0.6, -0.6), v3(-0.4, -0.6, 0.6));
-    const kneeAng = jointAngleDeg(torso.hips.right, knees.right, ankles.right);
+    const kneeAng = jointAngleDeg(torso.hips.left, knees.left, ankles.left);
     const anklePadPos = v3(
-      ankles.left.x + footFwdX * (isExt ? 0.065 : -0.065),
-      ankles.left.y + footFwdY * (isExt ? 0.065 : -0.065),
+      ankles.left.x + fFwdXL * (isExt ? 0.065 : -0.065),
+      ankles.left.y + fFwdYL * (isExt ? 0.065 : -0.065),
       0
     );
 
@@ -3296,8 +3723,9 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
             mode: isExt ? 'extension' : 'seated_curl',
             seatPos: v3(pelvis.x + 0.05, seatY, 0),
             backAngleDeg: 76,
-            pivot: v3(knees.right.x, knees.right.y, 0),
+            pivot: v3(knees.left.x, knees.left.y, 0),
             anklePad: anklePadPos,
+            ...(isSingle ? { singleLeg: 'left' as const } : {}),
           },
         },
         cameraTarget: v3(0.06, 0.78, 0),
@@ -3309,9 +3737,10 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
   }
 
   // =========================================================================
-  // 13. LYING LEG CURL (PRONE ROTARY CAM MACHINE)
+  // 13. LYING LEG CURL (PRONE ROTARY CAM MACHINE — BILATERAL & SINGLE-LEG)
   // =========================================================================
-  if (arch === 'ex_lying_leg_curl') {
+  if (arch === 'ex_lying_leg_curl' || arch === 'ex_leg_curl_sdraiato_unilaterale') {
+    const isSingle = arch === 'ex_leg_curl_sdraiato_unilaterale';
     stretchFactor = 1 - d;
     stretchAtHalf = false;
     const padY = 0.56;
@@ -3322,28 +3751,34 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
     const hips = pair(pelvis.x - 0.03, padY + 0.09, SEG.hipHalfW);
     const knees = pair(hips.left.x - SEG.thigh * 0.996, padY + 0.06, 0.13);
 
-    const shinDeg = lerp(172, 62, d);
-    const rad = (shinDeg * Math.PI) / 180;
-    const sDirX = Math.cos(rad);
-    const sDirY = Math.sin(rad);
-    const footFwdX = -sDirY;
-    const footFwdY = sDirX;
+    const shinDegL = lerp(172, 62, d);
+    const shinDegR = isSingle ? 175 : shinDegL;
+    const radL = (shinDegL * Math.PI) / 180;
+    const radR = (shinDegR * Math.PI) / 180;
+    const sDirLX = Math.cos(radL);
+    const sDirLY = Math.sin(radL);
+    const sDirRX = Math.cos(radR);
+    const sDirRY = Math.sin(radR);
+    const footFwdLX = -sDirLY;
+    const footFwdLY = sDirLX;
+    const footFwdRX = -sDirRY;
+    const footFwdRY = sDirRX;
     const ankles = {
-      left: v3(knees.left.x + sDirX * SEG.shin, knees.left.y + sDirY * SEG.shin, knees.left.z),
-      right: v3(knees.right.x + sDirX * SEG.shin, knees.right.y + sDirY * SEG.shin, knees.right.z),
+      left: v3(knees.left.x + sDirLX * SEG.shin, knees.left.y + sDirLY * SEG.shin, knees.left.z),
+      right: v3(knees.right.x + sDirRX * SEG.shin, knees.right.y + sDirRY * SEG.shin, knees.right.z),
     };
     const heels = {
-      left: v3(ankles.left.x + sDirX * 0.04 - footFwdX * 0.04, ankles.left.y + sDirY * 0.04 - footFwdY * 0.04, ankles.left.z),
-      right: v3(ankles.right.x + sDirX * 0.04 - footFwdX * 0.04, ankles.right.y + sDirY * 0.04 - footFwdY * 0.04, ankles.right.z),
+      left: v3(ankles.left.x + sDirLX * 0.04 - footFwdLX * 0.04, ankles.left.y + sDirLY * 0.04 - footFwdLY * 0.04, ankles.left.z),
+      right: v3(ankles.right.x + sDirRX * 0.04 - footFwdRX * 0.04, ankles.right.y + sDirRY * 0.04 - footFwdRY * 0.04, ankles.right.z),
     };
     const toes = {
-      left: v3(ankles.left.x + sDirX * 0.04 + footFwdX * 0.14, ankles.left.y + sDirY * 0.04 + footFwdY * 0.14, ankles.left.z),
-      right: v3(ankles.right.x + sDirX * 0.04 + footFwdX * 0.14, ankles.right.y + sDirY * 0.04 + footFwdY * 0.14, ankles.right.z),
+      left: v3(ankles.left.x + sDirLX * 0.04 + footFwdLX * 0.14, ankles.left.y + sDirLY * 0.04 + footFwdLY * 0.14, ankles.left.z),
+      right: v3(ankles.right.x + sDirRX * 0.04 + footFwdRX * 0.14, ankles.right.y + sDirRY * 0.04 + footFwdRY * 0.14, ankles.right.z),
     };
     const wristsT = pair(0.47, padY - 0.12, 0.23);
     const arms = solveSymmetricArms(shoulders, wristsT, v3(0.4, -0.7, -0.5), v3(0.4, -0.7, 0.5));
-    const kneeAng = jointAngleDeg(hips.right, knees.right, ankles.right);
-    const anklePadPos = v3(ankles.left.x + sDirY * 0.111, ankles.left.y - sDirX * 0.111, 0);
+    const kneeAng = jointAngleDeg(hips.left, knees.left, ankles.left);
+    const anklePadPos = v3(ankles.left.x + sDirLY * 0.111, ankles.left.y - sDirLX * 0.111, 0);
 
     return finalize(
       {
@@ -3369,8 +3804,9 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
             mode: 'lying_curl',
             seatPos: v3(0.05, padY, 0),
             backAngleDeg: 0,
-            pivot: v3(knees.right.x, knees.right.y, 0),
+            pivot: v3(knees.left.x, knees.left.y, 0),
             anklePad: anklePadPos,
+            singleLeg: isSingle ? 'left' : undefined,
           },
         },
         cameraTarget: v3(-0.08, 0.72, 0),
@@ -3386,14 +3822,186 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
   // =========================================================================
   if (
     arch === 'ex_stacco_rumeno_bil' ||
+    arch === 'ex_stacco_gambe_tese_bil' ||
     arch === 'ex_rdl_manubri' ||
     arch === 'ex_rdl_unilaterale_man' ||
+    arch === 'ex_rdl_monopodalico_man' ||
+    arch === 'ex_glute_kickback_cavo' ||
     arch === 'ex_good_morning_bil' ||
     arch === 'ex_cable_pull_through' ||
     arch === 'ex_stacco_terra_conv' ||
     arch === 'ex_stacco_sumo_bil' ||
     arch === 'ex_back_extension_45'
   ) {
+    if (arch === 'ex_rdl_monopodalico_man') {
+      // Supported Single-Leg Dumbbell RDL (True Floating Airplane/T-Hinge):
+      // Standing on planted left leg, free right leg extends straight behind in one rigid line with torso,
+      // ipsilateral left hand steadies lightly on rack support rail while contralateral right hand lowers dumbbell.
+      stretchFactor = d;
+      stretchAtHalf = true;
+      const pelvis = v3(lerp(0.0, -0.10, d), lerp(0.84, 0.77, d), 0);
+      const leanDeg = lerp(5, 78, d);
+      const torso = buildUprightTorso(pelvis, leanDeg, -14 * d);
+      const standAnkle = v3(0.02, 0.06, -0.10);
+      const legL = solveIK3D(torso.hips.left, standAnkle, SEG.thigh, SEG.shin, v3(1, 0.14, -0.06));
+
+      // Floating right leg extends cleanly backward collinear with torso
+      const backPitchRad = (lerp(-74, -4, d) * Math.PI) / 180;
+      const bx = -Math.cos(backPitchRad);
+      const by = Math.sin(backPitchRad);
+      const rightKnee = v3(
+        torso.hips.right.x + bx * SEG.thigh,
+        torso.hips.right.y + by * SEG.thigh,
+        torso.hips.right.z + 0.015
+      );
+      const rightAnkle = v3(
+        rightKnee.x + bx * SEG.shin,
+        rightKnee.y + by * SEG.shin,
+        rightKnee.z
+      );
+      const ankles = { left: legL.end, right: rightAnkle };
+      const footHeels: BilateralPair = {
+        left: v3(legL.end.x - 0.04, 0.01, legL.end.z),
+        right: v3(rightAnkle.x - bx * 0.03, rightAnkle.y + 0.04, rightAnkle.z),
+      };
+      const footToes: BilateralPair = {
+        left: v3(legL.end.x + 0.13, 0.01, legL.end.z),
+        right: v3(rightAnkle.x + 0.02, Math.max(0.04, rightAnkle.y - 0.11), rightAnkle.z),
+      };
+
+      const postPos = v3(0.32, 0, -0.38);
+      const supportHand = v3(postPos.x, lerp(1.16, 1.02, d), postPos.z + 0.035);
+      const dbHand = v3(
+        torso.shoulders.right.x + 0.02,
+        Math.max(0.24, torso.shoulders.right.y - 0.548),
+        0.19
+      );
+      const wristsT: BilateralPair = { left: supportHand, right: dbHand };
+      const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.2, -0.65, -0.55), v3(-0.08, 0, 0.35));
+      const hipAng = jointAngleDeg(torso.neckBase, pelvis, legL.mid);
+      const kneeAng = jointAngleDeg(torso.hips.left, legL.mid, legL.end);
+
+      return finalize(
+        {
+          orientation: 'upright',
+          pelvisCenter: pelvis,
+          neckBase: torso.neckBase,
+          head: torso.head,
+          lumbarCurveOffsetM: -0.01,
+          thoracicCurveOffsetM: -0.006,
+          shoulders: torso.shoulders,
+          elbows: arms.elbows,
+          wrists: arms.wrists,
+          hips: torso.hips,
+          knees: { left: legL.mid, right: rightKnee },
+          ankles,
+          footHeels,
+          footToes,
+          palmDir: v3(-1, 0, 0),
+          palmDirOverride: { left: v3(0, 0, -1), right: v3(-1, 0, 0) },
+          apparatus: {
+            dumbbells: { left: v3(99, 99, 99), right: arms.wrists.right, axis: 'z' },
+            machine: {
+              kind: 'balance_support',
+              postPos,
+              handPos: arms.wrists.left,
+            },
+          },
+          cameraTarget: v3(0.0, 0.80, -0.04),
+          cameraDist: 2.75,
+        },
+        'hip',
+        hipAng,
+        'knee',
+        kneeAng
+      );
+    }
+
+    if (arch === 'ex_glute_kickback_cavo') {
+      // Standing Low-Cable Glute Kickback (pure glute isolation, semi-straight leg):
+      // Stepped well back from the cable tower (pelvis x=-0.08 vs tower x=0.84) with ~48° forward
+      // torso lean and braced extended arms; working right leg maintains a FIXED soft semi-straight
+      // knee (~154°) from deep forward hip flexion all the way into peak posterior hip extension so
+      // zero knee extension / quad contribution occurs and 100% of the torque isolates the glute max.
+      stretchFactor = 1 - d; // d=0 deep forward hip flexion (stretched), d=1 peak glute hip extension
+      stretchAtHalf = false;
+      const pelvis = v3(-0.08, 0.855, 0);
+      const torso = buildUprightTorso(pelvis, 48, -16);
+      const standAnkle = v3(-0.07, 0.06, -0.12);
+      const legL = solveIK3D(torso.hips.left, standAnkle, SEG.thigh, SEG.shin, v3(1, 0.10, -0.05));
+
+      // Fixed soft knee bend (~26° bend -> ~154° knee angle) across the entire hip pendulum arc
+      const thighDeg = lerp(-36, -142, d); // -36° = 54° forward hip flexion; -142° = 52° posterior hip extension
+      const shinDeg = thighDeg - 26;
+      const thRad = (thighDeg * Math.PI) / 180;
+      const shRad = (shinDeg * Math.PI) / 180;
+      const kickZ = torso.hips.right.z;
+      const rightKnee = v3(
+        torso.hips.right.x + Math.cos(thRad) * SEG.thigh,
+        torso.hips.right.y + Math.sin(thRad) * SEG.thigh,
+        kickZ
+      );
+      const rightAnkle = v3(
+        rightKnee.x + Math.cos(shRad) * SEG.shin,
+        rightKnee.y + Math.sin(shRad) * SEG.shin,
+        kickZ
+      );
+      const ankles = { left: legL.end, right: rightAnkle };
+      const footHeels: BilateralPair = {
+        left: v3(legL.end.x - 0.04, 0.01, legL.end.z),
+        right: v3(rightAnkle.x - 0.04, Math.max(0.02, rightAnkle.y + 0.01), rightAnkle.z),
+      };
+      const footToes: BilateralPair = {
+        left: v3(legL.end.x + 0.13, 0.01, legL.end.z),
+        right: v3(rightAnkle.x + 0.11, Math.max(0.025, rightAnkle.y - 0.035), rightAnkle.z),
+      };
+
+      const towerX = 0.84;
+      const towerZ = kickZ;
+      const wristsT: BilateralPair = {
+        left: v3(towerX - 0.05, 1.00, towerZ - 0.065),
+        right: v3(towerX - 0.05, 1.00, towerZ + 0.065),
+      };
+      const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.15, -0.55, -0.65), v3(-0.15, -0.55, 0.65));
+      const hipAng = jointAngleDeg(torso.neckBase, pelvis, rightKnee);
+
+      return finalize(
+        {
+          orientation: 'upright',
+          pelvisCenter: pelvis,
+          neckBase: torso.neckBase,
+          head: torso.head,
+          lumbarCurveOffsetM: -0.008,
+          thoracicCurveOffsetM: -0.005,
+          shoulders: torso.shoulders,
+          elbows: arms.elbows,
+          wrists: arms.wrists,
+          hips: torso.hips,
+          knees: { left: legL.mid, right: rightKnee },
+          ankles,
+          footHeels,
+          footToes,
+          palmDir: v3(0, 0, -1),
+          apparatus: {
+            machine: {
+              kind: 'cable_towers',
+              towers: [
+                {
+                  x: towerX,
+                  z: towerZ,
+                  pulleyY: 0.16,
+                  target: rightAnkle,
+                },
+              ],
+            },
+          },
+          cameraTarget: v3(0.08, 0.78, 0.02),
+          cameraDist: 3.05,
+        },
+        'hip',
+        hipAng
+      );
+    }
     if (arch === 'ex_rdl_unilaterale_man') {
       // B-Stance (Kickstand) Dumbbell RDL:
       // Working right foot planted flat ahead, rear left kickstand foot staggered back on toes for balance,
@@ -3649,22 +4257,41 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
       );
     }
 
+    const isSldl = arch === 'ex_stacco_gambe_tese_bil';
     const isRdl = arch === 'ex_stacco_rumeno_bil' || arch === 'ex_rdl_manubri';
     const isDbRdl = arch === 'ex_rdl_manubri';
     const isSumo = arch === 'ex_stacco_sumo_bil';
     stretchFactor = d;
     stretchAtHalf = true;
 
-    const pelvisY = isRdl ? lerp(0.865, 0.75, d) : isSumo ? lerp(0.81, 0.43, d) : lerp(0.865, 0.507, d);
-    const pelvisX = isRdl ? lerp(0.0, -0.32, d) : isSumo ? lerp(0.0, -0.22, d) : lerp(0.0, -0.27, d);
+    const pelvisY = isSldl
+      ? lerp(0.878, 0.866, d)
+      : isRdl
+      ? lerp(0.865, 0.75, d)
+      : isSumo
+      ? lerp(0.81, 0.43, d)
+      : lerp(0.865, 0.507, d);
+    const pelvisX = isSldl
+      ? lerp(-0.01, -0.09, d)
+      : isRdl
+      ? lerp(0.0, -0.32, d)
+      : isSumo
+      ? lerp(0.0, -0.22, d)
+      : lerp(0.0, -0.27, d);
     const pelvis = v3(pelvisX, pelvisY, 0);
-    const leanDeg = isRdl ? lerp(5, 72, d) : isSumo ? lerp(4, 42, d) : lerp(5, 55, d);
-    const torso = buildUprightTorso(pelvis, leanDeg, -18 * d);
-    const ankles = pair(-0.02, 0.06, isSumo ? 0.36 : 0.15);
+    const leanDeg = isSldl
+      ? lerp(4, 92, d)
+      : isRdl
+      ? lerp(5, 72, d)
+      : isSumo
+      ? lerp(4, 42, d)
+      : lerp(5, 55, d);
+    const torso = buildUprightTorso(pelvis, leanDeg, isSldl ? -24 * d : -18 * d);
+    const ankles = pair(-0.02, 0.06, isSumo ? 0.36 : isSldl ? 0.13 : 0.15);
     const legs = solveSymmetricLegs(
       torso.hips,
       ankles,
-      isSumo ? v3(0.45, 0.15, -0.92) : isRdl ? v3(1, 0.10, 0) : v3(1, 0.22, 0),
+      isSumo ? v3(0.45, 0.15, -0.92) : isRdl || isSldl ? v3(1, 0.10, 0) : v3(1, 0.22, 0),
       0,
       0,
       isSumo ? v3(0.45, 0.15, 0.92) : undefined
@@ -3676,11 +4303,21 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
       };
     }
 
-    // Deadlifts & RDLs hang arms straight (tensioned cable) directly into the barbell/dumbbells
+    // Deadlifts, RDLs & SLDLs hang arms straight (tensioned cable) directly into the barbell/dumbbells
     const shRefY = torso.shoulders.right.y;
     const armHang = 0.553;
-    const barY = isRdl ? Math.max(0.32, shRefY - armHang) : Math.max(0.225, shRefY - armHang);
-    const barX = isRdl ? lerp(0.135, 0.148, d) : isSumo ? lerp(0.135, 0.145, d) : lerp(0.135, 0.148, d);
+    const barY = isSldl
+      ? Math.max(0.23, shRefY - armHang)
+      : isRdl
+      ? Math.max(0.32, shRefY - armHang)
+      : Math.max(0.225, shRefY - armHang);
+    const barX = isSldl
+      ? lerp(0.135, 0.21, d)
+      : isRdl
+      ? lerp(0.135, 0.148, d)
+      : isSumo
+      ? lerp(0.135, 0.145, d)
+      : lerp(0.135, 0.148, d);
     const gripHalfZ = isSumo ? 0.21 : 0.27;
     const wristsT = pair(barX, barY, gripHalfZ);
     const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.08, 0, -0.35), v3(-0.08, 0, 0.35));
@@ -3727,10 +4364,15 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
   }
 
   // =========================================================================
-  // 15. HIP THRUST & FLOOR GLUTE BRIDGE
+  // 15. HIP THRUST (BILATERAL & SINGLE-LEG) & FLOOR GLUTE BRIDGE
   // =========================================================================
-  if (arch === 'ex_hip_thrust_bil' || arch === 'ex_glute_bridge_bil') {
+  if (
+    arch === 'ex_hip_thrust_bil' ||
+    arch === 'ex_hip_thrust_monopodalico' ||
+    arch === 'ex_glute_bridge_bil'
+  ) {
     const isBridge = arch === 'ex_glute_bridge_bil';
+    const isSingle = arch === 'ex_hip_thrust_monopodalico';
     stretchFactor = 1 - d; // d=0 hips low (stretched), d=1 full hip extension (shortened peak)
     stretchAtHalf = false;
     const benchTopY = 0.44;
@@ -3746,23 +4388,52 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
     const shoulders = pair(scapPivot.x, scapPivot.y, SEG.shoulderHalfW);
     const hips = pair(pelvis.x, pelvis.y, SEG.hipHalfW);
     const fixedFootX = scapPivot.x - SEG.torso - 0.40;
-    const ankles = pair(fixedFootX, 0.06, 0.17);
-    const legL = solveIK3D(hips.left, ankles.left, SEG.thigh, SEG.shin, v3(-0.3, 1, -0.22));
-    const legR = solveIK3D(hips.right, ankles.right, SEG.thigh, SEG.shin, v3(-0.3, 1, 0.22));
-    const fixedAnkles = { left: legL.end, right: legR.end };
-    const heels = {
-      left: v3(fixedAnkles.left.x + 0.04, 0.01, fixedAnkles.left.z),
-      right: v3(fixedAnkles.right.x + 0.04, 0.01, fixedAnkles.right.z),
-    };
-    const toes = {
-      left: v3(fixedAnkles.left.x - 0.12, 0.01, fixedAnkles.left.z),
-      right: v3(fixedAnkles.right.x - 0.12, 0.01, fixedAnkles.right.z),
-    };
-    // Elevated crease offset clears both pelvis and thigh capsules smoothly across ALL 32 frames (zero bottom pop & 0cm detach!)
+    const anklesBase = pair(fixedFootX, 0.06, isSingle ? 0.14 : 0.17);
+    const legR = solveIK3D(hips.right, anklesBase.right, SEG.thigh, SEG.shin, v3(-0.3, 1, 0.22));
+
+    let leftKnee: Vec3;
+    let leftAnkle: Vec3;
+    let heels: BilateralPair;
+    let toes: BilateralPair;
+
+    if (isSingle) {
+      // Non-working left leg tucked cleanly at ~90° hip & knee flexion in mid-air
+      leftKnee = v3(hips.left.x - 0.18, hips.left.y + 0.38, hips.left.z - 0.02);
+      leftAnkle = v3(leftKnee.x - 0.35, leftKnee.y - 0.12, leftKnee.z);
+      heels = {
+        left: v3(leftAnkle.x + 0.03, leftAnkle.y - 0.03, leftAnkle.z),
+        right: v3(legR.end.x + 0.04, 0.01, legR.end.z),
+      };
+      toes = {
+        left: v3(leftAnkle.x - 0.06, leftAnkle.y + 0.10, leftAnkle.z),
+        right: v3(legR.end.x - 0.12, 0.01, legR.end.z),
+      };
+    } else {
+      const legL = solveIK3D(hips.left, anklesBase.left, SEG.thigh, SEG.shin, v3(-0.3, 1, -0.22));
+      leftKnee = legL.mid;
+      leftAnkle = legL.end;
+      heels = {
+        left: v3(leftAnkle.x + 0.04, 0.01, leftAnkle.z),
+        right: v3(legR.end.x + 0.04, 0.01, legR.end.z),
+      };
+      toes = {
+        left: v3(leftAnkle.x - 0.12, 0.01, leftAnkle.z),
+        right: v3(legR.end.x - 0.12, 0.01, legR.end.z),
+      };
+    }
+
+    const fixedAnkles = { left: leftAnkle, right: legR.end };
+    // Elevated crease offset clears both pelvis and thigh capsules smoothly across ALL frames
     const barCenter = isBridge
       ? v3(pelvis.x + 0.04, Math.max(0.24, pelvis.y + 0.155), 0)
       : v3(pelvis.x - 0.05, Math.max(0.21, pelvis.y + 0.165), 0);
-    const wristsT = pair(barCenter.x, barCenter.y, 0.28);
+    const singleDbPos = v3(pelvis.x - 0.02, Math.max(0.24, pelvis.y + 0.155), 0.12);
+    const wristsT: BilateralPair = isSingle
+      ? {
+          left: v3(pelvis.x + 0.04, Math.max(0.24, pelvis.y + 0.155), -0.05),
+          right: singleDbPos,
+        }
+      : pair(barCenter.x, barCenter.y, 0.28);
     const arms = solveSymmetricArms(
       shoulders,
       wristsT,
@@ -3783,7 +4454,7 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
         elbows: arms.elbows,
         wrists: arms.wrists,
         hips,
-        knees: { left: legL.mid, right: legR.mid },
+        knees: { left: leftKnee, right: legR.mid },
         ankles: fixedAnkles,
         footHeels: heels,
         footToes: toes,
@@ -3792,12 +4463,16 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
           ...(isBridge
             ? {}
             : { bench: { kind: 'hip_thrust' as const, seatPos: v3(0.56, benchTopY, 0), backAngleDeg: 0, seatLength: 0.56 } }),
-          barbell: {
-            center: barCenter,
-            halfLength: 0.88,
-            plateRadius: 0.21,
-            plateThickness: 0.048,
-          },
+          ...(isSingle
+            ? { dumbbells: { left: v3(99, 99, 99), right: arms.wrists.right, axis: 'z' as const } }
+            : {
+                barbell: {
+                  center: barCenter,
+                  halfLength: 0.88,
+                  plateRadius: 0.21,
+                  plateThickness: 0.048,
+                },
+              }),
         },
         cameraTarget: v3(-0.08, isBridge ? 0.36 : 0.48, 0),
         cameraDist: 2.45,
@@ -3810,9 +4485,15 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
   // =========================================================================
   // 16. CALF RAISES (STANDING MACHINE, SEATED MACHINE & SINGLE-LEG DB)
   // =========================================================================
-  if (arch === 'ex_standing_calf_raise' || arch === 'ex_seated_calf_raise' || arch === 'ex_single_leg_calf_man') {
+  if (
+    arch === 'ex_standing_calf_raise' ||
+    arch === 'ex_seated_calf_raise' ||
+    arch === 'ex_single_leg_calf_man' ||
+    arch === 'ex_calf_raise_smith'
+  ) {
     const isSeated = arch === 'ex_seated_calf_raise';
     const isSingle = arch === 'ex_single_leg_calf_man';
+    const isSmithCalf = arch === 'ex_calf_raise_smith';
     stretchFactor = d;
     stretchAtHalf = true;
     const blockH = 0.14;
@@ -3872,9 +4553,13 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
         ankleAng
       );
     } else if (isSingle) {
-      const pelvis = v3(0, 0.86 + blockH + heelLift, 0);
+      // Forefoot rests squarely on top of step (x ∈ [0.085, 0.265], top y = blockH = 0.14) while heel drops freely behind it
+      const standHeelLift = lerp(0.112, -0.022, d);
+      const standHeelX = lerp(0.005, -0.025, d);
+      const standAnkleY = blockH + 0.056 + standHeelLift;
+      const pelvis = v3(standHeelX + 0.03, 0.80 + standAnkleY, 0);
       const torso = buildUprightTorso(pelvis, 4);
-      const rightAnkle = v3(0, blockH + 0.06 + heelLift, 0.10);
+      const rightAnkle = v3(standHeelX + 0.03, standAnkleY, 0.10);
       const legR = solveIK3D(torso.hips.right, rightAnkle, SEG.thigh, SEG.shin, v3(1, 0, 0));
       // Non-working left leg tucked cleanly behind the working ankle
       const leftKnee = add(torso.hips.left, v3(0.02, -SEG.thigh * 0.96, -0.04));
@@ -3882,15 +4567,15 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
       const ankles = { left: leftAnkle, right: legR.end };
       const heels = {
         left: v3(leftAnkle.x - 0.04, leftAnkle.y - 0.04, leftAnkle.z),
-        right: v3(-0.07, blockH + heelLift, 0.10),
+        right: v3(standHeelX, blockH + standHeelLift, 0.10),
       };
       const toes = {
         left: v3(leftAnkle.x + 0.10, leftAnkle.y - 0.08, leftAnkle.z),
-        right: v3(0.08, blockH + 0.01, 0.10),
+        right: v3(0.152, blockH + 0.038, 0.10),
       };
       // Left hand holds a vertical wall/rack support rail for balance while right hand holds the dumbbell
       const postPos = v3(0.24, 0, -0.36);
-      const supportHand = v3(postPos.x, 1.24 + heelLift * 0.35, postPos.z + 0.035);
+      const supportHand = v3(postPos.x, 1.24 + standHeelLift * 0.35, postPos.z + 0.035);
       const wristsT = {
         left: supportHand,
         right: v3(torso.shoulders.right.x + 0.03, pelvis.y - 0.12, 0.24),
@@ -3917,7 +4602,7 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
           palmDir: v3(0, 0, -1),
           palmDirOverride: { left: v3(0, 0, -1), right: v3(0, 0, -1) },
           apparatus: {
-            calfBlock: { x: 0.07, y: blockH },
+            calfBlock: { x: 0.175, y: blockH },
             dumbbells: { left: v3(99, 99, 99), right: arms.wrists.right, axis: 'x' },
             machine: {
               kind: 'balance_support',
@@ -3931,13 +4616,70 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
         'ankle',
         ankleAng
       );
-    } else {
-      const pelvis = v3(0, 0.86 + blockH + heelLift, 0);
+    } else if (isSmithCalf) {
+      // Forefoot rests squarely on top of step (x ∈ [0.085, 0.265], top y = blockH = 0.14) while heels drop cleanly behind step edge
+      const standHeelLift = lerp(0.112, -0.022, d);
+      const standHeelX = lerp(0.005, -0.025, d);
+      const standAnkleY = blockH + 0.056 + standHeelLift;
+      const pelvis = v3(standHeelX + 0.03, 0.80 + standAnkleY, 0);
       const torso = buildUprightTorso(pelvis, 2);
-      const ankles = pair(0, blockH + 0.06 + heelLift, 0.14);
+      const ankles = pair(standHeelX + 0.03, standAnkleY, 0.14);
       const legs = solveSymmetricLegs(torso.hips, ankles, v3(1, 0, 0), 0);
-      const heels = pair(-0.07, blockH + heelLift, 0.14);
-      const toes = pair(0.08, blockH + 0.01, 0.14);
+      const heels = pair(standHeelX, blockH + standHeelLift, 0.14);
+      const toes = pair(0.152, blockH + 0.038, 0.14);
+      const barPos = v3(torso.neckBase.x - 0.08, torso.neckBase.y - 0.02, 0);
+      const wristsT = pair(barPos.x, barPos.y, 0.34);
+      const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.55, -0.65, -0.5), v3(-0.55, -0.65, 0.5));
+      const ankleAng = jointAngleDeg(legs.knees.right, ankles.right, toes.right);
+
+      return finalize(
+        {
+          orientation: 'upright',
+          pelvisCenter: pelvis,
+          neckBase: torso.neckBase,
+          head: torso.head,
+          lumbarCurveOffsetM: -0.008,
+          thoracicCurveOffsetM: -0.005,
+          shoulders: torso.shoulders,
+          elbows: arms.elbows,
+          wrists: arms.wrists,
+          hips: torso.hips,
+          knees: legs.knees,
+          ankles,
+          footHeels: heels,
+          footToes: toes,
+          palmDir: v3(-1, 0, 0),
+          apparatus: {
+            calfBlock: { x: 0.175, y: blockH },
+            barbell: {
+              center: barPos,
+              halfLength: 0.96,
+              plateRadius: 0.21,
+              plateThickness: 0.048,
+            },
+            machine: {
+              kind: 'smith_machine',
+              barX: barPos.x,
+              barY: barPos.y,
+              rackWidth: 1.24,
+            },
+          },
+          cameraTarget: v3(0.0, 1.02, 0),
+          cameraDist: 3.05,
+        },
+        'ankle',
+        ankleAng
+      );
+    } else {
+      const standHeelLift = lerp(0.112, -0.022, d);
+      const standHeelX = lerp(0.005, -0.025, d);
+      const standAnkleY = blockH + 0.056 + standHeelLift;
+      const pelvis = v3(standHeelX + 0.03, 0.80 + standAnkleY, 0);
+      const torso = buildUprightTorso(pelvis, 2);
+      const ankles = pair(standHeelX + 0.03, standAnkleY, 0.14);
+      const legs = solveSymmetricLegs(torso.hips, ankles, v3(1, 0, 0), 0);
+      const heels = pair(standHeelX, blockH + standHeelLift, 0.14);
+      const toes = pair(0.152, blockH + 0.038, 0.14);
       // Grip side yoke handles naturally (~80° elbow, neutral inward palms)
       const wristsT = pair(torso.shoulders.left.x + 0.22, torso.shoulders.left.y - 0.14, 0.25);
       const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.3, -0.8, -0.5), v3(-0.3, -0.8, 0.5));
@@ -3961,10 +4703,10 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
           footToes: toes,
           palmDir: v3(0, 0, -1),
           apparatus: {
-            calfBlock: { x: 0.07, y: blockH },
+            calfBlock: { x: 0.175, y: blockH },
             machine: {
               kind: 'calf_standing',
-              blockPos: v3(0.07, blockH, 0),
+              blockPos: v3(0.175, blockH, 0),
               shoulderPos: v3(torso.shoulders.left.x, torso.shoulders.left.y, 0),
             },
           },
@@ -4756,6 +5498,3991 @@ export function solveExercisePose3D(exercise: Exercise, p: number): ExercisePose
       },
       'spine',
       Math.round(90 + Math.abs(twist) * 42)
+    );
+  }
+
+  // =========================================================================
+  // 21. ADDITIONAL STAPLES (PULLOVER DB, DB SHRUGS, CABLE FRONT RAISE, EGYPTIAN RAISE,
+  //     BENT-OVER 90° REAR DELT FLY, CABLE HIP ABDUCTION, PALLOF PRESS, DECLINE CRUNCH)
+  // =========================================================================
+  if (arch === 'ex_pullover_manubrio_panca') {
+    // Flat Bench Dumbbell Pullover: supine on flat bench, both hands clasping one shared dumbbell
+    // sweeping in a wide constant-radius arc from above the sternum to deep overhead lat stretch behind head.
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const benchY = 0.44;
+    const pelvis = v3(-0.22, benchY + 0.12, 0);
+    const neckBase = v3(pelvis.x + SEG.torso, benchY + 0.12, 0);
+    const head = v3(neckBase.x + SEG.head, benchY + 0.135, 0);
+    const shoulders = pair(neckBase.x - 0.05, benchY + 0.11, SEG.shoulderHalfW);
+    const hips = pair(pelvis.x - 0.03, benchY + 0.10, SEG.hipHalfW);
+    // Supine bench legs matching Flat Bench Press: feet planted firmly with toes pointing away from bench (-X)
+    const ankleTarget = pair(pelvis.x - 0.44, 0.06, 0.20);
+    const legL = solveIK3D(hips.left, ankleTarget.left, SEG.thigh, SEG.shin, v3(-0.35, 1, -0.24));
+    const legR = solveIK3D(hips.right, ankleTarget.right, SEG.thigh, SEG.shin, v3(-0.35, 1, 0.24));
+    const knees = { left: legL.mid, right: legR.mid };
+    const ankles = { left: legL.end, right: legR.end };
+    const footHeels = {
+      left: v3(ankles.left.x + 0.04, 0.01, ankles.left.z),
+      right: v3(ankles.right.x + 0.04, 0.01, ankles.right.z),
+    };
+    const footToes = {
+      left: v3(ankles.left.x - 0.12, 0.01, ankles.left.z),
+      right: v3(ankles.right.x - 0.12, 0.01, ankles.right.z),
+    };
+
+    const arcDeg = lerp(94, -10, d); // 94° vertical above chest -> -10° deep overhead stretch behind head
+    const arcRad = (arcDeg * Math.PI) / 180;
+    const arcR = 0.542;
+    const handX = shoulders.right.x + Math.cos(arcRad) * arcR;
+    const handY = shoulders.right.y + Math.sin(arcRad) * arcR;
+    const wristsT = pair(handX, handY, 0.055);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(0.05, -0.35, -0.92), v3(0.05, -0.35, 0.92));
+    const dbCenter = v3(
+      (arms.wrists.left.x + arms.wrists.right.x) * 0.5,
+      (arms.wrists.left.y + arms.wrists.right.y) * 0.5,
+      0
+    );
+    const shAng = jointAngleDeg(hips.right, shoulders.right, arms.elbows.right);
+
+    return finalize(
+      {
+        orientation: 'supine',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: -0.018,
+        thoracicCurveOffsetM: -0.008,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees,
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          bench: { kind: 'flat', seatPos: v3(0.0, benchY, 0), backAngleDeg: 0, seatLength: 1.24 },
+          dumbbells: { left: dbCenter, right: v3(99, 99, 99), axis: 'z' },
+        },
+        cameraTarget: v3(0.10, 0.72, 0),
+        cameraDist: 2.75,
+      },
+      'shoulder',
+      shAng
+    );
+  }
+
+  if (arch === 'ex_scrollate_manubri') {
+    // Dumbbell Shrugs: upright neutral-grip dumbbells hanging cleanly outside thighs,
+    // pure vertical scapular elevation toward the ears.
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0, 0.86, 0);
+    const torso = buildUprightTorso(pelvis, 3);
+    const shLift = lerp(0, 0.062, d);
+    const sh = {
+      left: v3(torso.shoulders.left.x, torso.shoulders.left.y + shLift, torso.shoulders.left.z),
+      right: v3(torso.shoulders.right.x, torso.shoulders.right.y + shLift, torso.shoulders.right.z),
+    };
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.16), v3(1, 0.15, 0), 0);
+    const wristsT = pair(sh.left.x + 0.02, sh.left.y - 0.548, 0.275);
+    const arms = solveSymmetricArms(sh, wristsT, v3(-0.25, 0, -0.65), v3(-0.25, 0, 0.65));
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.008,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: sh,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          dumbbells: { left: arms.wrists.left, right: arms.wrists.right, axis: 'x' },
+        },
+        cameraTarget: v3(0, 0.98, 0),
+        cameraDist: 2.55,
+      },
+      'shoulder',
+      Math.round(lerp(0, 24, d))
+    );
+  }
+
+  if (arch === 'ex_alzate_frontali_cavo') {
+    // Low-Cable Rope Front Raise: standing close right in front of the low pulley in a wide athletic straddle
+    // so the cable runs cleanly in open air between the thighs (~30 cm below the pelvis) and never pierces the body.
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0.06, 0.86, 0);
+    const torso = buildUprightTorso(pelvis, 10);
+    const legs = solveSymmetricLegs(torso.hips, pair(0.06, 0.06, 0.24), v3(1, 0.15, 0), 0);
+
+    const pitchDeg = lerp(-76, 4, d);
+    const pitchRad = (pitchDeg * Math.PI) / 180;
+    const armR = 0.544;
+    const wristsT = pair(
+      torso.shoulders.left.x + Math.cos(pitchRad) * armR,
+      torso.shoulders.left.y + Math.sin(pitchRad) * armR,
+      0.095
+    );
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.12, -0.92, -0.36), v3(-0.12, -0.92, 0.36));
+    const midW = v3(
+      (arms.wrists.left.x + arms.wrists.right.x) * 0.5,
+      (arms.wrists.left.y + arms.wrists.right.y) * 0.5,
+      0
+    );
+    const pulleyPos = v3(-0.24, 0.14, 0);
+    const ropeApex = add(midW, scale(norm(sub(pulleyPos, midW)), 0.14));
+    const shAng = jointAngleDeg(torso.hips.right, torso.shoulders.right, arms.elbows.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.008,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          machine: {
+            kind: 'cable_towers',
+            towers: [
+              {
+                x: pulleyPos.x,
+                z: 0,
+                pulleyY: pulleyPos.y,
+                target: ropeApex,
+                attachment: {
+                  kind: 'rope',
+                  left: arms.wrists.left,
+                  right: arms.wrists.right,
+                  apex: ropeApex,
+                },
+              },
+            ],
+          },
+        },
+        cameraTarget: v3(0.08, 0.96, 0),
+        cameraDist: 2.85,
+      },
+      'shoulder',
+      shAng
+    );
+  }
+
+  if (arch === 'ex_alzate_laterali_egiziane_cavo') {
+    // Leaning Cable Lateral Raise (Egyptian Raise):
+    // Cable tower positioned cleanly ahead of the legs (towerX = +0.24) while athlete leans ~16° away at x = -0.06,
+    // so the cable runs smoothly in front of the thighs/shins with >=14 cm air clearance across the entire ROM.
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const tiltRad = (16 * Math.PI) / 180;
+    const sinT = Math.sin(tiltRad);
+    const cosT = Math.cos(tiltRad);
+    const baseX = -0.06;
+    const baseZ = -0.14;
+    const pelvis = v3(baseX, 0.06 + 0.78 * cosT, baseZ + 0.78 * sinT);
+    const hips: BilateralPair = {
+      left: v3(baseX, pelvis.y - SEG.hipHalfW * sinT, pelvis.z - SEG.hipHalfW * cosT),
+      right: v3(baseX, pelvis.y + SEG.hipHalfW * sinT, pelvis.z + SEG.hipHalfW * cosT),
+    };
+    const neckBase = v3(baseX + 0.02, pelvis.y + SEG.torso * cosT, pelvis.z + SEG.torso * sinT);
+    const head = v3(baseX + 0.03, neckBase.y + SEG.head * cosT, neckBase.z + SEG.head * sinT);
+    const shoulders: BilateralPair = {
+      left: v3(baseX + 0.01, neckBase.y - 0.04 - SEG.shoulderHalfW * sinT, neckBase.z - SEG.shoulderHalfW * cosT),
+      right: v3(baseX + 0.01, neckBase.y - 0.04 + SEG.shoulderHalfW * sinT, neckBase.z + SEG.shoulderHalfW * cosT),
+    };
+
+    const ankles: BilateralPair = {
+      left: v3(baseX, 0.06, baseZ - 0.09),
+      right: v3(baseX, 0.06, baseZ + 0.09),
+    };
+    const legL = solveIK3D(hips.left, ankles.left, SEG.thigh, SEG.shin, v3(1, 0.1, -0.1));
+    const legR = solveIK3D(hips.right, ankles.right, SEG.thigh, SEG.shin, v3(1, 0.1, 0.1));
+    const footHeels: BilateralPair = {
+      left: v3(baseX - 0.04, 0.01, ankles.left.z),
+      right: v3(baseX - 0.04, 0.01, ankles.right.z),
+    };
+    const footToes: BilateralPair = {
+      left: v3(baseX + 0.13, 0.01, ankles.left.z),
+      right: v3(baseX + 0.13, 0.01, ankles.right.z),
+    };
+
+    const towerX = 0.24;
+    const towerZ = -0.48;
+    const pitchDeg = lerp(-70, 4, d);
+    const yawDeg = lerp(52, 26, d);
+    const wristsT: BilateralPair = {
+      left: v3(towerX - 0.03, 1.18, towerZ + 0.05),
+      right: solveFlyArcWrist(shoulders.right, 1, yawDeg, pitchDeg, 0.542),
+    };
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(-0.2, -0.65, -0.5), v3(-0.78, 0.24, 0.58));
+    const shAng = jointAngleDeg(hips.right, shoulders.right, arms.elbows.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: -0.006,
+        thoracicCurveOffsetM: -0.004,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees: { left: legL.mid, right: legR.mid },
+        ankles: { left: legL.end, right: legR.end },
+        footHeels,
+        footToes,
+        palmDir: v3(0, -1, 0),
+        palmDirOverride: { left: v3(0, 0, -1), right: v3(0, -1, 0) },
+        apparatus: {
+          machine: {
+            kind: 'cable_towers',
+            towers: [
+              {
+                x: towerX,
+                z: towerZ,
+                pulleyY: 0.18,
+                target: arms.wrists.right,
+                attachment: { kind: 'd_handle', left: arms.wrists.right, right: arms.wrists.right },
+              },
+            ],
+          },
+        },
+        cameraTarget: v3(0.04, 0.96, 0.04),
+        cameraDist: 2.95,
+      },
+      'shoulder',
+      shAng
+    );
+  }
+
+  if (arch === 'ex_alzate_posteriori_90_man') {
+    // Bent-Over 90° Dumbbell Rear Delt Fly: standing deep hip hinge (~72° forward torso lean),
+    // sweeping bilateral dumbbells wide into full horizontal abduction with shoulder-safe neutral-to-external rotation
+    // (thumbs stay slightly up/forward throughout the lift—never rotating inward into subacromial impingement).
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(-0.18, 0.78, 0);
+    const torso = buildUprightTorso(pelvis, 72, -16);
+    const legs = solveSymmetricLegs(torso.hips, pair(-0.02, 0.06, 0.17), v3(1, 0.12, 0), 0);
+
+    const elevDeg = lerp(-86, 4, d);
+    const elevRad = (elevDeg * Math.PI) / 180;
+    const armR = 0.538;
+    const wX = torso.shoulders.right.x + lerp(0.04, -0.05, d);
+    const wY = torso.shoulders.right.y + Math.sin(elevRad) * armR;
+    const wZ = SEG.shoulderHalfW + Math.cos(elevRad) * armR;
+    const wristsT = pair(wX, wY, wZ);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.45, 0.35, -0.82), v3(-0.45, 0.35, 0.82));
+    const shAng = jointAngleDeg(torso.shoulders.left, torso.shoulders.right, arms.elbows.right);
+    // Keep palmDir.y <= -0.38 for continuous branch-free shoulder-safe neutral -> slight external rotation (thumbs forward/up)
+    const safePalmDir = norm(v3(lerp(0.06, 0.32, d), lerp(-0.38, -0.94, d), lerp(-0.92, -0.04, d)));
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.012,
+        thoracicCurveOffsetM: -0.008,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: safePalmDir,
+        apparatus: {
+          dumbbells: { left: arms.wrists.left, right: arms.wrists.right, axis: 'x' },
+        },
+        cameraTarget: v3(0.04, 0.76, 0),
+        cameraDist: 2.75,
+      },
+      'shoulder',
+      shAng
+    );
+  }
+
+  if (arch === 'ex_abduzione_anca_cavo') {
+    // Standing Low-Cable Hip Abduction (Gluteus Medius):
+    // Cable tower positioned cleanly ahead of the stance leg (towerX = +0.24) while stance leg stands back at x = -0.08,
+    // and working right leg sweeps smoothly forward-and-out so the cable clears the planted shin by >=16 cm at all phases.
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(-0.08, 0.865, 0);
+    const torso = buildUprightTorso(pelvis, 3);
+    const standAnkle = v3(-0.08, 0.06, -0.14);
+    const legL = solveIK3D(torso.hips.left, standAnkle, SEG.thigh, SEG.shin, v3(1, 0.1, -0.05));
+
+    const abdDeg = lerp(-4, 42, d);
+    const abdRad = (abdDeg * Math.PI) / 180;
+    // Soft semi-straight knee (~164°) swinging cleanly in front of the stance plane so ankle & cable stay well clear of left leg
+    const thighDir = norm(v3(lerp(0.32, 0.24, d), -Math.cos(abdRad), Math.sin(abdRad)));
+    const shinDir = norm(v3(lerp(0.06, -0.02, d), -Math.cos(abdRad), Math.sin(abdRad)));
+    const rightKnee = add(torso.hips.right, scale(thighDir, SEG.thigh));
+    const rightAnkle = add(rightKnee, scale(shinDir, SEG.shin));
+    const ankles = { left: legL.end, right: rightAnkle };
+    const footHeels: BilateralPair = {
+      left: v3(legL.end.x - 0.04, 0.01, legL.end.z),
+      right: v3(rightAnkle.x - 0.04, Math.max(0.03, rightAnkle.y - 0.02), rightAnkle.z),
+    };
+    const footToes: BilateralPair = {
+      left: v3(legL.end.x + 0.13, 0.01, legL.end.z),
+      right: v3(rightAnkle.x + 0.12, Math.max(0.03, rightAnkle.y - 0.03), rightAnkle.z),
+    };
+
+    const towerX = 0.24;
+    const towerZ = -0.54;
+    const wristsT: BilateralPair = {
+      left: v3(towerX - 0.03, 1.16, towerZ + 0.05),
+      right: v3(torso.shoulders.right.x + 0.02, 0.90, 0.23),
+    };
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.2, -0.65, -0.5), v3(-0.2, -0.45, 0.85));
+    const hipAng = Math.round(lerp(86, 132, d));
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.008,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        knees: { left: legL.mid, right: rightKnee },
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          machine: {
+            kind: 'cable_towers',
+            towers: [
+              {
+                x: towerX,
+                z: towerZ,
+                pulleyY: 0.16,
+                target: rightAnkle,
+              },
+            ],
+          },
+        },
+        cameraTarget: v3(0.02, 0.86, 0.04),
+        cameraDist: 2.95,
+      },
+      'hip',
+      hipAng
+    );
+  }
+
+  if (arch === 'ex_pallof_press_cavo') {
+    // Cable Pallof Press (Anti-Rotation Core):
+    // Athletic quarter-squat stance slightly ahead of the side pulley (towerX = -0.06, z = -0.92) so pressing
+    // straight forward lengthens the cable by +15 cm and lifts the weight stack 1:1 upward (lowering on return).
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0, 0.78, 0);
+    const torso = buildUprightTorso(pelvis, 10);
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.24), v3(1, 0.15, 0), 0);
+
+    const pressX = lerp(torso.shoulders.left.x + 0.20, torso.shoulders.left.x + 0.51, d);
+    const pressY = torso.shoulders.left.y - 0.14;
+    const wristsT = pair(pressX, pressY, 0.042);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.35, -0.55, -0.75), v3(-0.35, -0.55, 0.75));
+    const handleCenter = v3(
+      (arms.wrists.left.x + arms.wrists.right.x) * 0.5,
+      (arms.wrists.left.y + arms.wrists.right.y) * 0.5,
+      0
+    );
+    const elbowAng = jointAngleDeg(torso.shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.008,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          machine: {
+            kind: 'cable_towers',
+            stackTravelM: 0.15,
+            towers: [
+              {
+                x: -0.06,
+                z: -0.92,
+                pulleyY: pressY,
+                target: handleCenter,
+                attachment: { kind: 'd_handle', left: handleCenter, right: handleCenter },
+              },
+            ],
+          },
+        },
+        cameraTarget: v3(0.12, 0.96, -0.10),
+        cameraDist: 2.95,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  if (arch === 'ex_crunch_declinata') {
+    // Decline Bench Crunch: true spinal C-curl ("arricciamento") — lower back stays anchored on the -18° decline pad
+    // while the ribcage, thoracic spine, and head curl sharply upward and inward toward the pelvis/knees.
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const decDeg = 18;
+    const decRad = (decDeg * Math.PI) / 180;
+    const padUp = v3(Math.sin(decRad), Math.cos(decRad), 0);
+    const seatCenter = v3(0.02, 0.56, 0);
+    const seatLength = 1.24;
+    const padTopAt = (x: number) => seatCenter.y - (x - seatCenter.x) * Math.sin(decRad);
+
+    const pelvis = add(v3(-0.26, padTopAt(-0.26), 0), scale(padUp, 0.115));
+    const hipBase = v3(pelvis.x - 0.04, pelvis.y + 0.01, 0);
+    const hips = pair(hipBase.x, hipBase.y, SEG.hipHalfW);
+
+    // True spinal C-curl: shallow chord pitch (-18° -> +18°), progressive chord shortening (0.48 -> 0.384m),
+    // and strong lumbar/thoracic flexion curvature so pelvis/lumbar stay on the pad while the upper back rounds deeply!
+    const torsoPitchRad = (lerp(-decDeg, 18, d) * Math.PI) / 180;
+    const chordLen = lerp(SEG.torso, SEG.torso * 0.80, d);
+    const tDir = v3(Math.cos(torsoPitchRad), Math.sin(torsoPitchRad), 0);
+    const tAnt = v3(-Math.sin(torsoPitchRad), Math.cos(torsoPitchRad), 0);
+    const neckBase = add(pelvis, scale(tDir, chordLen));
+    const lumbarCurv = lerp(-0.012, 0.145, d);
+    const thoracicCurv = lerp(-0.006, 0.215, d);
+    // Match exact curled thoracic spine tangent for shoulder placement so shoulders curl with the ribcage
+    const spineTopOff = lumbarCurv * 0.76 + thoracicCurv * 0.3;
+    const spineTop = sub(add(pelvis, scale(tDir, chordLen * 0.59)), scale(tAnt, spineTopOff));
+    const shBase = add(spineTop, scale(sub(neckBase, spineTop), 0.82));
+    const shoulders = pair(shBase.x, shBase.y, SEG.shoulderHalfW);
+    const headPitchRad = (lerp(-decDeg + 8, 98, d) * Math.PI) / 180;
+    const head = add(neckBase, v3(Math.cos(headPitchRad) * SEG.head, Math.sin(headPitchRad) * SEG.head, 0));
+
+    const ankleTarget = pair(-0.74, 0.34, 0.17);
+    const legL = solveIK3D(hips.left, ankleTarget.left, SEG.thigh, SEG.shin, v3(-0.35, 1, -0.22));
+    const legR = solveIK3D(hips.right, ankleTarget.right, SEG.thigh, SEG.shin, v3(-0.35, 1, 0.22));
+    const knees = { left: legL.mid, right: legR.mid };
+    const ankles = { left: legL.end, right: legR.end };
+    const decHeels = {
+      left: v3(ankles.left.x + 0.03, ankles.left.y - 0.03, ankles.left.z),
+      right: v3(ankles.right.x + 0.03, ankles.right.y - 0.03, ankles.right.z),
+    };
+    const decToes = {
+      left: v3(ankles.left.x - 0.11, ankles.left.y - 0.06, ankles.left.z),
+      right: v3(ankles.right.x - 0.11, ankles.right.y - 0.06, ankles.right.z),
+    };
+
+    // Hands lightly resting near temples (zero neck pulling), elbows flared naturally outward
+    const wristsT = pair(head.x - 0.03, head.y + 0.02, 0.135);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(-0.35, 0.35, -0.86), v3(-0.35, 0.35, 0.86));
+    const spineAng = Math.round(lerp(174, 102, d));
+
+    return finalize(
+      {
+        orientation: 'supine',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: lumbarCurv,
+        thoracicCurveOffsetM: thoracicCurv,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees,
+        ankles,
+        footHeels: decHeels,
+        footToes: decToes,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          bench: { kind: 'decline', seatPos: seatCenter, backAngleDeg: -decDeg, seatLength },
+        },
+        cameraTarget: v3(-0.14, 0.66, 0),
+        cameraDist: 2.65,
+      },
+      'spine',
+      spineAng
+    );
+  }
+
+  // =========================================================================
+  // 22. 20 ADDITIONAL STAPLES & VARIANTS (CHEST, BACK, SHOULDERS, ARMS, LEGS, CALVES, CORE)
+  //     Built strictly adhering to all rules in BIOMECHANICS_LESSONS_LEARNED.md
+  // =========================================================================
+
+  // 22.1 Smith Machine 30° Incline Bench Press
+  if (arch === 'ex_panca_inclinata_smith') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const seatY = 0.42;
+    const pelvis = v3(-0.08, seatY + 0.09, 0);
+    const torso = buildBenchTorso(pelvis, 60);
+    const ankles = pair(0.32, 0.06, 0.17);
+    const legs = solveSymmetricLegs(torso.hips, ankles, v3(1, 0.35, 0), 0);
+
+    // Strictly vertical Smith bar path landing on upper sternum
+    const barX = torso.shoulders.left.x + 0.16;
+    const barY = lerp(torso.shoulders.left.y + 0.50, torso.shoulders.left.y + 0.11, d);
+    const wristsT = pair(barX, barY, 0.34);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(0.42, -0.70, -0.58), v3(0.42, -0.70, 0.58));
+    const elbowAng = jointAngleDeg(torso.shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.014,
+        thoracicCurveOffsetM: -0.008,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          bench: { kind: 'incline', seatPos: v3(pelvis.x, seatY, 0), backAngleDeg: 30, seatLength: 0.42 },
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.96,
+            plateRadius: 0.21,
+            plateThickness: 0.048,
+          },
+          machine: {
+            kind: 'smith_machine',
+            barX,
+            barY,
+            rackWidth: 1.24,
+          },
+        },
+        cameraTarget: v3(0.06, 0.96, 0),
+        cameraDist: 2.95,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 22.2 Decline Dumbbell Bench Press (supine decline legs pointing -X!)
+  if (arch === 'ex_spinte_declinata_man') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const decDeg = 15;
+    const decRad = (decDeg * Math.PI) / 180;
+    const padFwd = v3(Math.cos(decRad), -Math.sin(decRad), 0);
+    const padUp = v3(Math.sin(decRad), Math.cos(decRad), 0);
+    const seatCenter = v3(0.02, 0.56, 0);
+    const seatLength = 1.24;
+    const padTopAt = (x: number) => seatCenter.y - (x - seatCenter.x) * Math.sin(decRad);
+
+    const pelvis = add(v3(-0.26, padTopAt(-0.26), 0), scale(padUp, 0.115));
+    const neckBase = add(pelvis, scale(padFwd, SEG.torso));
+    const head = add(neckBase, scale(padFwd, SEG.head));
+    const shBase = sub(neckBase, scale(padFwd, 0.05));
+    const shoulders = pair(shBase.x, shBase.y, SEG.shoulderHalfW);
+    const hipBase = sub(pelvis, scale(padFwd, 0.04));
+    const hips = pair(hipBase.x, hipBase.y, SEG.hipHalfW);
+
+    const ankleTarget = pair(-0.74, 0.34, 0.17);
+    const legL = solveIK3D(hips.left, ankleTarget.left, SEG.thigh, SEG.shin, v3(-0.35, 1, -0.22));
+    const legR = solveIK3D(hips.right, ankleTarget.right, SEG.thigh, SEG.shin, v3(-0.35, 1, 0.22));
+    const knees = { left: legL.mid, right: legR.mid };
+    const ankles = { left: legL.end, right: legR.end };
+    const decHeels = {
+      left: v3(ankles.left.x + 0.03, ankles.left.y - 0.03, ankles.left.z),
+      right: v3(ankles.right.x + 0.03, ankles.right.y - 0.03, ankles.right.z),
+    };
+    const decToes = {
+      left: v3(ankles.left.x - 0.11, ankles.left.y - 0.06, ankles.left.z),
+      right: v3(ankles.right.x - 0.11, ankles.right.y - 0.06, ankles.right.z),
+    };
+
+    const wX = lerp(shoulders.left.x - 0.05, shoulders.left.x - 0.15, d);
+    const wY = lerp(shoulders.left.y + 0.54, shoulders.left.y + 0.18, d);
+    const wZ = lerp(0.18, 0.31, d);
+    const wristsT = pair(wX, wY, wZ);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(-0.76, -0.34, -0.56), v3(-0.76, -0.34, 0.56));
+    const elbowAng = jointAngleDeg(shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'supine',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: -0.02,
+        thoracicCurveOffsetM: -0.008,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees,
+        ankles,
+        footHeels: decHeels,
+        footToes: decToes,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          bench: { kind: 'decline', seatPos: seatCenter, backAngleDeg: -decDeg, seatLength },
+          dumbbells: { left: arms.wrists.left, right: arms.wrists.right, axis: 'z' },
+        },
+        cameraTarget: v3(-0.08, 0.68, 0),
+        cameraDist: 2.65,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 22.3 Flat Bench Dumbbell Squeeze Press / Crush Press (supine feet pointing -X!)
+  if (arch === 'ex_squeeze_press_man') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const benchY = 0.44;
+    const pelvis = v3(-0.22, benchY + 0.12, 0);
+    const neckBase = v3(pelvis.x + SEG.torso, benchY + 0.12, 0);
+    const head = v3(neckBase.x + SEG.head, benchY + 0.135, 0);
+    const shoulders = pair(neckBase.x - 0.05, benchY + 0.11, SEG.shoulderHalfW);
+    const hips = pair(pelvis.x - 0.03, benchY + 0.10, SEG.hipHalfW);
+    const ankleTarget = pair(pelvis.x - 0.44, 0.06, 0.20);
+    const legL = solveIK3D(hips.left, ankleTarget.left, SEG.thigh, SEG.shin, v3(-0.35, 1, -0.24));
+    const legR = solveIK3D(hips.right, ankleTarget.right, SEG.thigh, SEG.shin, v3(-0.35, 1, 0.24));
+    const knees = { left: legL.mid, right: legR.mid };
+    const ankles = { left: legL.end, right: legR.end };
+    const footHeels = {
+      left: v3(ankles.left.x + 0.04, 0.01, ankles.left.z),
+      right: v3(ankles.right.x + 0.04, 0.01, ankles.right.z),
+    };
+    const footToes = {
+      left: v3(ankles.left.x - 0.12, 0.01, ankles.left.z),
+      right: v3(ankles.right.x - 0.12, 0.01, ankles.right.z),
+    };
+
+    // Two neutral-grip dumbbells pressed tightly together over mid-sternum (z = ±0.085)
+    const wX = lerp(shoulders.left.x - 0.06, shoulders.left.x - 0.14, d);
+    const wY = lerp(shoulders.left.y + 0.53, shoulders.left.y + 0.20, d);
+    const wristsT = pair(wX, wY, 0.085);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(-0.78, -0.28, -0.56), v3(-0.78, -0.28, 0.56));
+    const elbowAng = jointAngleDeg(shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'supine',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: -0.02,
+        thoracicCurveOffsetM: -0.008,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees,
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          bench: { kind: 'flat', seatPos: v3(0, benchY, 0), backAngleDeg: 0, seatLength: 1.24 },
+          dumbbells: { left: arms.wrists.left, right: arms.wrists.right, axis: 'x' },
+        },
+        cameraTarget: v3(0.06, 0.72, 0),
+        cameraDist: 2.55,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 22.4 Neutral-Grip Pull-Up (Parallel Handles)
+  if (arch === 'ex_trazioni_presa_neutra') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const barY = 2.32;
+    const pelvisY = lerp(1.31, 1.80, d);
+    const pelvis = v3(lerp(0.02, -0.06, d), pelvisY, 0);
+    const torso = buildUprightTorso(pelvis, lerp(-4, -14, d));
+    const thighAng = (-84 * Math.PI) / 180;
+    const shinAng = (-132 * Math.PI) / 180;
+    const knees = {
+      left: v3(torso.hips.left.x + Math.cos(thighAng) * SEG.thigh, torso.hips.left.y + Math.sin(thighAng) * SEG.thigh, -0.10),
+      right: v3(torso.hips.right.x + Math.cos(thighAng) * SEG.thigh, torso.hips.right.y + Math.sin(thighAng) * SEG.thigh, 0.10),
+    };
+    const ankles = {
+      left: v3(knees.left.x + Math.cos(shinAng) * SEG.shin, knees.left.y + Math.sin(shinAng) * SEG.shin, -0.09),
+      right: v3(knees.right.x + Math.cos(shinAng) * SEG.shin, knees.right.y + Math.sin(shinAng) * SEG.shin, 0.09),
+    };
+    const feet = makeFeet(ankles, 0.1, -25);
+    const wristsT = pair(0, barY, 0.24);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(0.82, -0.35, -0.45), v3(0.82, -0.35, 0.45));
+    const elbowAng = jointAngleDeg(torso.shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.012,
+        thoracicCurveOffsetM: -0.01,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        knees,
+        ankles,
+        footHeels: feet.heels,
+        footToes: feet.toes,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          pullupBar: { x: 0, y: barY, width: 1.25 },
+        },
+        cameraTarget: v3(0, 1.62, 0),
+        cameraDist: 2.95,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 22.5 Standing Single-Arm Low-Cable Row (athletic forward hip-hinge split stance, true low pulley, left hand braced on front thigh)
+  if (arch === 'ex_rematore_cavo_in_piedi_singolo') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(-0.16, 0.77, 0);
+    const torso = buildUprightTorso(pelvis, 34, -8);
+    // Split stance: opposite (LEFT) leg forward braced, working-side (RIGHT) leg anchored back
+    const legL = solveIK3D(torso.hips.left, v3(0.18, 0.06, -0.17), SEG.thigh, SEG.shin, v3(1, 0.25, -0.08));
+    const legR = solveIK3D(torso.hips.right, v3(-0.34, 0.06, 0.17), SEG.thigh, SEG.shin, v3(1, 0.12, 0.08));
+    const ankles = { left: legL.end, right: legR.end };
+    const feet = makeFeet(ankles, 0, 0);
+
+    // Genuine LOW pulley in front & cleanly on the working +Z side so cable stays collinear with forearm & clear of body/legs!
+    const towerX = 1.24;
+    const towerZ = 0.28;
+    const pulleyY = 0.36;
+    const rightHand = v3(
+      lerp(torso.shoulders.right.x + 0.44, torso.shoulders.right.x - 0.02, d),
+      lerp(0.76, 0.88, d),
+      lerp(0.24, 0.25, d)
+    );
+    // Non-working left hand firmly braced on top of the front left thigh for true anti-rotation stability
+    const leftThighAnchor = add(
+      v3(
+        lerp(torso.hips.left.x, legL.mid.x, 0.76),
+        lerp(torso.hips.left.y, legL.mid.y, 0.76),
+        lerp(torso.hips.left.z, legL.mid.z, 0.76)
+      ),
+      v3(0.0, 0.08, -0.01)
+    );
+    const arms = solveSymmetricArms(
+      torso.shoulders,
+      { left: leftThighAnchor, right: rightHand },
+      v3(-0.20, 0.25, -0.92),
+      v3(-0.85, 0.15, 0.45)
+    );
+    const elbowAng = jointAngleDeg(torso.shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.014,
+        thoracicCurveOffsetM: -0.008,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        knees: { left: legL.mid, right: legR.mid },
+        ankles,
+        footHeels: feet.heels,
+        footToes: feet.toes,
+        palmDir: v3(0, 0, -1),
+        palmDirOverride: { left: v3(0, -1, 0) },
+        apparatus: {
+          machine: {
+            kind: 'cable_towers',
+            stackTravelM: 0.46,
+            towers: [
+              {
+                x: towerX,
+                z: towerZ,
+                pulleyY,
+                target: arms.wrists.right,
+                attachment: { kind: 'd_handle', left: arms.wrists.right, right: arms.wrists.right },
+              },
+            ],
+          },
+        },
+        cameraTarget: v3(0.26, 0.84, 0.06),
+        cameraDist: 3.15,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 22.6 Smith Machine Bent-Over Row
+  if (arch === 'ex_rematore_smith') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(-0.18, 0.77, 0);
+    const torso = buildUprightTorso(pelvis, 50, -12);
+    const legs = solveSymmetricLegs(torso.hips, pair(-0.02, 0.06, 0.18), v3(1, 0.15, 0), 0);
+
+    // Strictly vertical Smith bar path gliding up to lower ribcage
+    const barX = torso.shoulders.left.x + 0.06;
+    const barY = lerp(torso.shoulders.left.y - 0.53, torso.shoulders.left.y - 0.21, d);
+    const wristsT = pair(barX, barY, 0.34);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.82, 0.25, -0.52), v3(-0.82, 0.25, 0.52));
+    const elbowAng = jointAngleDeg(torso.shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.014,
+        thoracicCurveOffsetM: -0.008,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.96,
+            plateRadius: 0.21,
+            plateThickness: 0.048,
+          },
+          machine: {
+            kind: 'smith_machine',
+            barX,
+            barY,
+            rackWidth: 1.24,
+          },
+        },
+        cameraTarget: v3(0.06, 0.88, 0),
+        cameraDist: 2.95,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 22.7 Barbell Rack Pull (Above-Knee Block Pull inside Power Rack)
+  if (arch === 'ex_rack_pull_bil') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const leanDeg = lerp(4, 42, d);
+    const pelvis = v3(lerp(0.0, -0.22, d), lerp(0.84, 0.72, d), 0);
+    const torso = buildUprightTorso(pelvis, leanDeg, lerp(0, -10, d));
+    const legs = solveSymmetricLegs(torso.hips, pair(0.02, 0.06, 0.18), v3(1, 0.15, 0), 0);
+
+    const barX = 0.14;
+    const barY = lerp(torso.shoulders.left.y - 0.545, 0.50, d);
+    const wristsT = pair(barX, barY, 0.30);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.3, 0, -0.6), v3(-0.3, 0, 0.6));
+    const hipAng = jointAngleDeg(torso.neckBase, pelvis, legs.knees.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.012,
+        thoracicCurveOffsetM: -0.006,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.96,
+            plateRadius: 0.225,
+            plateThickness: 0.052,
+          },
+          machine: {
+            kind: 'squat_rack',
+            rackX: barX,
+            rackWidth: 1.12,
+            hookY: 0.48,
+          },
+        },
+        cameraTarget: v3(0.04, 0.88, 0),
+        cameraDist: 2.95,
+      },
+      'hip',
+      hipAng
+    );
+  }
+
+  // 22.8 Seated Dumbbell Lateral Raise (flush seated contact on bench + scapular plane + shoulder-safe wrist rotation!)
+  if (arch === 'ex_alzate_laterali_seduto_man') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const seatY = 0.42;
+    const pelvis = v3(-0.04, seatY + 0.09, 0);
+    const torso = buildUprightTorso(pelvis, 8);
+    // Feet directly under knees so thighs stay horizontal and flush on the bench cushion (zero floating gap!)
+    const legs = solveSymmetricLegs(torso.hips, pair(0.36, 0.06, 0.18), v3(1, 0.45, 0), 0);
+
+    const pitchDeg = lerp(-76, 4, d);
+    const yawDeg = lerp(28, 30, d);
+    const wristsT: BilateralPair = {
+      left: solveFlyArcWrist(torso.shoulders.left, -1, yawDeg, pitchDeg, 0.542),
+      right: solveFlyArcWrist(torso.shoulders.right, 1, yawDeg, pitchDeg, 0.542),
+    };
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.78, 0.24, -0.58), v3(-0.78, 0.24, 0.58));
+    const shAng = jointAngleDeg(torso.hips.right, torso.shoulders.right, arms.elbows.right);
+    // Shoulder-safe neutral-to-slight-external rotation (thumbs never dip down!)
+    const safePalmDir = norm(v3(lerp(0.08, 0.26, d), lerp(-0.38, -0.95, d), lerp(-0.92, -0.06, d)));
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.008,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: safePalmDir,
+        apparatus: {
+          bench: { kind: 'flat', seatPos: v3(-0.02, seatY, 0), backAngleDeg: 0, seatLength: 0.44 },
+          dumbbells: { left: arms.wrists.left, right: arms.wrists.right, axis: 'x' },
+        },
+        cameraTarget: v3(0.04, 0.86, 0),
+        cameraDist: 2.65,
+      },
+      'shoulder',
+      shAng
+    );
+  }
+
+  // 22.9 Shoulder-Safe Wide-Path Dumbbell Upright Row (stops at chest height, wide hands)
+  if (arch === 'ex_tirate_mento_man') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0, 0.86, 0);
+    const torso = buildUprightTorso(pelvis, 4);
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.18), v3(1, 0.15, 0), 0);
+
+    const wX = lerp(torso.shoulders.left.x + 0.12, torso.shoulders.left.x + 0.18, d);
+    const wY = lerp(torso.shoulders.left.y - 0.52, torso.shoulders.left.y - 0.16, d);
+    const wZ = lerp(0.22, 0.30, d);
+    const wristsT = pair(wX, wY, wZ);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.15, 0.42, -0.90), v3(-0.15, 0.42, 0.90));
+    const shAng = jointAngleDeg(torso.hips.right, torso.shoulders.right, arms.elbows.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.008,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          dumbbells: { left: arms.wrists.left, right: arms.wrists.right, axis: 'z' },
+        },
+        cameraTarget: v3(0.04, 1.0, 0),
+        cameraDist: 2.65,
+      },
+      'shoulder',
+      shAng
+    );
+  }
+
+  // 22.10 Standing Cable Shoulder External Rotation (tower cleanly ahead at x = +0.34, zero body pass-through, 1:1 stack travel!)
+  if (arch === 'ex_extrarotazioni_cavo') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(-0.08, 0.86, 0);
+    const torso = buildUprightTorso(pelvis, 3);
+    const legs = solveSymmetricLegs(torso.hips, pair(-0.08, 0.06, 0.16), v3(1, 0.15, 0), 0);
+
+    // Pin right elbow cleanly beside right ribs, rotating forearm externally from +0.06z across front out to +0.46z
+    const rightElbow = v3(torso.shoulders.right.x + 0.01, torso.shoulders.right.y - SEG.upperArm, torso.shoulders.right.z + 0.02);
+    const rotDeg = lerp(-18, 62, d); // -18° slightly inward in front of abs -> +62° full external rotation!
+    const rotRad = (rotDeg * Math.PI) / 180;
+    const rightWrist = v3(
+      rightElbow.x + Math.cos(rotRad) * SEG.forearm,
+      rightElbow.y + 0.01,
+      rightElbow.z + Math.sin(rotRad) * SEG.forearm
+    );
+    const leftHand = v3(torso.shoulders.left.x + 0.02, pelvis.y + 0.04, -0.24);
+    const leftArm = solveIK3D(torso.shoulders.left, leftHand, SEG.upperArm, SEG.forearm, v3(-0.3, -0.6, -0.7));
+
+    // Tower positioned clearly ahead (+0.34) of the athlete (-0.08) so cable never touches torso or legs!
+    const towerX = 0.34;
+    const towerZ = -0.62;
+    const pulleyY = rightWrist.y;
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.008,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: { left: leftArm.mid, right: rightElbow },
+        wrists: { left: leftArm.end, right: rightWrist },
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          machine: {
+            kind: 'cable_towers',
+            stackTravelM: 0.28,
+            towers: [
+              {
+                x: towerX,
+                z: towerZ,
+                pulleyY,
+                target: rightWrist,
+                attachment: { kind: 'd_handle', left: rightWrist, right: rightWrist },
+              },
+            ],
+          },
+        },
+        cameraTarget: v3(0.08, 0.98, -0.04),
+        cameraDist: 2.85,
+      },
+      'shoulder',
+      Math.round(lerp(18, 98, d))
+    );
+  }
+
+  // 22.11 Dumbbell Zottman Curl (Supinated concentric p∈[0..0.5] -> Pronated eccentric p∈[0.5..1.0]!)
+  if (arch === 'ex_curl_zottman_man') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0, 0.86, 0);
+    const torso = buildUprightTorso(pelvis, 3);
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.16), v3(1, 0.15, 0), 0);
+
+    const elbowBase = pair(torso.shoulders.left.x + 0.02, torso.shoulders.left.y - SEG.upperArm, 0.23);
+    const curlRad = (lerp(-82, 58, d) * Math.PI) / 180;
+    const wristsT = pair(
+      elbowBase.left.x + Math.cos(curlRad) * SEG.forearm,
+      elbowBase.left.y + Math.sin(curlRad) * SEG.forearm,
+      0.24
+    );
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.35, -0.9, -0.25), v3(-0.35, -0.9, 0.25));
+    const elbowAng = jointAngleDeg(torso.shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    // Smooth wrist rotation at top (p ≈ 0.5) & bottom (p ≈ 0/1): +1 supinated on ascent, -1 pronated on descent!
+    let pronate01 = 0;
+    if (wrapped >= 0.44 && wrapped <= 0.56) {
+      pronate01 = (wrapped - 0.44) / 0.12;
+    } else if (wrapped > 0.56 && wrapped < 0.92) {
+      pronate01 = 1;
+    } else if (wrapped >= 0.92) {
+      pronate01 = 1 - (wrapped - 0.92) / 0.08;
+    }
+    const twistRad = pronate01 * Math.PI;
+    const zottPalm = v3(Math.cos(twistRad), 0, -Math.sin(twistRad));
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.008,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: zottPalm,
+        apparatus: {
+          dumbbells: { left: arms.wrists.left, right: arms.wrists.right, axis: 'z' },
+        },
+        cameraTarget: v3(0.06, 0.98, 0),
+        cameraDist: 2.55,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 22.12 Reverse-Grip EZ-Bar Curl (Pronated Brachioradialis Focus)
+  if (arch === 'ex_curl_inverso_bil') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0, 0.86, 0);
+    const torso = buildUprightTorso(pelvis, 3);
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.16), v3(1, 0.15, 0), 0);
+
+    const elbowBase = pair(torso.shoulders.left.x + 0.02, torso.shoulders.left.y - SEG.upperArm, 0.23);
+    const curlRad = (lerp(-80, 56, d) * Math.PI) / 180;
+    const barX = elbowBase.left.x + Math.cos(curlRad) * SEG.forearm;
+    const barY = elbowBase.left.y + Math.sin(curlRad) * SEG.forearm;
+    const wristsT = pair(barX, barY, 0.24);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.35, -0.9, -0.25), v3(-0.35, -0.9, 0.25));
+    const elbowAng = jointAngleDeg(torso.shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.008,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.62,
+            plateRadius: 0.145,
+            plateThickness: 0.036,
+            style: 'ez',
+          },
+        },
+        cameraTarget: v3(0.06, 0.98, 0),
+        cameraDist: 2.55,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 22.13 Barbell Drag Curl (Vertical Bar Path Along Torso, Elbows Driving Backward)
+  if (arch === 'ex_drag_curl_bil') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0, 0.86, 0);
+    const torso = buildUprightTorso(pelvis, 3);
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.16), v3(1, 0.15, 0), 0);
+
+    // Bar drags vertically up front of torso while elbows drive strongly backward (-X)
+    const barX = torso.shoulders.left.x + lerp(0.14, 0.17, d);
+    const barY = lerp(torso.shoulders.left.y - 0.54, torso.shoulders.left.y - 0.14, d);
+    const wristsT = pair(barX, barY, 0.25);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.92, -0.35, -0.20), v3(-0.92, -0.35, 0.20));
+    const elbowAng = jointAngleDeg(torso.shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.008,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(1, 0, 0),
+        apparatus: {
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.82,
+            plateRadius: 0.155,
+            plateThickness: 0.04,
+          },
+        },
+        cameraTarget: v3(0.04, 0.98, 0),
+        cameraDist: 2.55,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 22.14 30° Incline EZ-Bar French Press (Long-Head Triceps Overhead Stretch)
+  if (arch === 'ex_french_press_inclinata_ez') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const seatY = 0.42;
+    const pelvis = v3(-0.08, seatY + 0.09, 0);
+    const torso = buildBenchTorso(pelvis, 60);
+    const ankles = pair(0.32, 0.06, 0.17);
+    const legs = solveSymmetricLegs(torso.hips, ankles, v3(1, 0.35, 0), 0);
+
+    // Upper arms locked angled slightly back overhead (~105° from horizontal -> -0.26, +0.966)
+    const uDir = norm(v3(-0.26, 0.966, 0));
+    const elbowL = add(torso.shoulders.left, scale(uDir, SEG.upperArm));
+    const elbowR = add(torso.shoulders.right, scale(uDir, SEG.upperArm));
+    const foreDeg = lerp(96, 212, d); // 96° near vertical lockout -> 212° deep stretch cleanly behind head!
+    const foreRad = (foreDeg * Math.PI) / 180;
+    const wristL = v3(elbowL.x + Math.cos(foreRad) * SEG.forearm, elbowL.y + Math.sin(foreRad) * SEG.forearm, -0.175);
+    const wristR = v3(elbowR.x + Math.cos(foreRad) * SEG.forearm, elbowR.y + Math.sin(foreRad) * SEG.forearm, 0.175);
+    const elbowAng = jointAngleDeg(torso.shoulders.right, elbowR, wristR);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.012,
+        thoracicCurveOffsetM: -0.006,
+        shoulders: torso.shoulders,
+        elbows: { left: elbowL, right: elbowR },
+        wrists: { left: wristL, right: wristR },
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          bench: { kind: 'incline', seatPos: v3(pelvis.x, seatY, 0), backAngleDeg: 30, seatLength: 0.42 },
+          barbell: {
+            center: v3((wristL.x + wristR.x) * 0.5, (wristL.y + wristR.y) * 0.5, 0),
+            halfLength: 0.60,
+            plateRadius: 0.14,
+            plateThickness: 0.036,
+            style: 'ez',
+          },
+        },
+        cameraTarget: v3(-0.08, 0.96, 0),
+        cameraDist: 2.65,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 22.15 Bench-Supported Single-Arm Dumbbell Triceps Kickback
+  if (arch === 'ex_kickback_manubrio_panca') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const benchY = 0.45;
+    const pelvis = v3(-0.22, benchY + 0.39, 0.06);
+    const torso = buildUprightTorso(pelvis, 78, -14);
+    const leftKneeY = benchY + 0.055;
+    const leftKneeZ = -0.07;
+    const lDy = leftKneeY - torso.hips.left.y;
+    const lDz = leftKneeZ - torso.hips.left.z;
+    const lDx = -Math.sqrt(Math.max(0.01, SEG.thigh * SEG.thigh - lDy * lDy - lDz * lDz));
+    const leftKneeOnBench = v3(torso.hips.left.x + lDx, leftKneeY, leftKneeZ);
+    const leftAnkleOnBench = v3(leftKneeOnBench.x - SEG.shin, benchY + 0.045, leftKneeZ);
+    const leftHeelOffBench = v3(leftAnkleOnBench.x - 0.02, benchY + 0.045, leftKneeZ);
+    const leftToeOffBench = v3(leftAnkleOnBench.x - 0.11, benchY - 0.08, leftKneeZ);
+    const rightLeg = solveIK3D(torso.hips.right, v3(-0.22, 0.06, 0.34), SEG.thigh, SEG.shin, v3(0.45, 0.20, 0.85));
+    const ankles = { left: leftAnkleOnBench, right: rightLeg.end };
+    const knees = { left: leftKneeOnBench, right: rightLeg.mid };
+    const feetR = makeFeet({ left: ankles.left, right: ankles.right }, 0, 0);
+
+    const leftHand = v3(torso.shoulders.left.x + 0.02, benchY + 0.025, -0.06);
+    const leftArm = solveIK3D(torso.shoulders.left, leftHand, SEG.upperArm, SEG.forearm, v3(-0.25, 0.2, -0.45));
+    // Right upper arm locked horizontal parallel to torso, forearm swinging cleanly from -88° vertical to -176° full extension!
+    const rightElbow = v3(torso.shoulders.right.x - SEG.upperArm * 0.97, torso.shoulders.right.y - 0.02, torso.shoulders.right.z + 0.06);
+    const kickRad = (lerp(-88, -176, d) * Math.PI) / 180;
+    const rightWrist = v3(
+      rightElbow.x + Math.cos(kickRad) * SEG.forearm,
+      rightElbow.y + Math.sin(kickRad) * SEG.forearm,
+      rightElbow.z + 0.01
+    );
+    const elbowAngR = jointAngleDeg(torso.shoulders.right, rightElbow, rightWrist);
+    const benchRearEdge = leftAnkleOnBench.x + 0.045;
+    const benchFrontEdge = leftHand.x + 0.10;
+    const benchLen = benchFrontEdge - benchRearEdge;
+    const benchCenterX = (benchFrontEdge + benchRearEdge) * 0.5;
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.008,
+        shoulders: torso.shoulders,
+        elbows: { left: leftArm.mid, right: rightElbow },
+        wrists: { left: leftArm.end, right: rightWrist },
+        hips: torso.hips,
+        knees,
+        ankles,
+        footHeels: { left: leftHeelOffBench, right: feetR.heels.right },
+        footToes: { left: leftToeOffBench, right: feetR.toes.right },
+        palmDir: v3(0, 0, -1),
+        palmDirOverride: { left: v3(0, -1, 0) },
+        handDir: { left: v3(1, 0, 0) },
+        apparatus: {
+          bench: { kind: 'flat', seatPos: v3(benchCenterX, benchY, 0), backAngleDeg: 0, seatLength: benchLen },
+          dumbbells: { left: v3(99, 99, 99), right: rightWrist, axis: 'x' },
+        },
+        cameraTarget: v3(-0.08, 0.72, 0.06),
+        cameraDist: 2.45,
+      },
+      'elbow',
+      elbowAngR
+    );
+  }
+
+  // 22.16 Smith Machine Bulgarian Split Squat
+  if (arch === 'ex_bulgarian_split_squat_smith') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const pelvisY = lerp(0.80, 0.48, d);
+    const pelvis = v3(lerp(0.02, 0.05, d), pelvisY, 0);
+    const torso = buildUprightTorso(pelvis, lerp(6, 16, d));
+    const frontAnkle = v3(0.24, 0.06, 0.14);
+    const backAnkle = v3(-0.46, 0.48, -0.14);
+    const legR = solveIK3D(torso.hips.right, frontAnkle, SEG.thigh, SEG.shin, v3(1, 0.15, 0.24));
+    const legL = solveIK3D(torso.hips.left, backAnkle, SEG.thigh, SEG.shin, v3(0.8, -0.6, 0));
+    const ankles = { left: legL.end, right: legR.end };
+    const footHeels: BilateralPair = {
+      left: v3(ankles.left.x + 0.02, ankles.left.y + 0.04, ankles.left.z),
+      right: v3(ankles.right.x - 0.04, 0.01, ankles.right.z),
+    };
+    const footToes: BilateralPair = {
+      left: v3(ankles.left.x - 0.13, 0.46, ankles.left.z),
+      right: v3(ankles.right.x + 0.13, 0.01, ankles.right.z),
+    };
+    // Fixed vertical Smith bar resting cleanly across upper traps
+    const barX = 0.02;
+    const barY = torso.neckBase.y - 0.03;
+    const wristsT = pair(barX, barY, 0.34);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.55, -0.65, -0.5), v3(-0.55, -0.65, 0.5));
+    const kneeAng = jointAngleDeg(torso.hips.right, legR.mid, legR.end);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        knees: { left: legL.mid, right: legR.mid },
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          bench: { kind: 'flat', seatPos: v3(-0.64, 0.42, 0), backAngleDeg: 0, seatLength: 0.34 },
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.96,
+            plateRadius: 0.21,
+            plateThickness: 0.048,
+          },
+          machine: {
+            kind: 'smith_machine',
+            barX,
+            barY,
+            rackWidth: 1.24,
+          },
+        },
+        cameraTarget: v3(-0.04, 0.86, 0),
+        cameraDist: 2.95,
+      },
+      'knee',
+      kneeAng
+    );
+  }
+
+  // 22.17 Smith Machine Romanian Deadlift (RDL)
+  if (arch === 'ex_stacco_rumeno_smith') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const leanDeg = lerp(4, 66, d);
+    const pelvis = v3(lerp(-0.02, -0.28, d), lerp(0.84, 0.72, d), 0);
+    const torso = buildUprightTorso(pelvis, leanDeg, lerp(0, -14, d));
+    const legs = solveSymmetricLegs(torso.hips, pair(0.0, 0.06, 0.16), v3(1, 0.15, 0), 0);
+
+    // Strictly vertical Smith bar descending right in front of thighs/shins
+    const barX = 0.16;
+    const barY = lerp(torso.shoulders.left.y - 0.545, torso.shoulders.left.y - 0.54, d);
+    const wristsT = pair(barX, barY, 0.28);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.3, 0, -0.6), v3(-0.3, 0, 0.6));
+    const hipAng = jointAngleDeg(torso.neckBase, pelvis, legs.knees.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.012,
+        thoracicCurveOffsetM: -0.008,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.96,
+            plateRadius: 0.21,
+            plateThickness: 0.048,
+          },
+          machine: {
+            kind: 'smith_machine',
+            barX,
+            barY,
+            rackWidth: 1.24,
+          },
+        },
+        cameraTarget: v3(0.02, 0.86, 0),
+        cameraDist: 2.95,
+      },
+      'hip',
+      hipAng
+    );
+  }
+
+  // 22.18 Donkey Calf Raise on Block (75° Hip Hinge + Forefeet Squarely on Top of Step x = 0.175, Zero Sinking!)
+  if (arch === 'ex_donkey_calf_raise') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const blockH = 0.14;
+    const standHeelLift = lerp(0.112, -0.022, d);
+    const standHeelX = lerp(0.005, -0.025, d);
+    const standAnkleY = blockH + 0.056 + standHeelLift;
+    const pelvis = v3(standHeelX + 0.02, 0.78 + standAnkleY, 0);
+    const torso = buildUprightTorso(pelvis, 76, -16);
+    const ankles = pair(standHeelX + 0.03, standAnkleY, 0.14);
+    const legs = solveSymmetricLegs(torso.hips, ankles, v3(1, 0.08, 0), 0);
+    const heels = pair(standHeelX, blockH + standHeelLift, 0.14);
+    const toes = pair(0.152, blockH + 0.038, 0.14);
+
+    // Hands braced firmly on a stationary front flat support bench/rail (never moves across frames!)
+    const supportY = 0.72;
+    const supportX = 0.64;
+    const wristsT = pair(supportX, supportY + 0.025, 0.18);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.35, 0.25, -0.75), v3(-0.35, 0.25, 0.75));
+    const ankleAng = jointAngleDeg(legs.knees.right, ankles.right, toes.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.006,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        knees: legs.knees,
+        ankles,
+        footHeels: heels,
+        footToes: toes,
+        palmDir: v3(0, -1, 0),
+        handDir: { left: v3(1, 0, 0), right: v3(1, 0, 0) },
+        apparatus: {
+          calfBlock: { x: 0.175, y: blockH },
+          bench: { kind: 'flat', seatPos: v3(supportX + 0.06, supportY, 0), backAngleDeg: 0, seatLength: 0.44 },
+        },
+        cameraTarget: v3(0.26, 0.78, 0),
+        cameraDist: 2.75,
+      },
+      'ankle',
+      ankleAng
+    );
+  }
+
+  // 22.19 Controlled Alternating Dead Bug (Supine Floor Anti-Extension Core)
+  if (arch === 'ex_dead_bug_corpo') {
+    // Full alternating cycle: p ∈ [0..0.5] extends Right Leg + Left Arm; p ∈ [0.5..1.0] extends Left Leg + Right Arm
+    const isSecondHalf = wrapped >= 0.5;
+    const subPhase = isSecondHalf ? (wrapped - 0.5) * 2 : wrapped * 2;
+    const ext = cycleDepth(subPhase); // 0 -> 1 -> 0 within each half-cycle
+    const extR = isSecondHalf ? 0 : ext;
+    const extL = isSecondHalf ? ext : 0;
+    stretchFactor = 1 - Math.max(extR, extL);
+    stretchAtHalf = false;
+
+    const pelvis = v3(-0.14, 0.125, 0);
+    const neckBase = v3(pelvis.x + SEG.torso, 0.125, 0);
+    const head = v3(neckBase.x + SEG.head, 0.14, 0);
+    const shoulders = pair(neckBase.x - 0.05, 0.12, SEG.shoulderHalfW);
+    const hips = pair(pelvis.x - 0.03, 0.115, SEG.hipHalfW);
+
+    // Helper for supine Dead Bug leg: 90/90 tabletop (ext=0) -> near-floor extension along -X (ext=1)
+    const solveDeadBugLeg = (hip: Vec3, sideZ: number, eVal: number) => {
+      const thAng = (lerp(94, 166, eVal) * Math.PI) / 180; // 94° vertical up -> 166° extended near floor (-X)
+      const knee = v3(hip.x + Math.cos(thAng) * SEG.thigh, hip.y + Math.sin(thAng) * SEG.thigh, sideZ);
+      const shAng = (lerp(182, 174, eVal) * Math.PI) / 180; // horizontal -X tabletop -> aligned straight -X
+      const ankle = v3(knee.x + Math.cos(shAng) * SEG.shin, knee.y + Math.sin(shAng) * SEG.shin, sideZ);
+      // Supine foot points upward/outward cleanly relative to shin
+      const heel = v3(ankle.x + 0.02, ankle.y - 0.02, sideZ);
+      const toe = v3(ankle.x - 0.03, ankle.y + 0.12, sideZ);
+      return { knee, ankle, heel, toe };
+    };
+    const lLeg = solveDeadBugLeg(hips.left, -0.14, extL);
+    const rLeg = solveDeadBugLeg(hips.right, 0.14, extR);
+
+    // Contralateral arm: vertical up (+90° when eVal=0) -> extended overhead behind head (+14° when eVal=1)
+    const solveDeadBugArm = (sh: Vec3, sideZ: number, eVal: number) => {
+      const aRad = (lerp(90, 14, eVal) * Math.PI) / 180;
+      const wT = v3(sh.x + Math.cos(aRad) * 0.55, sh.y + Math.sin(aRad) * 0.55, sideZ);
+      return solveIK3D(sh, wT, SEG.upperArm, SEG.forearm, v3(0, -0.2, sideZ > 0 ? 0.9 : -0.9));
+    };
+    // Right arm extends with Left leg (extL), Left arm extends with Right leg (extR)
+    const lArm = solveDeadBugArm(shoulders.left, -0.19, extR);
+    const rArm = solveDeadBugArm(shoulders.right, 0.19, extL);
+
+    return finalize(
+      {
+        orientation: 'supine',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: 0.012, // lower back pressed flat into floor!
+        thoracicCurveOffsetM: 0.006,
+        shoulders,
+        elbows: { left: lArm.mid, right: rArm.mid },
+        wrists: { left: lArm.end, right: rArm.end },
+        hips,
+        knees: { left: lLeg.knee, right: rLeg.knee },
+        ankles: { left: lLeg.ankle, right: rLeg.ankle },
+        footHeels: { left: lLeg.heel, right: rLeg.heel },
+        footToes: { left: lLeg.toe, right: rLeg.toe },
+        palmDir: v3(0, 0, -1),
+        apparatus: {},
+        cameraTarget: v3(0.0, 0.36, 0),
+        cameraDist: 2.55,
+      },
+      'hip',
+      Math.round(lerp(94, 166, Math.max(extR, extL)))
+    );
+  }
+
+  // 22.20 Flat Bench Reverse Crunch (True Bottom-Up Pelvic Curl / Lumbar C-Flexion!)
+  if (arch === 'ex_crunch_inverso_panca') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const benchY = 0.44;
+    // Upper back anchored on bench; pelvis genuinely curls UP (+Y) and INWARD (+X) toward ribs!
+    const neckBase = v3(0.28, benchY + 0.12, 0);
+    const head = v3(neckBase.x + SEG.head, benchY + 0.135, 0);
+    const shoulders = pair(neckBase.x - 0.05, benchY + 0.11, SEG.shoulderHalfW);
+
+    const pelvCurlRad = (lerp(180, 144, d) * Math.PI) / 180; // 180° flat on bench -> 144° pelvis peeled up off bench!
+    const chordLen = lerp(SEG.torso, SEG.torso * 0.82, d);
+    const pelvis = v3(
+      neckBase.x + Math.cos(pelvCurlRad) * chordLen,
+      neckBase.y + Math.sin(pelvCurlRad) * chordLen,
+      0
+    );
+    const hips = pair(pelvis.x - 0.03, pelvis.y + 0.01, SEG.hipHalfW);
+
+    // Bent knees (~88°) tuck smoothly from above hips in over the chest as the pelvis rolls upward
+    const thRad = (lerp(116, 46, d) * Math.PI) / 180;
+    const knees = pair(hips.right.x + Math.cos(thRad) * SEG.thigh, hips.right.y + Math.sin(thRad) * SEG.thigh, 0.13);
+    const shRad = (lerp(202, 134, d) * Math.PI) / 180;
+    const shDir = v3(Math.cos(shRad), Math.sin(shRad), 0);
+    const shAnt = v3(Math.sin(shRad), -Math.cos(shRad), 0);
+    const ankles = pair(knees.right.x + shDir.x * SEG.shin, knees.right.y + shDir.y * SEG.shin, 0.13);
+    const footHeels = pair(ankles.right.x - shAnt.x * 0.03, ankles.right.y - shAnt.y * 0.03, 0.13);
+    const footToes = pair(
+      ankles.right.x + shDir.x * 0.03 + shAnt.x * 0.11,
+      ankles.right.y + shDir.y * 0.03 + shAnt.y * 0.11,
+      0.13
+    );
+
+    // Hands gripping bench edges cleanly behind head
+    const wristsT = pair(head.x + 0.02, benchY + 0.04, 0.17);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(0.15, 0.45, -0.88), v3(0.15, 0.45, 0.88));
+    const spineAng = Math.round(lerp(174, 112, d));
+
+    return finalize(
+      {
+        orientation: 'supine',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: lerp(-0.01, 0.13, d),
+        thoracicCurveOffsetM: lerp(-0.005, 0.085, d),
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees,
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(0, -1, 0),
+        apparatus: {
+          bench: { kind: 'flat', seatPos: v3(0.0, benchY, 0), backAngleDeg: 0, seatLength: 1.24 },
+        },
+        cameraTarget: v3(0.0, 0.72, 0),
+        cameraDist: 2.55,
+      },
+      'spine',
+      spineAng
+    );
+  }
+
+  // =========================================================================
+  // 23. BATCH 2: 20 ADDITIONAL EXERCISES & VARIANTS (143 -> 163)
+  // Strictly compliant with BIOMECHANICS_LESSONS_LEARNED.md Rules 1-13
+  // =========================================================================
+
+  // 23.1 Smith Machine Flat Bench Press (Supine feet pointing -X, palmDir -X, vertical Smith rails)
+  if (arch === 'ex_panca_piana_smith') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const benchY = 0.44;
+    const pelvis = v3(-0.22, benchY + 0.12, 0);
+    const neckBase = v3(pelvis.x + SEG.torso, benchY + 0.12, 0);
+    const head = v3(neckBase.x + SEG.head, benchY + 0.135, 0);
+    const shoulders = pair(neckBase.x - 0.05, benchY + 0.11, SEG.shoulderHalfW);
+    const hips = pair(pelvis.x - 0.03, benchY + 0.10, SEG.hipHalfW);
+    const ankleTarget = pair(pelvis.x - 0.44, 0.06, 0.20);
+    const legL = solveIK3D(hips.left, ankleTarget.left, SEG.thigh, SEG.shin, v3(-0.35, 1, -0.24));
+    const legR = solveIK3D(hips.right, ankleTarget.right, SEG.thigh, SEG.shin, v3(-0.35, 1, 0.24));
+    const knees = { left: legL.mid, right: legR.mid };
+    const ankles = { left: legL.end, right: legR.end };
+    const footHeels = {
+      left: v3(ankles.left.x + 0.04, 0.01, ankles.left.z),
+      right: v3(ankles.right.x + 0.04, 0.01, ankles.right.z),
+    };
+    const footToes = {
+      left: v3(ankles.left.x - 0.12, 0.01, ankles.left.z),
+      right: v3(ankles.right.x - 0.12, 0.01, ankles.right.z),
+    };
+
+    const barX = shoulders.left.x - 0.11;
+    const barY = lerp(shoulders.left.y + 0.52, shoulders.left.y + 0.17, d);
+    const wristsT = pair(barX, barY, 0.35);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(-0.75, -0.35, -0.58), v3(-0.75, -0.35, 0.58));
+    const elbowAng = jointAngleDeg(shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'supine',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: -0.02,
+        thoracicCurveOffsetM: -0.008,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees,
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          bench: { kind: 'flat', seatPos: v3(0.02, benchY, 0), backAngleDeg: 0, seatLength: 1.18 },
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.96,
+            plateRadius: 0.21,
+            plateThickness: 0.048,
+          },
+          machine: {
+            kind: 'smith_machine',
+            barX,
+            barY,
+            rackWidth: 1.24,
+          },
+        },
+        cameraTarget: v3(0.02, 0.78, 0),
+        cameraDist: 2.95,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 23.2 Feet-Elevated Decline Push-Up (Hands flat on floor, toes anchored on stationary rear bench)
+  if (arch === 'ex_pushup_declinati') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const benchY = 0.42;
+    const toeAnchor = pair(-0.82, benchY + 0.02, 0.12);
+    const ankleY = benchY + 0.12;
+    const ankleX = toeAnchor.right.x + 0.06;
+    const ankles = pair(ankleX, ankleY, 0.12);
+    const footToes = toeAnchor;
+    const footHeels = pair(ankleX - 0.02, ankleY + 0.05, 0.12);
+
+    // Rigid straight plank pivots around elevated toes from +1° at top (d=0) to -13° at bottom (d=1):
+    // keeps head/face cleanly > 11 cm above floor with authentic chest-to-floor push-up ROM and hands stacked under mid-chest!
+    const bodyPitchRad = (lerp(1, -13, d) * Math.PI) / 180;
+    const dirBody = v3(Math.cos(bodyPitchRad), Math.sin(bodyPitchRad), 0);
+    const knees = pair(ankles.right.x + dirBody.x * SEG.shin, ankles.right.y + dirBody.y * SEG.shin, 0.12);
+    const hips = pair(knees.right.x + dirBody.x * SEG.thigh, knees.right.y + dirBody.y * SEG.thigh, SEG.hipHalfW);
+    const pelvis = v3(hips.right.x, hips.right.y + 0.01, 0);
+    const neckBase = add(pelvis, scale(dirBody, SEG.torso));
+    const headRaw = add(neckBase, scale(dirBody, SEG.head));
+    const head = v3(headRaw.x, headRaw.y + lerp(0.01, 0.025, d), 0);
+    const shCenter = sub(neckBase, scale(dirBody, 0.05));
+    const shoulders = pair(shCenter.x, shCenter.y - 0.02, SEG.shoulderHalfW);
+
+    const handX = 0.37;
+    const wristsT = pair(handX, 0.03, 0.27);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(-0.72, 0.45, -0.52), v3(-0.72, 0.45, 0.52));
+    const elbowAng = jointAngleDeg(shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'prone',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: 0.0,
+        thoracicCurveOffsetM: 0.0,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees,
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(0, -1, 0),
+        handDir: { left: v3(1, 0, 0), right: v3(1, 0, 0) },
+        apparatus: {
+          bench: { kind: 'flat', seatPos: v3(-0.98, benchY, 0), backAngleDeg: 0, seatLength: 0.44 },
+        },
+        cameraTarget: v3(-0.18, 0.44, 0),
+        cameraDist: 2.75,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 23.3 Dumbbell Floor Press (Supine directly on floor, knees bent, feet planted pointing -X, elbows touch floor)
+  if (arch === 'ex_floor_press_man') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const pelvis = v3(-0.22, 0.125, 0);
+    const neckBase = v3(pelvis.x + SEG.torso, 0.125, 0);
+    const head = v3(neckBase.x + SEG.head, 0.14, 0);
+    const shoulders = pair(neckBase.x - 0.05, 0.12, SEG.shoulderHalfW);
+    const hips = pair(pelvis.x - 0.03, 0.115, SEG.hipHalfW);
+    const ankleTarget = pair(pelvis.x - 0.56, 0.06, 0.18);
+    const legL = solveIK3D(hips.left, ankleTarget.left, SEG.thigh, SEG.shin, v3(-0.15, 1, -0.15));
+    const legR = solveIK3D(hips.right, ankleTarget.right, SEG.thigh, SEG.shin, v3(-0.15, 1, 0.15));
+    const knees = { left: legL.mid, right: legR.mid };
+    const ankles = { left: legL.end, right: legR.end };
+    const footHeels = {
+      left: v3(ankles.left.x + 0.04, 0.01, ankles.left.z),
+      right: v3(ankles.right.x + 0.04, 0.01, ankles.right.z),
+    };
+    const footToes = {
+      left: v3(ankles.left.x - 0.12, 0.01, ankles.left.z),
+      right: v3(ankles.right.x - 0.12, 0.01, ankles.right.z),
+    };
+
+    const wX = lerp(shoulders.left.x - 0.06, shoulders.left.x - 0.17, d);
+    const wY = lerp(shoulders.left.y + 0.53, 0.34, d);
+    const wZ = lerp(0.18, 0.31, d);
+    const wristsT = pair(wX, wY, wZ);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(-0.78, -0.20, -0.58), v3(-0.78, -0.20, 0.58));
+    const elbowAng = jointAngleDeg(shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'supine',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.005,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees,
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: norm(v3(-0.86, 0, -0.50)),
+        apparatus: {
+          dumbbells: { left: arms.wrists.left, right: arms.wrists.right, axis: 'z' },
+        },
+        cameraTarget: v3(-0.08, 0.34, 0),
+        cameraDist: 2.55,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 23.4 Barbell Pendlay Row (Strict ~80° horizontal back, dead-stop from floor y=0.225 up to lower sternum)
+  if (arch === 'ex_rematore_pendlay_bil') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(-0.28, 0.72, 0);
+    const torso = buildUprightTorso(pelvis, 79, -16);
+    const legs = solveSymmetricLegs(torso.hips, pair(-0.02, 0.06, 0.19), v3(1, 0.18, 0), 0);
+
+    const barX = torso.shoulders.left.x - 0.02;
+    const barY = lerp(0.225, torso.shoulders.left.y - 0.14, d);
+    const wristsT = pair(barX, barY, 0.35);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.62, 0.52, -0.58), v3(-0.62, 0.52, 0.58));
+    const elbowAng = jointAngleDeg(torso.shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.012,
+        thoracicCurveOffsetM: -0.008,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.96,
+            plateRadius: 0.225,
+            plateThickness: 0.052,
+          },
+        },
+        cameraTarget: v3(0.04, 0.68, 0),
+        cameraDist: 2.75,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 23.5 Underhand Barbell Row / Yates Row (~62° bent-over hip hinge, supinated grip palmDir +X, pulls low to abdomen)
+  if (arch === 'ex_rematore_supino_bil') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(-0.24, 0.75, 0);
+    const torso = buildUprightTorso(pelvis, 62, -13);
+    const legs = solveSymmetricLegs(torso.hips, pair(-0.02, 0.06, 0.18), v3(1, 0.16, 0), 0);
+
+    const barX = lerp(torso.shoulders.left.x, pelvis.x + 0.23, d);
+    const barY = lerp(torso.shoulders.left.y - 0.535, pelvis.y + 0.05, d);
+    const wristsT = pair(barX, barY, 0.28);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.85, 0.32, -0.42), v3(-0.85, 0.32, 0.42));
+    const elbowAng = jointAngleDeg(torso.shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.014,
+        thoracicCurveOffsetM: -0.008,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(1, 0, 0),
+        apparatus: {
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.96,
+            plateRadius: 0.21,
+            plateThickness: 0.048,
+          },
+        },
+        cameraTarget: v3(0.02, 0.76, 0),
+        cameraDist: 2.75,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 23.6 Inverted Bodyweight Row / Australian Pull-Up (Supine rigid body pulled cleanly to mid-sternum beneath fixed bar)
+  if (arch === 'ex_australian_pullup_corpo') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const ankleX = -0.94;
+    const barX = ankleX + 0.74; // -0.20m: squarely above mid-sternum at peak (23cm clear of neck, 39cm clear of head!)
+    const barY = 0.99;
+    const ankles = pair(ankleX, 0.06, 0.12);
+    const footHeels = pair(ankleX + 0.03, 0.01, 0.12);
+    const footToes = pair(ankleX - 0.06, 0.13, 0.12);
+
+    // Rigid supine plank pivots smoothly around anchored heels from 26° (full arm hang) to 42° (mid-chest meets bar!)
+    const bodyDeg = lerp(26, 42, d);
+    const bodyRad = (bodyDeg * Math.PI) / 180;
+    const bDir = v3(Math.cos(bodyRad), Math.sin(bodyRad), 0);
+    const knees = pair(ankles.right.x + bDir.x * SEG.shin, ankles.right.y + bDir.y * SEG.shin, 0.12);
+    const hips = pair(knees.right.x + bDir.x * SEG.thigh, knees.right.y + bDir.y * SEG.thigh, SEG.hipHalfW);
+    const pelvis = v3(hips.right.x, hips.right.y + 0.01, 0);
+    const neckBase = add(pelvis, scale(bDir, SEG.torso));
+    const head = add(neckBase, scale(bDir, SEG.head));
+    const shCenter = sub(neckBase, scale(bDir, 0.05));
+    const shoulders = pair(shCenter.x, shCenter.y, SEG.shoulderHalfW);
+
+    const wristsT = pair(barX, barY, 0.30);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(-0.35, -0.78, -0.52), v3(-0.35, -0.78, 0.52));
+    const elbowAng = jointAngleDeg(shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'supine',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: 0.0,
+        thoracicCurveOffsetM: 0.0,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees,
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          pullupBar: { x: barX, y: barY, width: 1.24 },
+        },
+        cameraTarget: v3(-0.22, 0.62, 0),
+        cameraDist: 2.85,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 23.7 Barbell Push Press (Quick vertical knee dip at start + explosive overhead barbell lockout)
+  if (arch === 'ex_push_press_bil') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    // Knee dip occurs during early initiation (wrapped ∈ [0.0..0.18]), then legs extend powerfully driving bar up!
+    const dipWave = wrapped < 0.22 ? Math.sin((wrapped / 0.22) * Math.PI) : 0;
+    const pelvisY = 0.855 - dipWave * 0.105;
+    const pelvis = v3(-dipWave * 0.04, pelvisY, 0);
+    const torso = buildUprightTorso(pelvis, lerp(3, 1, d));
+    const legs = solveSymmetricLegs(torso.hips, pair(0.0, 0.06, 0.17), v3(1, 0.22, 0), 0);
+
+    const barX = lerp(torso.shoulders.left.x + 0.13, torso.shoulders.left.x + 0.02, d);
+    const barY = lerp(torso.shoulders.left.y + 0.05, torso.shoulders.left.y + 0.545, d);
+    const wristsT = pair(barX, barY, 0.30);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(0.65, -0.58, -0.48), v3(0.65, -0.58, 0.48));
+    const elbowAng = jointAngleDeg(torso.shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.006,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.96,
+            plateRadius: 0.21,
+            plateThickness: 0.048,
+          },
+        },
+        cameraTarget: v3(0.02, 1.18, 0),
+        cameraDist: 3.05,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 23.8 Standing Dumbbell Overhead Press (Strict upright braced stance, vertical forearms stacked over elbows!)
+  if (arch === 'ex_lento_avanti_man_in_piedi') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0, 0.855, 0);
+    const torso = buildUprightTorso(pelvis, 2);
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.18), v3(1, 0.15, 0), 0);
+
+    // Pure FK scapular-plane press: wrists remain stacked vertically over elbows (0°–7° max tilt) so dumbbells stay dead level!
+    const elevRad = (lerp(-34, 72, d) * Math.PI) / 180;
+    const scapYawRad = (lerp(28, 10, d) * Math.PI) / 180;
+    const horiz = Math.cos(elevRad) * SEG.upperArm;
+    const solvePressArm = (sh: Vec3, side: -1 | 1) => {
+      const elbow = v3(
+        sh.x + Math.sin(scapYawRad) * horiz,
+        sh.y + Math.sin(elevRad) * SEG.upperArm,
+        sh.z + side * Math.cos(scapYawRad) * horiz
+      );
+      const tiltX = lerp(0, -0.015, d * d);
+      const tiltZ = -side * lerp(0, 0.032, d * d);
+      const tiltY = Math.sqrt(SEG.forearm * SEG.forearm - tiltX * tiltX - tiltZ * tiltZ);
+      const wrist = v3(elbow.x + tiltX, elbow.y + tiltY, elbow.z + tiltZ);
+      return { elbow, wrist };
+    };
+    const armL = solvePressArm(torso.shoulders.left, -1);
+    const armR = solvePressArm(torso.shoulders.right, 1);
+    const elbows = { left: armL.elbow, right: armR.elbow };
+    const wrists = { left: armL.wrist, right: armR.wrist };
+    const elbowAng = jointAngleDeg(torso.shoulders.right, elbows.right, wrists.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.006,
+        shoulders: torso.shoulders,
+        elbows,
+        wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: norm(v3(-0.92, 0, -0.38)),
+        apparatus: {
+          dumbbells: { left: wrists.left, right: wrists.right, axis: 'z' },
+        },
+        cameraTarget: v3(0.02, 1.20, 0),
+        cameraDist: 3.0,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 23.9 Prone Incline Bench Dumbbell Y-Raise (Chest-supported on incline pad, thumbs-up external rotation!)
+  if (arch === 'ex_alzate_y_inclinata_man') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(-0.18, 0.62, 0);
+    const torso = buildUprightTorso(pelvis, 56, -18);
+    const legs = solveProneInclineLegs(torso.hips);
+
+    // Arms sweep forward-upward along a 35° Y diagonal from hanging down (-78°) to inline with inclined torso (+38°)
+    const elevRad = (lerp(-78, 38, d) * Math.PI) / 180;
+    const yOutZ = lerp(0.22, 0.42, d);
+    const reachPlanar = Math.sqrt(Math.max(0.05, 0.548 * 0.548 - (yOutZ - SEG.shoulderHalfW) ** 2));
+    const wristsT: BilateralPair = {
+      left: v3(
+        torso.shoulders.left.x + Math.cos(elevRad) * reachPlanar,
+        torso.shoulders.left.y + Math.sin(elevRad) * reachPlanar,
+        -yOutZ
+      ),
+      right: v3(
+        torso.shoulders.right.x + Math.cos(elevRad) * reachPlanar,
+        torso.shoulders.right.y + Math.sin(elevRad) * reachPlanar,
+        yOutZ
+      ),
+    };
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(0.15, -0.45, -0.88), v3(0.15, -0.45, 0.88));
+    const shAng = jointAngleDeg(torso.hips.right, torso.shoulders.right, arms.elbows.right);
+
+    return finalize(
+      {
+        orientation: 'prone',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.008,
+        thoracicCurveOffsetM: -0.006,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        // Thumbs pointing straight up (neutral / external rotation for safe lower-trap Y-raise!)
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          bench: { kind: 'chest_pad', seatPos: v3(0.04, 0.42, 0), backAngleDeg: 34, seatLength: 0.30 },
+          dumbbells: { left: arms.wrists.left, right: arms.wrists.right, axis: 'x' },
+        },
+        cameraTarget: v3(0.12, 0.88, 0),
+        cameraDist: 2.75,
+      },
+      'shoulder',
+      shAng
+    );
+  }
+
+  // 23.10 Cross-Body Alternating Dumbbell Hammer Curl
+  if (arch === 'ex_curl_martello_incrociato_man') {
+    const isSecondHalf = wrapped >= 0.5;
+    const subPhase = isSecondHalf ? (wrapped - 0.5) * 2 : wrapped * 2;
+    const cVal = cycleDepth(subPhase);
+    const cR = isSecondHalf ? 0 : cVal;
+    const cL = isSecondHalf ? cVal : 0;
+    stretchFactor = 1 - Math.max(cR, cL);
+    stretchAtHalf = false;
+
+    const pelvis = v3(0, 0.855, 0);
+    const torso = buildUprightTorso(pelvis, 3);
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.17), v3(1, 0.15, 0), 0);
+
+    // Right arm curls across chest toward left pec; Left arm curls across chest toward right pec
+    const rWrist = v3(
+      lerp(torso.shoulders.right.x + 0.05, torso.shoulders.right.x + 0.24, cR),
+      lerp(torso.shoulders.right.y - 0.54, torso.shoulders.right.y - 0.12, cR),
+      lerp(0.24, -0.02, cR)
+    );
+    const lWrist = v3(
+      lerp(torso.shoulders.left.x + 0.05, torso.shoulders.left.x + 0.24, cL),
+      lerp(torso.shoulders.left.y - 0.54, torso.shoulders.left.y - 0.12, cL),
+      lerp(-0.24, 0.02, cL)
+    );
+    const arms = solveSymmetricArms(torso.shoulders, { left: lWrist, right: rWrist }, v3(-0.35, -0.75, -0.55), v3(-0.35, -0.75, 0.55));
+    const elbowAng = Math.min(
+      jointAngleDeg(torso.shoulders.right, arms.elbows.right, arms.wrists.right),
+      jointAngleDeg(torso.shoulders.left, arms.elbows.left, arms.wrists.left)
+    );
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.008,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          dumbbells: { left: arms.wrists.left, right: arms.wrists.right, axis: 'x' },
+        },
+        cameraTarget: v3(0.04, 1.05, 0),
+        cameraDist: 2.65,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 23.11 Standing Single-Arm Low Cable Curl (Low pulley ahead on +Z side, clean cable outside leg!)
+  if (arch === 'ex_curl_cavo_basso_singolo') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(-0.08, 0.85, 0);
+    const torso = buildUprightTorso(pelvis, 4);
+    const legL = solveIK3D(torso.hips.left, v3(0.10, 0.06, -0.17), SEG.thigh, SEG.shin, v3(1, 0.15, -0.08));
+    const legR = solveIK3D(torso.hips.right, v3(-0.14, 0.06, 0.16), SEG.thigh, SEG.shin, v3(1, 0.15, 0.08));
+    const ankles = { left: legL.end, right: legR.end };
+    const feet = makeFeet(ankles, 0, 0);
+
+    // Working right elbow anchored beside ribs; forearm sweeps from low extended toward shoulder
+    const elbowR = v3(torso.shoulders.right.x + 0.03, torso.shoulders.right.y - SEG.upperArm + 0.01, 0.24);
+    const foreRad = (lerp(-64, 54, d) * Math.PI) / 180;
+    const wristR = v3(elbowR.x + Math.cos(foreRad) * SEG.forearm, elbowR.y + Math.sin(foreRad) * SEG.forearm, 0.25);
+    const leftRest = v3(torso.hips.left.x + 0.02, torso.hips.left.y - 0.04, -0.25);
+    const armL = solveIK3D(torso.shoulders.left, leftRest, SEG.upperArm, SEG.forearm, v3(-0.25, -0.5, -0.82));
+    const elbowAng = jointAngleDeg(torso.shoulders.right, elbowR, wristR);
+
+    // Low pulley ahead on +Z = +0.28 so cable runs cleanly outside right leg & lengthens as wrist curls up!
+    const towerX = 0.86;
+    const towerZ = 0.28;
+    const pulleyY = 0.30;
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.008,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: { left: armL.mid, right: elbowR },
+        wrists: { left: armL.end, right: wristR },
+        hips: torso.hips,
+        knees: { left: legL.mid, right: legR.mid },
+        ankles,
+        footHeels: feet.heels,
+        footToes: feet.toes,
+        palmDir: v3(1, 0, 0),
+        palmDirOverride: { left: v3(0, 0, -1) },
+        apparatus: {
+          machine: {
+            kind: 'cable_towers',
+            stackTravelM: 0.32,
+            towers: [
+              {
+                x: towerX,
+                z: towerZ,
+                pulleyY,
+                target: wristR,
+                attachment: { kind: 'd_handle', left: wristR, right: wristR },
+              },
+            ],
+          },
+        },
+        cameraTarget: v3(0.20, 0.96, 0.06),
+        cameraDist: 2.95,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 23.12 High-Cable Double-Biceps Curl / Hercules Curl (Centered between dual high cable towers)
+  if (arch === 'ex_curl_hercules_cavi') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0, 0.855, 0);
+    const torso = buildUprightTorso(pelvis, 2);
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.17), v3(1, 0.15, 0), 0);
+
+    // Upper arms abducted horizontally out to ±Z at shoulder height; forearms curl inward toward temples!
+    const elbowL = v3(torso.shoulders.left.x + 0.04, torso.shoulders.left.y + 0.02, torso.shoulders.left.z - SEG.upperArm + 0.01);
+    const elbowR = v3(torso.shoulders.right.x + 0.04, torso.shoulders.right.y + 0.02, torso.shoulders.right.z + SEG.upperArm - 0.01);
+    const curlRad = (lerp(18, 126, d) * Math.PI) / 180; // 18° out toward tower -> 126° curled above/in toward head!
+    const wristL = v3(
+      elbowL.x + 0.02,
+      elbowL.y + Math.sin(curlRad) * SEG.forearm,
+      elbowL.z - Math.cos(curlRad) * SEG.forearm
+    );
+    const wristR = v3(
+      elbowR.x + 0.02,
+      elbowR.y + Math.sin(curlRad) * SEG.forearm,
+      elbowR.z + Math.cos(curlRad) * SEG.forearm
+    );
+    const elbowAng = jointAngleDeg(torso.shoulders.right, elbowR, wristR);
+
+    const towerZ = 1.04;
+    const pulleyY = 1.66;
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.008,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: { left: elbowL, right: elbowR },
+        wrists: { left: wristL, right: wristR },
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          machine: {
+            kind: 'cable_towers',
+            stackTravelM: 0.36,
+            towers: [
+              {
+                x: 0.06,
+                z: -towerZ,
+                pulleyY,
+                target: wristL,
+                attachment: { kind: 'd_handle', left: wristL, right: wristL },
+              },
+              {
+                x: 0.06,
+                z: towerZ,
+                pulleyY,
+                target: wristR,
+                attachment: { kind: 'd_handle', left: wristR, right: wristR },
+              },
+            ],
+          },
+        },
+        cameraTarget: v3(0, 1.12, 0),
+        cameraDist: 3.15,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 23.13 Reverse-Grip Cable Triceps Pushdown (Supinated palms up palmDir +X, high pulley cleanly in front)
+  if (arch === 'ex_pushdown_presa_inversa_cavo') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(-0.08, 0.85, 0);
+    const torso = buildUprightTorso(pelvis, 11);
+    const legs = solveSymmetricLegs(torso.hips, pair(-0.04, 0.06, 0.16), v3(1, 0.15, 0), 0);
+
+    const elbowL = v3(torso.shoulders.left.x + 0.03, torso.shoulders.left.y - SEG.upperArm + 0.01, -0.21);
+    const elbowR = v3(torso.shoulders.right.x + 0.03, torso.shoulders.right.y - SEG.upperArm + 0.01, 0.21);
+    const foreRad = (lerp(24, -76, d) * Math.PI) / 180;
+    const wristL = v3(elbowL.x + Math.cos(foreRad) * SEG.forearm, elbowL.y + Math.sin(foreRad) * SEG.forearm, -0.19);
+    const wristR = v3(elbowR.x + Math.cos(foreRad) * SEG.forearm, elbowR.y + Math.sin(foreRad) * SEG.forearm, 0.19);
+    const elbowAng = jointAngleDeg(torso.shoulders.right, elbowR, wristR);
+
+    const barMid = v3((wristL.x + wristR.x) * 0.5, (wristL.y + wristR.y) * 0.5, 0);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.006,
+        shoulders: torso.shoulders,
+        elbows: { left: elbowL, right: elbowR },
+        wrists: { left: wristL, right: wristR },
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(1, 0, 0),
+        apparatus: {
+          machine: {
+            kind: 'cable_towers',
+            stackTravelM: 0.38,
+            towers: [
+              {
+                x: 0.42,
+                z: 0,
+                pulleyY: 2.02,
+                target: barMid,
+                attachment: { kind: 'bar', left: wristL, right: wristR, apex: barMid },
+              },
+            ],
+          },
+        },
+        cameraTarget: v3(0.10, 1.05, 0),
+        cameraDist: 2.95,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 23.14 Smith Machine JM Press (Supine flat bench, feet pointing -X, palmDir -X, vertical Smith bar to clavicles)
+  if (arch === 'ex_jm_press_smith') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const benchY = 0.44;
+    const pelvis = v3(-0.22, benchY + 0.12, 0);
+    const neckBase = v3(pelvis.x + SEG.torso, benchY + 0.12, 0);
+    const head = v3(neckBase.x + SEG.head, benchY + 0.135, 0);
+    const shoulders = pair(neckBase.x - 0.05, benchY + 0.11, SEG.shoulderHalfW);
+    const hips = pair(pelvis.x - 0.03, benchY + 0.10, SEG.hipHalfW);
+    const ankleTarget = pair(pelvis.x - 0.44, 0.06, 0.20);
+    const legL = solveIK3D(hips.left, ankleTarget.left, SEG.thigh, SEG.shin, v3(-0.35, 1, -0.24));
+    const legR = solveIK3D(hips.right, ankleTarget.right, SEG.thigh, SEG.shin, v3(-0.35, 1, 0.24));
+    const knees = { left: legL.mid, right: legR.mid };
+    const ankles = { left: legL.end, right: legR.end };
+    const footHeels = {
+      left: v3(ankles.left.x + 0.04, 0.01, ankles.left.z),
+      right: v3(ankles.right.x + 0.04, 0.01, ankles.right.z),
+    };
+    const footToes = {
+      left: v3(ankles.left.x - 0.12, 0.01, ankles.left.z),
+      right: v3(ankles.right.x - 0.12, 0.01, ankles.right.z),
+    };
+
+    // Bar sits higher toward upper chest/clavicles with close grip (z=±0.21) & elbows pointing forward (-X)
+    const barX = shoulders.left.x - 0.02;
+    const barY = lerp(shoulders.left.y + 0.53, shoulders.left.y + 0.22, d);
+    const wristsT = pair(barX, barY, 0.22);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(-0.92, 0.25, -0.32), v3(-0.92, 0.25, 0.32));
+    const elbowAng = jointAngleDeg(shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'supine',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: -0.018,
+        thoracicCurveOffsetM: -0.008,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees,
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          bench: { kind: 'flat', seatPos: v3(0.02, benchY, 0), backAngleDeg: 0, seatLength: 1.18 },
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.96,
+            plateRadius: 0.20,
+            plateThickness: 0.046,
+          },
+          machine: {
+            kind: 'smith_machine',
+            barX,
+            barY,
+            rackWidth: 1.24,
+          },
+        },
+        cameraTarget: v3(0.02, 0.78, 0),
+        cameraDist: 2.95,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 23.15 Wide-Stance Dumbbell Sumo Squat (Wide feet z=±0.34, vertical dumbbell centered between thighs)
+  if (arch === 'ex_sumo_squat_man') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const pelvis = v3(lerp(0, -0.14, d), lerp(0.82, 0.45, d), 0);
+    const torso = buildUprightTorso(pelvis, lerp(4, 18, d));
+    const legL = solveIK3D(torso.hips.left, v3(0.02, 0.06, -0.34), SEG.thigh, SEG.shin, v3(0.68, 0.22, -0.70));
+    const legR = solveIK3D(torso.hips.right, v3(0.02, 0.06, 0.34), SEG.thigh, SEG.shin, v3(0.68, 0.22, 0.70));
+    const ankles = { left: legL.end, right: legR.end };
+    const footHeels = {
+      left: v3(ankles.left.x - 0.03, 0.01, ankles.left.z + 0.02),
+      right: v3(ankles.right.x - 0.03, 0.01, ankles.right.z - 0.02),
+    };
+    const footToes = {
+      left: v3(ankles.left.x + 0.11, 0.01, ankles.left.z - 0.08),
+      right: v3(ankles.right.x + 0.11, 0.01, ankles.right.z + 0.08),
+    };
+
+    // Both hands hold the top plate of one heavy vertical dumbbell centered between the legs
+    const dbPos = v3(torso.shoulders.left.x + 0.08, Math.max(0.24, torso.shoulders.left.y - 0.54), 0);
+    const wristsT = { left: v3(dbPos.x, dbPos.y, -0.05), right: v3(dbPos.x, dbPos.y, 0.05) };
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.15, -0.45, -0.88), v3(-0.15, -0.45, 0.88));
+    const kneeAng = jointAngleDeg(torso.hips.right, legR.mid, legR.end);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.006,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        knees: { left: legL.mid, right: legR.mid },
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          dumbbells: { left: v3(99, 99, 99), right: dbPos, axis: 'y' },
+        },
+        cameraTarget: v3(0.0, 0.78, 0),
+        cameraDist: 2.85,
+      },
+      'knee',
+      kneeAng
+    );
+  }
+
+  // 23.16 Smith Machine Hip Thrust (Low-to-high glute bridge on stationary hip_thrust bench, fixed vertical Smith rail!)
+  if (arch === 'ex_hip_thrust_smith') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const benchTopY = 0.44;
+    // Scapulae pivot cleanly on the front edge of the stationary bench (exact proven geometry matching ex_hip_thrust_bil!)
+    const scapPivot = v3(0.28, benchTopY + 0.08, 0);
+    const pelvisY = lerp(0.18, benchTopY + 0.06, d); // Hips start LOW near floor (0.18) and drive UP to horizontal bridge (0.50)!
+    const pelvisX = scapPivot.x - Math.sqrt(Math.max(0.05, SEG.torso * SEG.torso - (scapPivot.y - pelvisY) ** 2));
+    const pelvis = v3(pelvisX, pelvisY, 0);
+    const neckBase = v3(scapPivot.x + 0.06, scapPivot.y + lerp(0.06, 0.01, d), 0);
+    const head = v3(neckBase.x + 0.16, neckBase.y + lerp(0.14, 0.06, d), 0);
+    const shoulders = pair(scapPivot.x - 0.02, scapPivot.y, SEG.shoulderHalfW);
+    const hips = pair(pelvis.x - 0.03, pelvis.y - 0.01, SEG.hipHalfW);
+
+    // Feet firmly planted so shins reach true 90° vertical at top hip lockout
+    const fixedFootX = scapPivot.x - SEG.torso - 0.40;
+    const anklesBase = pair(fixedFootX, 0.06, 0.17);
+    const legL = solveIK3D(hips.left, anklesBase.left, SEG.thigh, SEG.shin, v3(-0.35, 1, -0.22));
+    const legR = solveIK3D(hips.right, anklesBase.right, SEG.thigh, SEG.shin, v3(-0.35, 1, 0.22));
+    const ankles = { left: legL.end, right: legR.end };
+    const footHeels = {
+      left: v3(ankles.left.x + 0.04, 0.01, ankles.left.z),
+      right: v3(ankles.right.x + 0.04, 0.01, ankles.right.z),
+    };
+    const footToes = {
+      left: v3(ankles.left.x - 0.12, 0.01, ankles.left.z),
+      right: v3(ankles.right.x - 0.12, 0.01, ankles.right.z),
+    };
+
+    // Smith machine bar travels strictly vertically along fixed rail barX over the hip crease
+    const barX = -0.18;
+    const barY = Math.max(0.26, pelvis.y + 0.165);
+    const wristsT = pair(barX, barY, 0.30);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(0.3, -0.2, -0.9), v3(0.3, -0.2, 0.9));
+    const hipAng = jointAngleDeg(neckBase, pelvis, legR.mid);
+
+    return finalize(
+      {
+        orientation: 'supine',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: lerp(0.015, 0.0, d),
+        thoracicCurveOffsetM: 0.0,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees: { left: legL.mid, right: legR.mid },
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(0, -1, 0),
+        apparatus: {
+          bench: { kind: 'hip_thrust', seatPos: v3(0.56, benchTopY, 0), backAngleDeg: 0, seatLength: 0.56 },
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.94,
+            plateRadius: 0.21,
+            plateThickness: 0.048,
+          },
+          machine: {
+            kind: 'smith_machine',
+            barX,
+            barY,
+            rackWidth: 1.24,
+          },
+        },
+        cameraTarget: v3(-0.08, 0.52, 0),
+        cameraDist: 2.95,
+      },
+      'hip',
+      hipAng
+    );
+  }
+
+  // 23.17 Nordic Hamstring Curl (Mounted on realistic Nordic Bench: cushioned knee pad + rear heel plate + twin Achilles hold-down rollers!)
+  if (arch === 'ex_nordic_hamstring_curl') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const kneeX = 0.08;
+    const kneeY = 0.115; // Rests flush on top of padded kneeling cushion (y=0.095)
+    const knees = pair(kneeX, kneeY, 0.14);
+    const ankles = pair(kneeX - SEG.shin, 0.105, 0.14); // Locked cleanly underneath twin foam Achilles rollers!
+    const footHeels = pair(ankles.right.x - 0.02, 0.15, 0.14);
+    const footToes = pair(ankles.right.x - 0.04, 0.03, 0.14);
+
+    // Rigid straight thigh-pelvis-torso pivots forward around anchored knees from 86° vertical to 38° deep eccentric!
+    const bodyDeg = lerp(86, 38, d);
+    const bodyRad = (bodyDeg * Math.PI) / 180;
+    const upDir = v3(Math.cos(bodyRad), Math.sin(bodyRad), 0);
+    const hipPlanar = Math.sqrt(SEG.thigh * SEG.thigh - (0.14 - SEG.hipHalfW) ** 2);
+    const hips = pair(kneeX + upDir.x * hipPlanar, kneeY + upDir.y * hipPlanar, SEG.hipHalfW);
+    const pelvis = v3(hips.right.x, hips.right.y + 0.02, 0);
+    const neckBase = add(pelvis, scale(upDir, SEG.torso));
+    const head = add(neckBase, scale(upDir, SEG.head));
+    const shBase = sub(neckBase, scale(upDir, 0.05));
+    const shoulders = pair(shBase.x, shBase.y, SEG.shoulderHalfW);
+
+    // Hands held ready in front of chest / reaching gently forward for controlled eccentric braking
+    const antDir = v3(Math.sin(bodyRad), -Math.cos(bodyRad), 0);
+    const handBase = add(add(shBase, scale(antDir, lerp(0.18, 0.34, d))), scale(upDir, -0.14));
+    const wristsT = pair(handBase.x, Math.max(0.18, handBase.y), 0.19);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(-0.35, -0.55, -0.75), v3(-0.35, -0.55, 0.75));
+    const kneeAng = jointAngleDeg(hips.right, knees.right, ankles.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: -0.008,
+        thoracicCurveOffsetM: -0.004,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees,
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(0, -1, 0),
+        apparatus: {
+          machine: {
+            kind: 'nordic_bench',
+            kneePos: v3(kneeX, kneeY, 0),
+            anklePos: v3(ankles.right.x, ankles.right.y, 0),
+          },
+        },
+        cameraTarget: v3(0.16, 0.56, 0),
+        cameraDist: 2.65,
+      },
+      'knee',
+      kneeAng
+    );
+  }
+
+  // 23.18 Single-Arm Dumbbell Suitcase Deadlift (Asymmetric right-side load, dead-level anti-lateral-flexion torso!)
+  if (arch === 'ex_stacco_valigia_man') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const leanDeg = lerp(3, 46, d);
+    const pelvis = v3(lerp(0, -0.22, d), lerp(0.84, 0.67, d), 0);
+    const torso = buildUprightTorso(pelvis, leanDeg, lerp(0, -10, d));
+    const legs = solveSymmetricLegs(torso.hips, pair(0.0, 0.06, 0.16), v3(1, 0.18, 0), 0);
+
+    // Right arm hangs straight vertically beside right thigh holding heavy dumbbell; left arm poised cleanly out to -Z
+    const rWrist = v3(torso.shoulders.right.x + 0.02, Math.max(0.22, torso.shoulders.right.y - 0.55), 0.28);
+    const lWrist = v3(torso.shoulders.left.x + 0.06, torso.shoulders.left.y - 0.36, -0.44);
+    const arms = solveSymmetricArms(torso.shoulders, { left: lWrist, right: rWrist }, v3(-0.2, -0.4, -0.88), v3(-0.2, -0.4, 0.88));
+    const hipAng = jointAngleDeg(torso.neckBase, pelvis, legs.knees.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.012,
+        thoracicCurveOffsetM: -0.006,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          dumbbells: { left: v3(99, 99, 99), right: arms.wrists.right, axis: 'x' },
+        },
+        cameraTarget: v3(0.02, 0.82, 0.04),
+        cameraDist: 2.75,
+      },
+      'hip',
+      hipAng
+    );
+  }
+
+  // 23.19 Floor V-Up / Abdominal Jackknife (Simultaneous spinal C-flexion + straight-leg raise into crisp V!)
+  if (arch === 'ex_v_up_corpo') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(-0.08, 0.125, 0);
+    // Torso rises from flat supine (2°) up to 54° V-fold with shortened spinal chord & real anterior C-curl!
+    const torsoDeg = lerp(3, 56, d);
+    const torsoRad = (torsoDeg * Math.PI) / 180;
+    const chord = lerp(SEG.torso, SEG.torso * 0.86, d);
+    const neckBase = v3(pelvis.x + Math.cos(torsoRad) * chord, pelvis.y + Math.sin(torsoRad) * chord, 0);
+    const head = v3(
+      neckBase.x + Math.cos(torsoRad + lerp(0.05, 0.42, d)) * SEG.head,
+      neckBase.y + Math.sin(torsoRad + lerp(0.05, 0.42, d)) * SEG.head,
+      0
+    );
+    const shCenter = v3(
+      lerp(pelvis.x, neckBase.x, 0.88) - Math.sin(torsoRad) * lerp(0, 0.06, d),
+      lerp(pelvis.y, neckBase.y, 0.88) + Math.cos(torsoRad) * lerp(0, 0.06, d),
+      0
+    );
+    const shoulders = pair(shCenter.x, shCenter.y, SEG.shoulderHalfW);
+    const hips = pair(pelvis.x - 0.03, pelvis.y, SEG.hipHalfW);
+
+    // Nearly straight legs lift from hollow-body hover (170°) up to crisp V peak (120°);
+    // foot vector stays aligned with exact perpendicular anterior shin normal so calves NEVER flip 180°!
+    const legDeg = lerp(170, 120, d);
+    const legRad = (legDeg * Math.PI) / 180;
+    const knees = pair(hips.right.x + Math.cos(legRad) * SEG.thigh, hips.right.y + Math.sin(legRad) * SEG.thigh, 0.11);
+    const shinRad = ((legDeg + 6) * Math.PI) / 180;
+    const shinDir = v3(Math.cos(shinRad), Math.sin(shinRad), 0);
+    const shinAnt = v3(Math.sin(shinRad), -Math.cos(shinRad), 0);
+    const ankles = pair(knees.right.x + shinDir.x * SEG.shin, knees.right.y + shinDir.y * SEG.shin, 0.11);
+    const footHeels = pair(ankles.right.x - shinAnt.x * 0.03, ankles.right.y - shinAnt.y * 0.03, 0.11);
+    const footToes = pair(
+      ankles.right.x + shinDir.x * 0.04 + shinAnt.x * 0.11,
+      ankles.right.y + shinDir.y * 0.04 + shinAnt.y * 0.11,
+      0.11
+    );
+
+    // Arms sweep smoothly from overhead hollow (+14°) forward to reach ankles/shins (+155°)!
+    const armDeg = lerp(12, 148, d);
+    const armRad = (armDeg * Math.PI) / 180;
+    const wristsT = pair(shoulders.right.x + Math.cos(armRad) * 0.54, shoulders.right.y + Math.sin(armRad) * 0.54, 0.18);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(0, -0.25, -0.95), v3(0, -0.25, 0.95));
+    const spineAng = Math.round(lerp(174, 96, d));
+
+    return finalize(
+      {
+        orientation: 'supine',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: lerp(0.01, 0.11, d),
+        thoracicCurveOffsetM: lerp(0.005, 0.13, d),
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees,
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(0, 0, -1),
+        apparatus: {},
+        cameraTarget: v3(-0.04, 0.42, 0),
+        cameraDist: 2.65,
+      },
+      'spine',
+      spineAng
+    );
+  }
+
+  // 23.20 Controlled Alternating Mountain Climber (High Plank with alternating knee-to-chest drive!)
+  if (arch === 'ex_mountain_climber_corpo') {
+    const isSecondHalf = wrapped >= 0.5;
+    const subPhase = isSecondHalf ? (wrapped - 0.5) * 2 : wrapped * 2;
+    const drv = cycleDepth(subPhase);
+    const drvR = isSecondHalf ? 0 : drv;
+    const drvL = isSecondHalf ? drv : 0;
+    stretchFactor = 1 - Math.max(drvR, drvL);
+    stretchAtHalf = false;
+
+    // Crisp rigid high plank facing +X, hands planted directly beneath shoulders
+    const pelvis = v3(-0.08, 0.54, 0);
+    const torsoRad = (4 * Math.PI) / 180;
+    const tDir = v3(Math.cos(torsoRad), Math.sin(torsoRad), 0);
+    const neckBase = add(pelvis, scale(tDir, SEG.torso));
+    const head = add(neckBase, scale(tDir, SEG.head));
+    const shCenter = sub(neckBase, scale(tDir, 0.05));
+    const shoulders = pair(shCenter.x, shCenter.y - 0.02, SEG.shoulderHalfW);
+    const hips = pair(pelvis.x - 0.02, pelvis.y - 0.02, SEG.hipHalfW);
+
+    const wristsT = pair(shoulders.right.x + 0.01, 0.03, 0.21);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(-0.75, 0.25, -0.55), v3(-0.75, 0.25, 0.55));
+
+    // Pure FK thigh + smooth monotonic shin tuck keeps exact SEG lengths and continuous anterior vectors (zero glute/calf flips!)
+    const solveClimberLeg = (hip: Vec3, sideZ: number, v: number) => {
+      const thRad = (lerp(-146, -48, v) * Math.PI) / 180;
+      const knee = v3(hip.x + Math.cos(thRad) * SEG.thigh, hip.y + Math.sin(thRad) * SEG.thigh, sideZ);
+      const shDeg = lerp(-146, -182, Math.pow(v, 0.78));
+      const shRad = (shDeg * Math.PI) / 180;
+      const shDir = v3(Math.cos(shRad), Math.sin(shRad), 0);
+      const shAnt = v3(-shDir.y, shDir.x, 0);
+      const ankle = v3(knee.x + shDir.x * SEG.shin, knee.y + shDir.y * SEG.shin, sideZ);
+      const heel = v3(ankle.x - shAnt.x * 0.03, Math.max(0.02, ankle.y - shAnt.y * 0.03), sideZ);
+      const toe = v3(ankle.x + shAnt.x * 0.11, Math.max(0.01, ankle.y + shAnt.y * 0.11), sideZ);
+      return { knee, ankle, heel, toe };
+    };
+    const lLeg = solveClimberLeg(hips.left, -0.13, drvL);
+    const rLeg = solveClimberLeg(hips.right, 0.13, drvR);
+    const hipAng = Math.min(
+      jointAngleDeg(neckBase, hips.right, rLeg.knee),
+      jointAngleDeg(neckBase, hips.left, lLeg.knee)
+    );
+
+    return finalize(
+      {
+        orientation: 'prone',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: lerp(0.0, 0.02, Math.max(drvR, drvL)),
+        thoracicCurveOffsetM: 0.01,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees: { left: lLeg.knee, right: rLeg.knee },
+        ankles: { left: lLeg.ankle, right: rLeg.ankle },
+        footHeels: { left: lLeg.heel, right: rLeg.heel },
+        footToes: { left: lLeg.toe, right: rLeg.toe },
+        palmDir: v3(0, -1, 0),
+        handDir: { left: v3(1, 0, 0), right: v3(1, 0, 0) },
+        apparatus: {},
+        cameraTarget: v3(-0.08, 0.36, 0),
+        cameraDist: 2.55,
+      },
+      'hip',
+      hipAng
+    );
+  }
+
+  // =========================================================================
+  // 24. BATCH 3: 20 ADDITIONAL EXERCISES & VARIANTS (163 -> 183)
+  // Strictly compliant with BIOMECHANICS_LESSONS_LEARNED.md Rules 1-20
+  // =========================================================================
+
+  // 24.1 Diamond Push-Up (Close-grip triceps push-up, rigid plank, head cleanly > 22cm above floor!)
+  if (arch === 'ex_pushup_diamante_corpo') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const toeX = -0.76;
+    const ankles = pair(toeX + 0.05, 0.11, 0.11);
+    const footToes = pair(toeX, 0.015, 0.11);
+    const footHeels = pair(toeX + 0.02, 0.155, 0.11);
+
+    const bodyPitchRad = (lerp(20, 6.5, d) * Math.PI) / 180;
+    const dirBody = v3(Math.cos(bodyPitchRad), Math.sin(bodyPitchRad), 0);
+    const knees = pair(ankles.right.x + dirBody.x * SEG.shin, ankles.right.y + dirBody.y * SEG.shin, 0.11);
+    const hips = pair(knees.right.x + dirBody.x * SEG.thigh, knees.right.y + dirBody.y * SEG.thigh, SEG.hipHalfW);
+    const pelvis = v3(hips.right.x, hips.right.y + 0.01, 0);
+    const neckBase = add(pelvis, scale(dirBody, SEG.torso));
+    const headRaw = add(neckBase, scale(dirBody, SEG.head));
+    const head = v3(headRaw.x, headRaw.y + 0.02, 0);
+    const shCenter = sub(neckBase, scale(dirBody, 0.05));
+    const shoulders = pair(shCenter.x, shCenter.y - 0.02, SEG.shoulderHalfW);
+
+    // Close diamond hands placed directly under mid-sternum (z = ±0.085), elbows tucked close to ribs!
+    const wristsT = pair(0.38, 0.03, 0.085);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(-0.80, 0.42, -0.42), v3(-0.80, 0.42, 0.42));
+    const elbowAng = jointAngleDeg(shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'prone',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: 0.0,
+        thoracicCurveOffsetM: 0.0,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees,
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(0, -1, 0),
+        handDir: { left: norm(v3(0.85, 0, 0.52)), right: norm(v3(0.85, 0, -0.52)) },
+        apparatus: {},
+        cameraTarget: v3(-0.08, 0.34, 0),
+        cameraDist: 2.55,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 24.2 30° Incline Neutral-Grip Dumbbell Press (Flush seated contact, palms facing inward, elbows tucked!)
+  if (arch === 'ex_spinte_inclinata_presa_neutra_man') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const seatY = 0.42;
+    const pelvis = v3(-0.02, seatY + 0.09, 0);
+    const torso = buildBenchTorso(pelvis, 30);
+    const legs = solveSymmetricLegs(torso.hips, pair(0.36, 0.06, 0.22), v3(1, 0.12, 0), 0);
+
+    const wX = lerp(torso.shoulders.left.x + 0.14, torso.shoulders.left.x + 0.24, d);
+    const wY = lerp(torso.shoulders.left.y + 0.50, torso.shoulders.left.y + 0.06, d);
+    const wZ = lerp(0.18, 0.26, d);
+    const wristsT = pair(wX, wY, wZ);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(0.25, -0.84, -0.48), v3(0.25, -0.84, 0.48));
+    const elbowAng = jointAngleDeg(torso.shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.012,
+        thoracicCurveOffsetM: -0.006,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          bench: { kind: 'incline', seatPos: v3(pelvis.x, seatY, 0), backAngleDeg: 30, seatLength: 0.44 },
+          dumbbells: { left: arms.wrists.left, right: arms.wrists.right, axis: 'x' },
+        },
+        cameraTarget: v3(0.02, 0.88, 0),
+        cameraDist: 2.75,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 24.3 Single-Arm Mid-Cable Chest Fly (Pulley behind & lateral, right arm sweeps cleanly across midline!)
+  if (arch === 'ex_croci_cavo_unilaterale_petto') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0.06, 0.85, 0);
+    const torso = buildUprightTorso(pelvis, 8);
+    // Athletic staggered stance: left leg forward, right leg back
+    const legL = solveIK3D(torso.hips.left, v3(0.22, 0.06, -0.17), SEG.thigh, SEG.shin, v3(1, 0.15, -0.1));
+    const legR = solveIK3D(torso.hips.right, v3(-0.14, 0.06, 0.18), SEG.thigh, SEG.shin, v3(1, 0.15, 0.1));
+    const ankles = { left: legL.end, right: legR.end };
+    const footHeels = {
+      left: v3(ankles.left.x - 0.04, 0.01, ankles.left.z),
+      right: v3(ankles.right.x - 0.04, 0.01, ankles.right.z),
+    };
+    const footToes = {
+      left: v3(ankles.left.x + 0.12, 0.01, ankles.left.z),
+      right: v3(ankles.right.x + 0.12, 0.01, ankles.right.z),
+    };
+
+    // Working right arm sweeps in crisp horizontal adduction arc across sternum; left hand braced on hip!
+    const sweepRad = (lerp(18, 118, d) * Math.PI) / 180; // 18° open lateral -> 118° past midline!
+    const reach = 0.51;
+    const wrR = v3(
+      torso.shoulders.right.x + Math.sin(sweepRad) * reach,
+      torso.shoulders.right.y - 0.06,
+      torso.shoulders.right.z + Math.cos(sweepRad) * reach
+    );
+    const wrL = v3(pelvis.x + 0.04, pelvis.y + 0.06, -0.22);
+    const armR = solveIK3D(torso.shoulders.right, wrR, SEG.upperArm, SEG.forearm, v3(-0.2, -0.45, 0.86));
+    const armL = solveIK3D(torso.shoulders.left, wrL, SEG.upperArm, SEG.forearm, v3(-0.25, -0.35, -0.90));
+    const shAng = Math.round(lerp(100, 18, d));
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: { left: armL.mid, right: armR.mid },
+        wrists: { left: armL.end, right: armR.end },
+        hips: torso.hips,
+        knees: { left: legL.mid, right: legR.mid },
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          machine: {
+            kind: 'cable_towers',
+            towers: [
+              {
+                x: -0.36,
+                z: 0.62,
+                pulleyY: 1.24,
+                target: armR.end,
+                attachment: { kind: 'd_handle', left: armR.end, right: armR.end },
+              },
+            ],
+            stackTravelM: 0.34,
+          },
+        },
+        cameraTarget: v3(0.08, 1.06, 0.12),
+        cameraDist: 2.95,
+      },
+      'shoulder',
+      shAng
+    );
+  }
+
+  // 24.4 Single-Arm Landmine Meadows Row (Perpendicular landmine pivot to left, staggered stance with left forearm braced on front thigh, bare right overhand grip directly on thick outer Olympic sleeve!)
+  if (arch === 'ex_meadows_row_bil') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(-0.22, 0.74, -0.02);
+    const torso = buildUprightTorso(pelvis, 56, -10);
+    const legL = solveIK3D(torso.hips.left, v3(0.10, 0.06, -0.22), SEG.thigh, SEG.shin, v3(1, 0.20, -0.14));
+    const legR = solveIK3D(torso.hips.right, v3(-0.34, 0.06, 0.20), SEG.thigh, SEG.shin, v3(1, 0.20, 0.14));
+    const ankles = { left: legL.end, right: legR.end };
+    const footHeels = {
+      left: v3(ankles.left.x - 0.04, 0.01, ankles.left.z),
+      right: v3(ankles.right.x - 0.04, 0.01, ankles.right.z),
+    };
+    const footToes = {
+      left: v3(ankles.left.x + 0.12, 0.01, ankles.left.z),
+      right: v3(ankles.right.x + 0.12, 0.01, ankles.right.z),
+    };
+
+    // Left forearm/hand braced firmly across top of front left thigh for spine support!
+    const wrL = v3(legL.mid.x - 0.04, legL.mid.y + 0.06, legL.mid.z + 0.06);
+    const armL = solveIK3D(torso.shoulders.left, wrL, SEG.upperArm, SEG.forearm, v3(-0.35, 0.20, -0.90));
+
+    // Perpendicular landmine pivot anchored on the floor far to the left (-Z) and clearly ahead of left shin:
+    // right bare hand directly grips the thick 50mm outer Olympic sleeve along a true constant-length landmine arc!
+    const pivotPos = v3(0.42, 0.07, -1.24);
+    const barLen = 1.66;
+    const rawTarget = v3(lerp(0.36, 0.06, d), lerp(0.42, 0.80, d), lerp(0.38, 0.36, d));
+    const dir = norm(sub(rawTarget, pivotPos));
+    const wrR = add(pivotPos, scale(dir, barLen));
+    const armR = solveIK3D(torso.shoulders.right, wrR, SEG.upperArm, SEG.forearm, v3(-0.55, 0.42, 0.72));
+    const elbowAng = jointAngleDeg(torso.shoulders.right, armR.mid, armR.end);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.012,
+        thoracicCurveOffsetM: -0.008,
+        shoulders: torso.shoulders,
+        elbows: { left: armL.mid, right: armR.mid },
+        wrists: { left: armL.end, right: armR.end },
+        hips: torso.hips,
+        knees: { left: legL.mid, right: legR.mid },
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(0, -1, 0),
+        apparatus: {
+          machine: {
+            kind: 'meadows_landmine',
+            pivotPos,
+            gripPos: armR.end,
+          },
+        },
+        cameraTarget: v3(0.02, 0.68, -0.10),
+        cameraDist: 3.15,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 24.5 Underhand-Grip Seated Cable Row (Supinated shoulder-width straight bar, elbows tucked tight to lower lats!)
+  if (arch === 'ex_pulley_presa_inversa_cavo') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const seatY = 0.42;
+    const pelvis = v3(-0.22, seatY + 0.09, 0);
+    const torso = buildUprightTorso(pelvis, lerp(11, -3, d));
+    const rowAnkles = pair(0.56, 0.36, 0.16);
+    const legs = solveSymmetricLegs(torso.hips, rowAnkles, v3(-0.12, 1, 0), 0);
+    const rowHeels = pair(rowAnkles.right.x + 0.02, rowAnkles.right.y - 0.05, 0.16);
+    const rowToes = pair(rowAnkles.right.x + 0.06, rowAnkles.right.y + 0.11, 0.16);
+    const rowSoleMid = v3(rowAnkles.right.x + 0.05, rowAnkles.right.y + 0.02, 0);
+
+    const wX = lerp(torso.shoulders.left.x + 0.50, pelvis.x + 0.24, d);
+    const wY = lerp(0.84, 0.68, d);
+    const wristsT = pair(wX, wY, 0.24);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.65, -0.52, -0.55), v3(-0.65, -0.52, 0.55));
+    const elbowAng = jointAngleDeg(torso.shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.012,
+        thoracicCurveOffsetM: -0.008,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        footHeels: rowHeels,
+        footToes: rowToes,
+        palmDir: v3(1, 0, 0),
+        apparatus: {
+          bench: { kind: 'flat', seatPos: v3(pelvis.x, seatY, 0), backAngleDeg: 0, seatLength: 0.48 },
+          machine: {
+            kind: 'seated_row',
+            towerX: 1.06,
+            seatPos: v3(pelvis.x, seatY, 0),
+            footPos: rowSoleMid,
+            pulleyPos: v3(1.02, 0.64, 0),
+            leftHand: arms.wrists.left,
+            rightHand: arms.wrists.right,
+            handleStyle: 'wide_bar',
+          },
+        },
+        cameraTarget: v3(0.22, 0.86, 0),
+        cameraDist: 2.95,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 24.6 Smith Machine Barbell Shrugs (Vertical guided scapular elevation, straight arms, crisp upper-trap squeeze!)
+  if (arch === 'ex_scrollate_smith') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0, 0.855, 0);
+    const torso = buildUprightTorso(pelvis, 4);
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.18), v3(1, 0.15, 0), 0);
+
+    // Pure scapular elevation (+6.5cm upward along vertical Smith rails) with straight arms!
+    const shrugLift = lerp(0, 0.065, d);
+    const shoulders = {
+      left: v3(torso.shoulders.left.x, torso.shoulders.left.y + shrugLift, torso.shoulders.left.z),
+      right: v3(torso.shoulders.right.x, torso.shoulders.right.y + shrugLift, torso.shoulders.right.z),
+    };
+    const barX = shoulders.right.x + 0.135;
+    const barY = shoulders.right.y - 0.545;
+    const wristsT = pair(barX, barY, 0.27);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(-0.35, 0, -0.94), v3(-0.35, 0, 0.94));
+    const shAng = Math.round(lerp(5, 28, d));
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.005,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.96,
+            plateRadius: 0.21,
+            plateThickness: 0.048,
+          },
+          machine: {
+            kind: 'smith_machine',
+            barX,
+            barY,
+            rackWidth: 1.24,
+          },
+        },
+        cameraTarget: v3(0.04, 1.04, 0),
+        cameraDist: 2.95,
+      },
+      'shoulder',
+      shAng
+    );
+  }
+
+  // 24.7 High-Cable Crossed Rear Delt Pull-Apart (Dual front pulleys, crossed cables sweeping cleanly wide at shoulder height!)
+  if (arch === 'ex_pull_apart_cavi_alti') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0, 0.855, 0);
+    const torso = buildUprightTorso(pelvis, 3);
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.19), v3(1, 0.15, 0), 0);
+
+    // Arms sweep smoothly from crossed front stretch (14° inward) to full 84° horizontal rear-delt abduction!
+    const sweepRad = (lerp(-14, 84, d) * Math.PI) / 180;
+    const reach = 0.535;
+    const wrL = v3(
+      torso.shoulders.left.x + Math.cos(sweepRad) * reach,
+      torso.shoulders.left.y + 0.02,
+      torso.shoulders.left.z - Math.sin(sweepRad) * reach
+    );
+    const wrR = v3(
+      torso.shoulders.right.x + Math.cos(sweepRad) * reach,
+      torso.shoulders.right.y + 0.02,
+      torso.shoulders.right.z + Math.sin(sweepRad) * reach
+    );
+    const arms = solveSymmetricArms(torso.shoulders, { left: wrL, right: wrR }, v3(-0.35, -0.15, -0.92), v3(-0.35, -0.15, 0.92));
+    const shAng = Math.round(lerp(14, 96, d));
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          machine: {
+            kind: 'cable_towers',
+            towers: [
+              {
+                x: 0.96,
+                z: 0.56,
+                pulleyY: 1.48,
+                target: arms.wrists.left,
+                attachment: { kind: 'd_handle', left: arms.wrists.left, right: arms.wrists.left },
+              },
+              {
+                x: 0.96,
+                z: -0.56,
+                pulleyY: 1.48,
+                target: arms.wrists.right,
+                attachment: { kind: 'd_handle', left: arms.wrists.right, right: arms.wrists.right },
+              },
+            ],
+          },
+        },
+        cameraTarget: v3(0.26, 1.18, 0),
+        cameraDist: 3.15,
+      },
+      'shoulder',
+      shAng
+    );
+  }
+
+  // 24.8 Standing Dumbbell Arnold Press (Supinated front rack smoothly rotates into vertical-forearm overhead press!)
+  if (arch === 'ex_arnold_press_in_piedi_man') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0, 0.855, 0);
+    const torso = buildUprightTorso(pelvis, 2);
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.18), v3(1, 0.15, 0), 0);
+
+    // Pure FK vertical-forearm solver: elbows open smoothly from front rack (82° yaw) to scapular plane (10° yaw) while lifting overhead!
+    const elevRad = (lerp(-40, 72, d) * Math.PI) / 180;
+    const yawRad = (lerp(82, 10, Math.min(1, d * 1.25)) * Math.PI) / 180;
+    const horiz = Math.cos(elevRad) * SEG.upperArm;
+    const solveArnoldArm = (sh: Vec3, side: -1 | 1) => {
+      const elbow = v3(
+        sh.x + Math.sin(yawRad) * horiz,
+        sh.y + Math.sin(elevRad) * SEG.upperArm,
+        sh.z + side * Math.cos(yawRad) * horiz
+      );
+      const tiltX = lerp(0, -0.015, d * d);
+      const tiltZ = -side * lerp(0.02, 0.03, d * d);
+      const tiltY = Math.sqrt(SEG.forearm * SEG.forearm - tiltX * tiltX - tiltZ * tiltZ);
+      const wrist = v3(elbow.x + tiltX, elbow.y + tiltY, elbow.z + tiltZ);
+      return { elbow, wrist };
+    };
+    const armL = solveArnoldArm(torso.shoulders.left, -1);
+    const armR = solveArnoldArm(torso.shoulders.right, 1);
+    const elbows = { left: armL.elbow, right: armR.elbow };
+    const wrists = { left: armL.wrist, right: armR.wrist };
+    const elbowAng = jointAngleDeg(torso.shoulders.right, elbows.right, wrists.right);
+    const rotRad = lerp(0, Math.PI, Math.min(1, d * 1.15));
+    const arnoldPalm = norm(v3(Math.cos(rotRad), 0, -Math.sin(rotRad) * 0.92));
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.006,
+        shoulders: torso.shoulders,
+        elbows,
+        wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: arnoldPalm,
+        apparatus: {
+          dumbbells: { left: wrists.left, right: wrists.right, axis: 'z' },
+        },
+        cameraTarget: v3(0.04, 1.20, 0),
+        cameraDist: 3.0,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 24.9 Single-Arm Standing Dumbbell Overhead Press (Vertical forearm FK on right arm, free left arm counterbalance!)
+  if (arch === 'ex_lento_manubrio_unilaterale_in_piedi') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0, 0.855, 0);
+    const torso = buildUprightTorso(pelvis, 2);
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.20), v3(1, 0.15, 0), 0);
+
+    const elevRad = (lerp(-34, 72, d) * Math.PI) / 180;
+    const scapYawRad = (lerp(28, 10, d) * Math.PI) / 180;
+    const horiz = Math.cos(elevRad) * SEG.upperArm;
+    const shR = torso.shoulders.right;
+    const elR = v3(
+      shR.x + Math.sin(scapYawRad) * horiz,
+      shR.y + Math.sin(elevRad) * SEG.upperArm,
+      shR.z + Math.cos(scapYawRad) * horiz
+    );
+    const tiltX = lerp(0, -0.015, d * d);
+    const tiltZ = -lerp(0, 0.032, d * d);
+    const tiltY = Math.sqrt(SEG.forearm * SEG.forearm - tiltX * tiltX - tiltZ * tiltZ);
+    const wrR = v3(elR.x + tiltX, elR.y + tiltY, elR.z + tiltZ);
+
+    const wrL = v3(torso.shoulders.left.x + 0.04, torso.shoulders.left.y - 0.32, -0.56);
+    const armL = solveIK3D(torso.shoulders.left, wrL, SEG.upperArm, SEG.forearm, v3(-0.2, -0.45, -0.87));
+    const elbowAng = jointAngleDeg(shR, elR, wrR);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.006,
+        shoulders: torso.shoulders,
+        elbows: { left: armL.mid, right: elR },
+        wrists: { left: armL.end, right: wrR },
+        hips: torso.hips,
+        ...legs,
+        palmDir: norm(v3(-0.92, 0, -0.38)),
+        apparatus: {
+          dumbbells: { left: v3(99, 99, 99), right: wrR, axis: 'z' },
+        },
+        cameraTarget: v3(0.02, 1.20, 0.04),
+        cameraDist: 3.0,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 24.10 Standing Barbell Front Raise (Strict upright stance, soft straight arms raising barbell to shoulder/eye height!)
+  if (arch === 'ex_alzate_frontali_bilanciere') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0, 0.855, 0);
+    const torso = buildUprightTorso(pelvis, 3);
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.18), v3(1, 0.15, 0), 0);
+
+    const armRad = (lerp(-74, 8, d) * Math.PI) / 180;
+    const reach = 0.545;
+    const barX = torso.shoulders.left.x + Math.cos(armRad) * reach;
+    const barY = torso.shoulders.left.y + Math.sin(armRad) * reach;
+    const wristsT = pair(barX, barY, 0.25);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(0.15, -0.85, -0.50), v3(0.15, -0.85, 0.50));
+    const shAng = Math.round(lerp(16, 98, d));
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.86,
+            plateRadius: 0.14,
+            plateThickness: 0.036,
+          },
+        },
+        cameraTarget: v3(0.14, 1.08, 0),
+        cameraDist: 2.85,
+      },
+      'shoulder',
+      shAng
+    );
+  }
+
+  // 24.11 Wide-Grip EZ-Bar Upright Row (Shoulder-safe wide grip z=±0.32, elbows lead cleanly to shoulder height!)
+  if (arch === 'ex_tirate_mento_bilanciere_ez') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const pelvis = v3(0, 0.855, 0);
+    const torso = buildUprightTorso(pelvis, 4);
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.18), v3(1, 0.15, 0), 0);
+
+    const barX = torso.shoulders.left.x + lerp(0.14, 0.18, d);
+    const barY = lerp(torso.shoulders.left.y - 0.52, torso.shoulders.left.y - 0.11, d);
+    const wristsT = pair(barX, barY, 0.32);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.12, 0.52, -0.85), v3(-0.12, 0.52, 0.85));
+    const elbowAng = jointAngleDeg(torso.shoulders.right, arms.elbows.right, arms.wrists.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          barbell: {
+            center: v3(barX, barY, 0),
+            halfLength: 0.78,
+            plateRadius: 0.16,
+            plateThickness: 0.04,
+            style: 'ez',
+          },
+        },
+        cameraTarget: v3(0.06, 1.08, 0),
+        cameraDist: 2.85,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 24.12 Barbell Zercher Squat (Barbell cradled inside flexed elbow crooks, upright spine, deep knee-dominant squat!)
+  if (arch === 'ex_squat_zercher_bil') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const pelvis = v3(lerp(0, -0.22, d), lerp(0.84, 0.44, d), 0);
+    const torso = buildUprightTorso(pelvis, lerp(6, 22, d));
+    const legs = solveSymmetricLegs(torso.hips, pair(0.02, 0.06, 0.22), v3(1, 0.18, 0), 0);
+
+    const wrX = torso.shoulders.right.x + lerp(0.22, 0.27, d);
+    const wrY = torso.shoulders.right.y - 0.04;
+    const wristsT = pair(wrX, wrY, 0.08);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(0.32, -0.92, -0.20), v3(0.32, -0.92, 0.20));
+    const barCenter = v3(
+      (arms.elbows.left.x + arms.elbows.right.x) * 0.5 + 0.03,
+      (arms.elbows.left.y + arms.elbows.right.y) * 0.5 + 0.03,
+      0
+    );
+    const kneeAng = jointAngleDeg(torso.hips.right, legs.knees.right, legs.ankles.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.012,
+        thoracicCurveOffsetM: -0.006,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          barbell: {
+            center: barCenter,
+            halfLength: 0.96,
+            plateRadius: 0.21,
+            plateThickness: 0.048,
+          },
+        },
+        cameraTarget: v3(0.02, 0.78, 0),
+        cameraDist: 2.85,
+      },
+      'knee',
+      kneeAng
+    );
+  }
+
+  // 24.13 Feet-Forward Smith Machine Quad Squat (Feet planted +0.24m ahead of vertical Smith rail, barbell flush on upper traps!)
+  if (arch === 'ex_hack_squat_inverso_smith') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const barX = -0.06;
+    const pelvisY = lerp(0.80, 0.43, d);
+    const leanDeg = lerp(8, 15, d);
+    const tmpTorso = buildUprightTorso(v3(0, pelvisY, 0), leanDeg);
+    const pelvisX = barX - (tmpTorso.neckBase.x - 0.08);
+    const pelvis = v3(pelvisX, pelvisY, 0);
+    const torso = buildUprightTorso(pelvis, leanDeg);
+    const legs = solveSymmetricLegs(torso.hips, pair(0.24, 0.06, 0.20), v3(1, 0.16, 0), 0);
+
+    const barPos = v3(torso.neckBase.x - 0.08, torso.neckBase.y - 0.02, 0);
+    const wristsT = pair(barPos.x, barPos.y, 0.34);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.55, -0.65, -0.5), v3(-0.55, -0.65, 0.5));
+    const kneeAng = jointAngleDeg(torso.hips.right, legs.knees.right, legs.ankles.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.012,
+        thoracicCurveOffsetM: -0.006,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          barbell: {
+            center: barPos,
+            halfLength: 0.96,
+            plateRadius: 0.21,
+            plateThickness: 0.048,
+          },
+          machine: {
+            kind: 'smith_machine',
+            barX: barPos.x,
+            barY: barPos.y,
+            rackWidth: 1.24,
+          },
+        },
+        cameraTarget: v3(0.06, 0.82, 0),
+        cameraDist: 2.95,
+      },
+      'knee',
+      kneeAng
+    );
+  }
+
+  // 24.14 Smith Machine Good Morning (Vertical Smith rail riding along dorsal normal across upper traps, deep hip hinge!)
+  if (arch === 'ex_good_morning_smith') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const barX = -0.05;
+    const leanDeg = lerp(6, 58, d);
+    const leanRad = (leanDeg * Math.PI) / 180;
+    const pelvisY = lerp(0.84, 0.74, d);
+    // Posterior/dorsal normal of upper back so bar rides cleanly ON TOP of upper traps at every lean angle
+    const dorsalOffX = -Math.cos(leanRad) * 0.115;
+    const dorsalOffY = Math.sin(leanRad) * 0.115 - 0.025;
+    const tmpTorso = buildUprightTorso(v3(0, pelvisY, 0), leanDeg, lerp(0, -10, d));
+    const pelvisX = barX - (tmpTorso.neckBase.x + dorsalOffX);
+    const pelvis = v3(pelvisX, pelvisY, 0);
+    const torso = buildUprightTorso(pelvis, leanDeg, lerp(0, -10, d));
+    const legs = solveSymmetricLegs(torso.hips, pair(0.04, 0.06, 0.18), v3(1, 0.15, 0), 0);
+
+    const barPos = v3(torso.neckBase.x + dorsalOffX, torso.neckBase.y + dorsalOffY, 0);
+    const wristsT = pair(barPos.x, barPos.y, 0.34);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.55, -0.65, -0.5), v3(-0.55, -0.65, 0.5));
+    const hipAng = jointAngleDeg(torso.neckBase, pelvis, legs.knees.right);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.014,
+        thoracicCurveOffsetM: -0.008,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          barbell: {
+            center: barPos,
+            halfLength: 0.96,
+            plateRadius: 0.21,
+            plateThickness: 0.048,
+          },
+          machine: {
+            kind: 'smith_machine',
+            barX: barPos.x,
+            barY: barPos.y,
+            rackWidth: 1.24,
+          },
+        },
+        cameraTarget: v3(-0.08, 0.84, 0),
+        cameraDist: 2.95,
+      },
+      'hip',
+      hipAng
+    );
+  }
+
+  // 24.15 Heavy Dumbbell Sumo Deadlift (Wide turned-out stance, deeper hip hinge than sumo squat, vertical centered DB!)
+  if (arch === 'ex_stacco_sumo_manubrio') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const pelvis = v3(lerp(0, -0.26, d), lerp(0.83, 0.56, d), 0);
+    const torso = buildUprightTorso(pelvis, lerp(4, 48, d), lerp(0, -10, d));
+    const ankles = pair(0.0, 0.06, 0.34);
+    const legL = solveIK3D(torso.hips.left, ankles.left, SEG.thigh, SEG.shin, v3(0.76, 0.14, -0.64));
+    const legR = solveIK3D(torso.hips.right, ankles.right, SEG.thigh, SEG.shin, v3(0.76, 0.14, 0.64));
+    const footHeels = {
+      left: v3(ankles.left.x - 0.04, 0.01, ankles.left.z + 0.03),
+      right: v3(ankles.right.x - 0.04, 0.01, ankles.right.z - 0.03),
+    };
+    const footToes = {
+      left: v3(ankles.left.x + 0.11, 0.01, ankles.left.z - 0.09),
+      right: v3(ankles.right.x + 0.11, 0.01, ankles.right.z + 0.09),
+    };
+
+    const dbPos = v3(torso.shoulders.left.x + 0.05, Math.max(0.22, torso.shoulders.left.y - 0.545), 0);
+    const wristsT = { left: v3(dbPos.x, dbPos.y, -0.05), right: v3(dbPos.x, dbPos.y, 0.05) };
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.18, -0.45, -0.88), v3(-0.18, -0.45, 0.88));
+    const hipAng = jointAngleDeg(torso.neckBase, pelvis, legR.mid);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.012,
+        thoracicCurveOffsetM: -0.006,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        knees: { left: legL.mid, right: legR.mid },
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(0, 0, -1),
+        apparatus: {
+          dumbbells: { left: v3(99, 99, 99), right: dbPos, axis: 'y' },
+        },
+        cameraTarget: v3(0.0, 0.74, 0),
+        cameraDist: 2.85,
+      },
+      'hip',
+      hipAng
+    );
+  }
+
+  // 24.16 Single-Leg Floor Glute Bridge (Supine on floor, right foot planted, left leg held straight in line with torso!)
+  if (arch === 'ex_glute_bridge_monopodalico') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const scapPivot = v3(0.30, 0.125, 0);
+    const pelvisY = lerp(0.125, 0.39, d);
+    const pelvisX = scapPivot.x - Math.sqrt(Math.max(0.05, SEG.torso * SEG.torso - (pelvisY - scapPivot.y) ** 2));
+    const pelvis = v3(pelvisX, pelvisY, 0);
+    const neckBase = v3(scapPivot.x + 0.05, 0.125, 0);
+    const head = v3(neckBase.x + SEG.head, 0.145, 0);
+    const shoulders = pair(scapPivot.x - 0.02, 0.12, SEG.shoulderHalfW);
+    const hips = pair(pelvis.x - 0.03, pelvis.y - 0.01, SEG.hipHalfW);
+
+    const fixedFootX = scapPivot.x - SEG.torso - 0.36;
+    const legR = solveIK3D(hips.right, v3(fixedFootX, 0.06, 0.16), SEG.thigh, SEG.shin, v3(-0.35, 1, 0.18));
+    const torsoLineRad = Math.atan2(pelvis.y - scapPivot.y, pelvis.x - scapPivot.x);
+    const lLegRad = torsoLineRad - lerp(0.55, 0.02, d);
+    const lDir = v3(Math.cos(lLegRad), Math.sin(lLegRad), 0);
+    const lAnt = v3(Math.sin(lLegRad), -Math.cos(lLegRad), 0);
+    const kneeL = v3(hips.left.x + lDir.x * SEG.thigh, hips.left.y + lDir.y * SEG.thigh, -0.14);
+    const ankleL = v3(kneeL.x + lDir.x * SEG.shin, kneeL.y + lDir.y * SEG.shin, -0.14);
+    const footHeels = {
+      left: v3(ankleL.x - lAnt.x * 0.03, ankleL.y - lAnt.y * 0.03, -0.14),
+      right: v3(legR.end.x + 0.04, 0.01, legR.end.z),
+    };
+    const footToes = {
+      left: v3(ankleL.x + lDir.x * 0.03 + lAnt.x * 0.11, ankleL.y + lDir.y * 0.03 + lAnt.y * 0.11, -0.14),
+      right: v3(legR.end.x - 0.12, 0.01, legR.end.z),
+    };
+
+    const wristsT = pair(shoulders.right.x - 0.44, 0.03, 0.32);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(0, -0.4, -0.9), v3(0, -0.4, 0.9));
+    const hipAng = jointAngleDeg(neckBase, pelvis, legR.mid);
+
+    return finalize(
+      {
+        orientation: 'supine',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: lerp(0.01, -0.005, d),
+        thoracicCurveOffsetM: 0.0,
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees: { left: kneeL, right: legR.mid },
+        ankles: { left: ankleL, right: legR.end },
+        footHeels,
+        footToes,
+        palmDir: v3(0, -1, 0),
+        handDir: { left: v3(-1, 0, 0), right: v3(-1, 0, 0) },
+        apparatus: {},
+        cameraTarget: v3(-0.16, 0.32, 0),
+        cameraDist: 2.55,
+      },
+      'hip',
+      hipAng
+    );
+  }
+
+  // 24.17 Single-Leg Smith Machine Standing Calf Raise (Right forefoot on raised block edge, left knee tucked back, Smith bar flush across back of shoulders/traps!)
+  if (arch === 'ex_calf_raise_monopodalico_smith') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const blockH = 0.14;
+    const toeR = v3(0.152, blockH + 0.038, 0.13);
+    const heelR = v3(lerp(0.005, -0.025, d), blockH + lerp(0.112, -0.022, d), 0.13);
+    const ankleR = v3(lerp(0.032, 0.005, d), blockH + lerp(0.156, 0.038, d), 0.13);
+    const pelvisY = ankleR.y + SEG.shin + SEG.thigh - 0.02;
+    const pelvis = v3(0.0, pelvisY, 0);
+    const torso = buildUprightTorso(pelvis, 2);
+
+    const legR = solveIK3D(torso.hips.right, ankleR, SEG.thigh, SEG.shin, v3(1, 0.10, 0.08));
+    const kneeL = v3(torso.hips.left.x + 0.02, torso.hips.left.y - SEG.thigh + 0.01, -0.14);
+    const shLRad = (-158 * Math.PI) / 180;
+    const shLDir = v3(Math.cos(shLRad), Math.sin(shLRad), 0);
+    const shLAnt = v3(-shLDir.y, shLDir.x, 0);
+    const ankleL = v3(kneeL.x + shLDir.x * SEG.shin, kneeL.y + shLDir.y * SEG.shin, -0.14);
+    const heelL = v3(ankleL.x - shLAnt.x * 0.03, ankleL.y - shLAnt.y * 0.03, -0.14);
+    const toeL = v3(ankleL.x + shLDir.x * 0.03 + shLAnt.x * 0.11, ankleL.y + shLDir.y * 0.03 + shLAnt.y * 0.11, -0.14);
+
+    // Smith barbell resting squarely behind the neck across upper traps/shoulders (constant vertical rail X!)
+    const barPos = v3(torso.neckBase.x - 0.08, torso.neckBase.y - 0.02, 0);
+    const wristsT = pair(barPos.x, barPos.y, 0.34);
+    const arms = solveSymmetricArms(torso.shoulders, wristsT, v3(-0.55, -0.65, -0.5), v3(-0.55, -0.65, 0.5));
+    const ankleAng = Math.round(lerp(132, 74, d));
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips: torso.hips,
+        knees: { left: kneeL, right: legR.mid },
+        ankles: { left: ankleL, right: legR.end },
+        footHeels: { left: heelL, right: heelR },
+        footToes: { left: toeL, right: toeR },
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          calfBlock: { x: 0.175, y: blockH },
+          barbell: {
+            center: barPos,
+            halfLength: 0.96,
+            plateRadius: 0.21,
+            plateThickness: 0.048,
+          },
+          machine: {
+            kind: 'smith_machine',
+            barX: barPos.x,
+            barY: barPos.y,
+            rackWidth: 1.24,
+          },
+        },
+        cameraTarget: v3(0.04, 0.98, 0),
+        cameraDist: 3.05,
+      },
+      'ankle',
+      ankleAng
+    );
+  }
+
+  // 24.18 Seated Single-Arm Low-Cable Concentration Curl (Deep 58° athletic forward hunch, right triceps/elbow pressed 100% flush against inner right thigh!)
+  if (arch === 'ex_curl_concentrato_cavo') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const seatY = 0.42;
+    const pelvis = v3(-0.08, seatY + 0.09, 0);
+    const torso = buildUprightTorso(pelvis, 58, 12);
+    const legL = solveIK3D(torso.hips.left, v3(0.24, 0.06, -0.26), SEG.thigh, SEG.shin, v3(0.86, 0.16, -0.48));
+    const legR = solveIK3D(torso.hips.right, v3(0.24, 0.06, 0.28), SEG.thigh, SEG.shin, v3(0.86, 0.16, 0.48));
+    const ankles = { left: legL.end, right: legR.end };
+    const footHeels = {
+      left: v3(ankles.left.x - 0.04, 0.01, ankles.left.z),
+      right: v3(ankles.right.x - 0.04, 0.01, ankles.right.z),
+    };
+    const footToes = {
+      left: v3(ankles.left.x + 0.12, 0.01, ankles.left.z),
+      right: v3(ankles.right.x + 0.12, 0.01, ankles.right.z),
+    };
+
+    // Anchor back of working right upper arm / elbow flush against the inner surface of the distal right thigh!
+    const shR = torso.shoulders.right;
+    const thighBracePt = v3(
+      lerp(torso.hips.right.x, legR.mid.x, 0.80),
+      lerp(torso.hips.right.y, legR.mid.y, 0.80),
+      lerp(torso.hips.right.z, legR.mid.z, 0.80)
+    );
+    const elRTarget = v3(thighBracePt.x + 0.02, thighBracePt.y + 0.01, thighBracePt.z - 0.118);
+    const elDirR = norm(sub(elRTarget, shR));
+    const elR = add(shR, scale(elDirR, SEG.upperArm));
+    const fAngRad = (lerp(-42, 66, d) * Math.PI) / 180;
+    const wrR = v3(elR.x + Math.cos(fAngRad) * SEG.forearm, elR.y + Math.sin(fAngRad) * SEG.forearm, elR.z - 0.01);
+
+    // Non-working left hand braced cleanly on left knee/thigh for stability
+    const wrL = v3(legL.mid.x - 0.02, legL.mid.y + 0.06, legL.mid.z);
+    const armL = solveIK3D(torso.shoulders.left, wrL, SEG.upperArm, SEG.forearm, v3(-0.20, -0.35, -0.92));
+    const elbowAng = jointAngleDeg(shR, elR, wrR);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: 0.008,
+        thoracicCurveOffsetM: 0.012,
+        shoulders: torso.shoulders,
+        elbows: { left: armL.mid, right: elR },
+        wrists: { left: armL.end, right: wrR },
+        hips: torso.hips,
+        knees: { left: legL.mid, right: legR.mid },
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(1, 0, 0),
+        apparatus: {
+          bench: { kind: 'flat', seatPos: v3(pelvis.x, seatY, 0), backAngleDeg: 0, seatLength: 0.44 },
+          machine: {
+            kind: 'cable_towers',
+            towers: [
+              {
+                x: 0.94,
+                z: elR.z,
+                pulleyY: 0.22,
+                target: wrR,
+                attachment: { kind: 'd_handle', left: wrR, right: wrR },
+              },
+            ],
+            stackTravelM: 0.34,
+          },
+        },
+        cameraTarget: v3(0.24, 0.62, 0.06),
+        cameraDist: 2.85,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 24.19 Single-Arm Overhead Dumbbell Triceps Extension (Standing braced, right humerus locked vertical beside ear!)
+  if (arch === 'ex_estensioni_tricipiti_singolo_man_overhead') {
+    stretchFactor = d;
+    stretchAtHalf = true;
+    const pelvis = v3(0, 0.855, 0);
+    const torso = buildUprightTorso(pelvis, 2);
+    const legs = solveSymmetricLegs(torso.hips, pair(0, 0.06, 0.18), v3(1, 0.15, 0), 0);
+
+    const shR = torso.shoulders.right;
+    const uDirR = norm(v3(0.06, 0.99, 0.10));
+    const elR = add(shR, scale(uDirR, SEG.upperArm));
+    const fRad = (lerp(82, -52, d) * Math.PI) / 180;
+    const wrR = v3(elR.x - Math.cos(fRad) * SEG.forearm, elR.y + Math.sin(fRad) * SEG.forearm, elR.z - 0.03);
+
+    const wrL = v3(pelvis.x + 0.02, pelvis.y + 0.08, -0.22);
+    const armL = solveIK3D(torso.shoulders.left, wrL, SEG.upperArm, SEG.forearm, v3(-0.25, -0.35, -0.90));
+    const elbowAng = jointAngleDeg(shR, elR, wrR);
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase: torso.neckBase,
+        head: torso.head,
+        lumbarCurveOffsetM: -0.01,
+        thoracicCurveOffsetM: -0.005,
+        shoulders: torso.shoulders,
+        elbows: { left: armL.mid, right: elR },
+        wrists: { left: armL.end, right: wrR },
+        hips: torso.hips,
+        ...legs,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          dumbbells: { left: v3(99, 99, 99), right: wrR, axis: 'z' },
+        },
+        cameraTarget: v3(0.0, 1.24, 0.02),
+        cameraDist: 3.0,
+      },
+      'elbow',
+      elbowAng
+    );
+  }
+
+  // 24.20 Hanging Knee Raise with Posterior Pelvic Curl (Overhead pull-up bar, true lumbar C-curl, zero calf spin!)
+  if (arch === 'ex_hanging_knee_raise_sbarra') {
+    stretchFactor = 1 - d;
+    stretchAtHalf = false;
+    const barY = 2.18;
+    const neckBase = v3(0.0, 1.66, 0);
+    const head = v3(0.02, 1.85, 0);
+    const shoulders = pair(0.0, 1.63, SEG.shoulderHalfW);
+    const wristsT = pair(0.0, barY, 0.25);
+    const arms = solveSymmetricArms(shoulders, wristsT, v3(0.25, 0.1, -0.95), v3(0.25, 0.1, 0.95));
+
+    const pelvAngRad = (lerp(-90, -72, d) * Math.PI) / 180;
+    const chord = lerp(SEG.torso, SEG.torso * 0.87, d);
+    const pelvis = v3(neckBase.x + Math.cos(pelvAngRad) * chord, neckBase.y + Math.sin(pelvAngRad) * chord, 0);
+    const hips = pair(pelvis.x + 0.02, pelvis.y - 0.01, SEG.hipHalfW);
+
+    const thRad = (lerp(-88, 28, d) * Math.PI) / 180;
+    const knees = pair(hips.right.x + Math.cos(thRad) * SEG.thigh, hips.right.y + Math.sin(thRad) * SEG.thigh, 0.13);
+    const shRad = (lerp(-94, -104, d) * Math.PI) / 180;
+    const shDir = v3(Math.cos(shRad), Math.sin(shRad), 0);
+    const shAnt = v3(-shDir.y, shDir.x, 0);
+    const ankles = pair(knees.right.x + shDir.x * SEG.shin, knees.right.y + shDir.y * SEG.shin, 0.13);
+    const footHeels = pair(ankles.right.x - shAnt.x * 0.03, ankles.right.y - shAnt.y * 0.03, 0.13);
+    const footToes = pair(
+      ankles.right.x + shDir.x * 0.03 + shAnt.x * 0.11,
+      ankles.right.y + shDir.y * 0.03 + shAnt.y * 0.11,
+      0.13
+    );
+    const spineAng = Math.round(lerp(176, 108, d));
+
+    return finalize(
+      {
+        orientation: 'upright',
+        pelvisCenter: pelvis,
+        neckBase,
+        head,
+        lumbarCurveOffsetM: lerp(0.0, 0.115, d),
+        thoracicCurveOffsetM: lerp(0.0, 0.05, d),
+        shoulders,
+        elbows: arms.elbows,
+        wrists: arms.wrists,
+        hips,
+        knees,
+        ankles,
+        footHeels,
+        footToes,
+        palmDir: v3(-1, 0, 0),
+        apparatus: {
+          pullupBar: { x: 0.0, y: barY, width: 1.24 },
+        },
+        cameraTarget: v3(0.06, 1.32, 0),
+        cameraDist: 3.15,
+      },
+      'spine',
+      spineAng
     );
   }
 

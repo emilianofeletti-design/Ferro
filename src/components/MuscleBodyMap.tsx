@@ -468,13 +468,13 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-3 sm:gap-6 items-start justify-items-center py-1">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-6 items-start justify-items-center py-1">
         {renderFigure('front')}
         {renderFigure('back')}
       </div>
 
       {/* Live readout / legend bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200 dark:border-line">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-slate-200 dark:border-line">
         <div className="min-w-0">
           {activeInspect ? (
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
@@ -522,9 +522,9 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
           )}
         </div>
 
-        <div className="flex items-center gap-3 text-[10px] font-mono tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[10px] font-mono tabular-nums">
           {mode === 'volume' && (
-            <div className="flex items-center gap-2.5 text-slate-500 dark:text-ink-muted">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-slate-500 dark:text-ink-muted">
               <span className="inline-flex items-center gap-1">
                 <span className="w-2 h-2 rounded-xs bg-sky-400" /> MEV-
               </span>
@@ -540,7 +540,7 @@ export const MuscleBodyMap: React.FC<MuscleBodyMapProps> = ({
             </div>
           )}
           {mode === 'recovery' && (
-            <div className="flex items-center gap-2.5 text-slate-500 dark:text-ink-muted">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-slate-500 dark:text-ink-muted">
               <span className="inline-flex items-center gap-1">
                 <span className="w-2 h-2 rounded-xs bg-emerald-500" /> ≥85%
               </span>

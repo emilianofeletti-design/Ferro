@@ -415,8 +415,8 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
               {t('ex_sub')}
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-line">
-            <div className="flex flex-wrap items-center gap-6 text-xs">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4 pt-4 border-t border-line">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-6 gap-y-2.5 text-xs w-full sm:w-auto">
               <div>
                 <span className="font-display text-2xl font-bold text-ink tabular-nums">
                   {counts.total}
@@ -445,7 +445,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
             <button
               type="button"
               onClick={openCreateModal}
-              className="ferro-btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm whitespace-nowrap shrink-0"
+              className="ferro-btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 text-sm whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               {t('ex_new_btn')}
@@ -491,9 +491,9 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
           </button>
 
           {places.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
-                <MapPin className="w-3.5 h-3.5 text-accent-text" />
+            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+              <div className="inline-flex items-center gap-1.5 text-xs text-ink-muted min-w-0 flex-1 sm:flex-initial">
+                <MapPin className="w-3.5 h-3.5 text-accent-text shrink-0" />
                 <select
                   aria-label={t('place_label')}
                   value={activePlaceId}
@@ -501,7 +501,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                     onChangeActivePlace?.(e.target.value);
                     setFilterByPlace(true);
                   }}
-                  className="ferro-input px-2.5 py-1 text-xs"
+                  className="ferro-input px-2.5 py-1.5 text-xs w-full sm:w-auto min-w-0"
                 >
                   {places.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -513,7 +513,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
               <button
                 type="button"
                 onClick={() => setFilterByPlace((v) => !v)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors ${
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-colors whitespace-nowrap shrink-0 ${
                   filterByPlace
                     ? 'bg-emerald-500/12 text-positive border-emerald-500/35'
                     : 'bg-canvas text-ink-muted border-line hover:text-ink'

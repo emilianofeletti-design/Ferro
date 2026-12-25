@@ -287,7 +287,7 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
         <button
           type="button"
           onClick={openCreate}
-          className="ferro-btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-sm whitespace-nowrap shrink-0"
+          className="ferro-btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" />
           {t('prg_new_btn')}
@@ -495,14 +495,14 @@ export const ProgramView: React.FC<ProgramViewProps> = ({
 
           {/* Cycle Load Progression Table */}
           <div className="bg-surface border border-line rounded-2xl ferro-panel overflow-hidden">
-            <div className="px-5 py-4 border-b border-line flex items-center justify-between">
-              <div>
+            <div className="px-4 sm:px-5 py-4 border-b border-line flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
                 <h3 className="font-display text-2xl font-bold text-ink tracking-tight">
                   {t('prg_prog_title')}
                 </h3>
                 <p className="text-xs text-ink-muted mt-0.5">{t('prg_prog_sub')}</p>
               </div>
-              <span className="font-mono-tabular text-xs text-ink-muted">
+              <span className="font-mono-tabular text-xs text-ink-muted shrink-0">
                 {activeProgram.cycleWeeks} {t('weeks_unit')}
               </span>
             </div>

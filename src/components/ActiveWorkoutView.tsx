@@ -260,12 +260,12 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/95 via-[#09090B]/78 to-[#09090B]/40" />
 
-          <div className="relative z-10 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <div className="relative z-10 p-5 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-5 sm:gap-6">
             <div className="space-y-2 max-w-xl">
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F2A024]">
                 {t('nav_workout')}
               </div>
-              <h1 className="font-display text-4xl sm:text-5xl font-bold text-white tracking-tight leading-[0.96]">
+              <h1 className="font-display text-3xl sm:text-5xl font-bold text-white tracking-tight leading-[0.96]">
                 {t('wrk_title')}
               </h1>
               <p className="text-sm text-zinc-300 leading-relaxed">{t('wrk_sub')}</p>
@@ -273,7 +273,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
             <button
               type="button"
               onClick={onStartEmpty}
-              className="ferro-btn-primary inline-flex items-center justify-center gap-2 px-5 py-3 text-sm whitespace-nowrap shrink-0"
+              className="ferro-btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm whitespace-nowrap shrink-0"
             >
               <Play className="w-4 h-4 fill-current" />
               {t('wrk_empty_cta')}
@@ -282,8 +282,8 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
         </div>
 
         {todayTemplate && activeProgram && (
-          <div className="bg-surface border border-accent/40 rounded-2xl ferro-panel p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
-            <div className="space-y-1.5">
+          <div className="bg-surface border border-accent/40 rounded-2xl ferro-panel p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5">
+            <div className="space-y-1.5 min-w-0">
               <div className="text-xs font-semibold text-accent-text">
                 {t('wrk_today_schedule')} · {tDay(todayIndex)} ·{' '}
                 {t('prg_week_of', {
@@ -303,7 +303,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
             <button
               type="button"
               onClick={() => onStartFromTemplate(todayTemplate)}
-              className="ferro-btn-primary inline-flex items-center justify-center gap-2 px-5 py-3 text-sm whitespace-nowrap shrink-0"
+              className="ferro-btn-primary w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm whitespace-nowrap shrink-0"
             >
               <Play className="w-4 h-4 fill-current" />
               {t('dash_start_today')}
@@ -602,9 +602,9 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
           />
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="flex-1 min-w-0 space-y-2">
+            <div className="flex-1 min-w-0 space-y-2.5">
               <input
                 type="text"
                 maxLength={120}
@@ -613,22 +613,22 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                   onUpdateDraft((prev) => ({ ...prev, title: e.target.value }))
                 }
                 aria-label={t('wrk_title')}
-                className="w-full bg-transparent font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight focus:outline-none focus:border-b focus:border-accent"
+                className="w-full bg-transparent font-display text-2xl sm:text-4xl font-bold text-ink tracking-tight focus:outline-none focus:border-b focus:border-accent"
               />
-              <div className="flex flex-wrap items-center gap-2.5 text-xs text-ink-muted">
-                <span className="inline-flex items-center gap-1.5 font-mono-tabular font-semibold text-accent-text">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-accent-soft/60 border border-accent/25 font-mono-tabular font-semibold text-accent-text">
                   <Clock className="w-3.5 h-3.5" />
                   {formatDuration(elapsedSeconds)}
                 </span>
-                <span aria-hidden="true">·</span>
                 <label className="inline-flex items-center gap-1.5">
-                  <span>{t('wrk_mesocycle')}</span>
+                  <span className="hidden sm:inline">{t('wrk_mesocycle')}</span>
                   <select
                     value={draft.mesocycleId}
                     onChange={(e) =>
                       onUpdateDraft((prev) => ({ ...prev, mesocycleId: e.target.value }))
                     }
-                    className="ferro-input px-2 py-1 text-xs"
+                    aria-label={t('wrk_mesocycle')}
+                    className="ferro-input px-2 py-1 text-xs max-w-[155px] sm:max-w-none"
                   >
                     <option value="">{t('none')}</option>
                     {mesocycles.map((m) => (
@@ -638,7 +638,6 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                     ))}
                   </select>
                 </label>
-                <span aria-hidden="true">·</span>
                 <label className="inline-flex items-center gap-1.5">
                   <span>{t('wrk_cycle_week')}</span>
                   <NumericInput
@@ -652,47 +651,41 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                         cycleWeek: val,
                       }))
                     }
-                    className="w-14 ferro-input px-2 py-1 text-xs font-mono-tabular"
+                    className="w-12 sm:w-14 ferro-input px-2 py-1 text-xs font-mono-tabular"
                   />
                 </label>
                 {onToggleAutoRestTimer && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <button
-                      type="button"
-                      onClick={() => onToggleAutoRestTimer(!autoRestTimer)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors ${
-                        autoRestTimer
-                          ? 'bg-emerald-500/12 border-emerald-500/35 text-positive'
-                          : 'bg-canvas border-line text-ink-muted hover:text-ink'
-                      }`}
-                    >
-                      <Timer className="w-3 h-3" />
-                      {autoRestTimer ? t('wrk_auto_rest_on') : t('wrk_auto_rest_off')}
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    onClick={() => onToggleAutoRestTimer(!autoRestTimer)}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors ${
+                      autoRestTimer
+                        ? 'bg-emerald-500/12 border-emerald-500/35 text-positive'
+                        : 'bg-canvas border-line text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    <Timer className="w-3 h-3" />
+                    {autoRestTimer ? t('wrk_auto_rest_on') : t('wrk_auto_rest_off')}
+                  </button>
                 )}
                 {wakeLock.supported && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <button
-                      type="button"
-                      onClick={wakeLock.toggle}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors ${
-                        wakeLock.enabled && wakeLock.isLocked
-                          ? 'bg-accent-soft border-accent/35 text-accent-text'
-                          : 'bg-canvas border-line text-ink-muted hover:text-ink'
-                      }`}
-                    >
-                      <Smartphone className="w-3 h-3" />
-                      {wakeLock.enabled && wakeLock.isLocked ? t('wake_lock_on') : t('wake_lock_off')}
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    onClick={wakeLock.toggle}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors ${
+                      wakeLock.enabled && wakeLock.isLocked
+                        ? 'bg-accent-soft border-accent/35 text-accent-text'
+                        : 'bg-canvas border-line text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    <Smartphone className="w-3 h-3" />
+                    {wakeLock.enabled && wakeLock.isLocked ? t('wake_lock_on') : t('wake_lock_off')}
+                  </button>
                 )}
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-2.5 w-full lg:w-auto shrink-0">
               {!confirmDiscard ? (
                 <button
                   type="button"
@@ -724,7 +717,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                 type="button"
                 disabled={saving}
                 onClick={handleFinish}
-                className="ferro-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm disabled:opacity-60 whitespace-nowrap"
+                className="ferro-btn-primary flex-1 lg:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-sm disabled:opacity-60 whitespace-nowrap"
               >
                 <Save className="w-4 h-4" />
                 {saving ? t('saving') : t('wrk_finish_save')}
@@ -839,10 +832,10 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
               className={`bg-surface border ${supersetBorder} rounded-2xl ferro-panel overflow-hidden`}
             >
               {/* Exercise header */}
-              <div className="px-4 sm:px-5 py-4 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="px-3.5 sm:px-5 py-3.5 sm:py-4 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-display text-2xl font-bold text-ink truncate">
+                    <h3 className="font-display text-xl sm:text-2xl font-bold text-ink leading-tight break-words">
                       {entryIdx + 1}. {displayName}
                     </h3>
                     {entry.supersetGroup && (
@@ -862,7 +855,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                       </button>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-muted">
                     <span className="text-ink font-medium">{tm(entry.primaryMuscle)}</span>
                     <span aria-hidden="true">·</span>
                     <span
@@ -931,7 +924,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                         ),
                       }));
                     }}
-                    className="ferro-input px-2 py-1.5 text-xs text-ink-2"
+                    className="h-9 ferro-input px-2 text-xs text-ink-2"
                   >
                     {SUPERSET_GROUPS.map((g) => (
                       <option key={g || 'none'} value={g}>
@@ -947,19 +940,19 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                         weightKg: getSuggestedWorkingWeightKg(entry),
                       })
                     }
-                    className="ferro-btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs whitespace-nowrap"
+                    className="h-9 ferro-btn-secondary inline-flex items-center gap-1 px-2.5 text-xs whitespace-nowrap"
                   >
                     <Disc3 className="w-3.5 h-3.5 text-accent-text" />
                     {t('wrk_plate_calc_btn')}
                   </button>
                   {draft.entries.length > 1 && (
-                    <div className="inline-flex items-center rounded-xl border border-line bg-canvas">
+                    <div className="h-9 inline-flex items-center rounded-xl border border-line bg-canvas overflow-hidden">
                       <button
                         type="button"
                         disabled={entryIdx === 0}
                         onClick={() => moveEntry(entryIdx, -1)}
                         aria-label={t('move_up')}
-                        className="p-1.5 text-ink-muted hover:text-ink disabled:opacity-30 transition-colors"
+                        className="h-full px-2 text-ink-muted hover:text-ink disabled:opacity-30 transition-colors"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
@@ -968,14 +961,14 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                         disabled={entryIdx === draft.entries.length - 1}
                         onClick={() => moveEntry(entryIdx, 1)}
                         aria-label={t('move_down')}
-                        className="p-1.5 text-ink-muted hover:text-ink disabled:opacity-30 transition-colors border-l border-line"
+                        className="h-full px-2 text-ink-muted hover:text-ink disabled:opacity-30 transition-colors border-l border-line"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   )}
-                  <div className="inline-flex items-center gap-1.5 bg-canvas border border-line rounded-xl px-2.5 py-1.5 text-xs">
-                    <Timer className="w-3.5 h-3.5 text-accent-text" />
+                  <div className="h-9 inline-flex items-center gap-1.5 bg-canvas border border-line rounded-xl px-2.5 text-xs">
+                    <Timer className="w-3.5 h-3.5 text-accent-text shrink-0" />
                     <NumericInput
                       min={15}
                       max={600}
@@ -998,7 +991,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                         }))
                       }
                       ariaLabel={t('tpl_rest_s')}
-                      className="w-12 bg-transparent font-mono-tabular text-ink text-right focus:outline-none"
+                      className="w-10 sm:w-12 bg-transparent font-mono-tabular text-ink text-right focus:outline-none"
                     />
                     <span className="text-ink-muted">s</span>
                   </div>
@@ -1010,7 +1003,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                         displayName
                       )
                     }
-                    className="ferro-btn-secondary px-2.5 py-1.5 text-xs text-accent-text whitespace-nowrap"
+                    className="h-9 ferro-btn-secondary px-2.5 text-xs text-accent-text whitespace-nowrap"
                   >
                     {t('wrk_start_timer')}
                   </button>
@@ -1018,7 +1011,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                     type="button"
                     onClick={() => removeEntry(entryIdx)}
                     aria-label={t('delete')}
-                    className="p-1.5 text-ink-muted hover:text-danger rounded-lg hover:bg-rose-500/10 transition-colors"
+                    className="h-9 w-9 inline-flex items-center justify-center text-ink-muted hover:text-danger rounded-xl hover:bg-rose-500/10 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1029,18 +1022,18 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-line text-[11px] font-medium text-ink-muted">
-                      <th className="py-2.5 pl-4 sm:pl-5 pr-1.5 w-8">{t('wrk_col_set')}</th>
-                      <th className="py-2.5 px-1.5 sm:px-2 w-24">{t('wrk_col_type')}</th>
-                      <th className="py-2.5 px-1.5 sm:px-2 w-24 sm:w-28">
+                    <tr className="border-b border-line text-[10px] sm:text-[11px] font-medium text-ink-muted">
+                      <th className="py-2.5 pl-2.5 sm:pl-5 pr-1 sm:pr-1.5 w-6 sm:w-8">{t('wrk_col_set')}</th>
+                      <th className="py-2.5 px-1 sm:px-2 w-[74px] sm:w-28">{t('wrk_col_type')}</th>
+                      <th className="py-2.5 px-1 sm:px-2 w-[62px] sm:w-28 whitespace-nowrap">
                         {t('wrk_col_load')} ({unit})
                       </th>
-                      <th className="py-2.5 px-1.5 sm:px-2 w-20 sm:w-24">{t('wrk_col_reps')}</th>
-                      <th className="py-2.5 px-1.5 sm:px-2 w-16 sm:w-24">{t('wrk_col_rir')}</th>
-                      <th className="py-2.5 px-1.5 sm:px-2 w-20 sm:w-24 text-right">
+                      <th className="py-2.5 px-1 sm:px-2 w-[50px] sm:w-24">{t('wrk_col_reps')}</th>
+                      <th className="py-2.5 px-1 sm:px-2 w-[46px] sm:w-24">{t('wrk_col_rir')}</th>
+                      <th className="hidden sm:table-cell py-2.5 px-2 w-24 text-right">
                         {t('wrk_col_e1rm')}
                       </th>
-                      <th className="py-2.5 pl-1.5 pr-4 sm:pr-5 w-24 text-right">
+                      <th className="py-2.5 pl-1 pr-2.5 sm:pr-5 w-[64px] sm:w-24 text-right">
                         {t('wrk_col_done')}
                       </th>
                     </tr>
@@ -1060,10 +1053,15 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                             set.completed ? 'bg-emerald-500/[0.06]' : ''
                           }`}
                         >
-                          <td className="py-2.5 pl-4 sm:pl-5 pr-1.5 font-mono-tabular text-xs font-medium text-ink-muted">
-                            {set.setNumber}
+                          <td className="py-2 sm:py-2.5 pl-2.5 sm:pl-5 pr-1 sm:pr-1.5 font-mono-tabular text-xs font-medium text-ink-muted align-middle">
+                            <div>{set.setNumber}</div>
+                            {prBadges.length > 0 && (
+                              <span className="sm:hidden inline-flex items-center text-[8px] font-bold text-accent-text mt-0.5">
+                                PR
+                              </span>
+                            )}
                           </td>
-                          <td className="py-2.5 px-1.5 sm:px-2">
+                          <td className="py-2 sm:py-2.5 px-1 sm:px-2 align-middle">
                             <select
                               value={set.setType}
                               onChange={(e) =>
@@ -1075,7 +1073,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                                 )
                               }
                               aria-label={t('wrk_col_type')}
-                              className={`ferro-input px-1.5 sm:px-2 py-1.5 text-xs ${
+                              className={`w-[72px] sm:w-auto ferro-input px-1 sm:px-2 py-1.5 text-[11px] sm:text-xs ${
                                 set.setType === 'riscaldamento'
                                   ? 'text-ink-muted'
                                   : set.setType === 'allenante'
@@ -1092,7 +1090,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                               ))}
                             </select>
                           </td>
-                          <td className="py-2.5 px-1.5 sm:px-2">
+                          <td className="py-2 sm:py-2.5 px-1 sm:px-2 align-middle">
                             <NumericInput
                               decimal
                               min={0}
@@ -1108,10 +1106,10 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                                 )
                               }
                               ariaLabel={t('wrk_col_load')}
-                              className="w-[74px] sm:w-24 ferro-input px-2 sm:px-2.5 py-1.5 font-mono-tabular text-sm"
+                              className="w-[58px] sm:w-24 ferro-input px-1.5 sm:px-2.5 py-1.5 font-mono-tabular text-xs sm:text-sm"
                             />
                           </td>
-                          <td className="py-2.5 px-1.5 sm:px-2">
+                          <td className="py-2 sm:py-2.5 px-1 sm:px-2 align-middle">
                             <NumericInput
                               min={0}
                               max={200}
@@ -1119,10 +1117,10 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                               value={set.reps}
                               onChange={(val) => updateSetField(entryIdx, setIdx, 'reps', val)}
                               ariaLabel={t('wrk_col_reps')}
-                              className="w-[60px] sm:w-20 ferro-input px-2 sm:px-2.5 py-1.5 font-mono-tabular text-sm"
+                              className="w-[46px] sm:w-20 ferro-input px-1.5 sm:px-2.5 py-1.5 font-mono-tabular text-xs sm:text-sm"
                             />
                           </td>
-                          <td className="py-2.5 px-1.5 sm:px-2">
+                          <td className="py-2 sm:py-2.5 px-1 sm:px-2 align-middle">
                             <NumericInput
                               decimal
                               min={0}
@@ -1131,10 +1129,10 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                               value={set.rir}
                               onChange={(val) => updateSetField(entryIdx, setIdx, 'rir', val)}
                               ariaLabel={t('wrk_col_rir')}
-                              className="w-[52px] sm:w-16 ferro-input px-1.5 sm:px-2 py-1.5 font-mono-tabular text-sm"
+                              className="w-[42px] sm:w-16 ferro-input px-1 sm:px-2 py-1.5 font-mono-tabular text-xs sm:text-sm"
                             />
                           </td>
-                          <td className="py-2.5 px-1.5 sm:px-2 text-right font-mono-tabular text-xs text-ink-muted whitespace-nowrap">
+                          <td className="hidden sm:table-cell py-2.5 px-2 text-right font-mono-tabular text-xs text-ink-muted whitespace-nowrap align-middle">
                             <div>{e1rm > 0 ? formatWeight(e1rm, unit) : '—'}</div>
                             {prBadges.length > 0 && (
                               <div className="mt-0.5 flex items-center justify-end gap-1 flex-wrap">
@@ -1150,15 +1148,15 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                               </div>
                             )}
                           </td>
-                          <td className="py-2.5 pl-1.5 pr-4 sm:pr-5 text-right">
-                            <div className="inline-flex items-center gap-1.5">
+                          <td className="py-2 sm:py-2.5 pl-1 pr-2.5 sm:pr-5 text-right align-middle">
+                            <div className="inline-flex items-center justify-end gap-1 sm:gap-1.5">
                               <button
                                 type="button"
                                 onClick={() =>
                                   updateSetField(entryIdx, setIdx, 'completed', !set.completed)
                                 }
                                 aria-label={t('wrk_col_done')}
-                                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
+                                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
                                   set.completed
                                     ? 'bg-emerald-500 text-[#09090B]'
                                     : 'bg-elevated text-ink-muted hover:text-ink border border-line'
@@ -1170,7 +1168,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                                 type="button"
                                 onClick={() => removeSetFromEntry(entryIdx, setIdx)}
                                 aria-label={t('delete')}
-                                className="p-1.5 text-ink-muted hover:text-danger transition-colors"
+                                className="p-1 sm:p-1.5 text-ink-muted hover:text-danger transition-colors"
                               >
                                 <X className="w-3.5 h-3.5" />
                               </button>

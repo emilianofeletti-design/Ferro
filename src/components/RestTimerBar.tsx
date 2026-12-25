@@ -120,11 +120,11 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
       role="region"
       aria-label={t('rest_timer_btn')}
     >
-      <div className="px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2.5 sm:gap-3">
-        <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+      <div className="px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
           {/* Circular Animated Rest Ring */}
-          <div className="relative w-12 h-12 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center">
-            <svg className="w-12 h-12 sm:w-14 sm:h-14 -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
+          <div className="relative w-11 h-11 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center">
+            <svg className="w-11 h-11 sm:w-14 sm:h-14 -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
               <circle
                 cx="28"
                 cy="28"
@@ -148,7 +148,7 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
               />
             </svg>
             <span
-              className={`absolute font-mono-tabular text-[11px] sm:text-[12px] font-semibold tracking-tight ${
+              className={`absolute font-mono-tabular text-[10.5px] sm:text-[12px] font-semibold tracking-tight ${
                 isFinished ? 'text-positive' : 'text-ink'
               }`}
             >
@@ -159,7 +159,7 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
           <div className="min-w-0">
             <div className="flex items-baseline gap-2">
               <span
-                className={`font-display text-xl sm:text-2xl font-bold leading-none truncate ${
+                className={`font-display text-lg sm:text-2xl font-bold leading-none truncate ${
                   isFinished ? 'text-positive' : 'text-ink'
                 }`}
               >
@@ -167,7 +167,7 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
               </span>
             </div>
             {exerciseLabel && (
-              <p className="text-[11px] sm:text-xs text-ink-muted truncate mt-1">{exerciseLabel}</p>
+              <p className="text-[11px] sm:text-xs text-ink-muted truncate mt-0.5 sm:mt-1">{exerciseLabel}</p>
             )}
           </div>
         </div>
@@ -180,7 +180,7 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
               onAdjust(-15);
             }}
             aria-label="-15s"
-            className="w-9 h-9 rounded-xl bg-elevated hover:bg-elevated-hover text-ink flex items-center justify-center transition-transform active:scale-95"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-elevated hover:bg-elevated-hover text-ink flex items-center justify-center transition-transform active:scale-95"
             title="-15s"
           >
             <Minus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -192,7 +192,7 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
               onAdjust(15);
             }}
             aria-label="+15s"
-            className="w-9 h-9 rounded-xl bg-elevated hover:bg-elevated-hover text-ink flex items-center justify-center transition-transform active:scale-95"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-elevated hover:bg-elevated-hover text-ink flex items-center justify-center transition-transform active:scale-95"
             title="+15s"
           >
             <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -205,7 +205,7 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
               else onToggleRun();
             }}
             aria-label={isRunning ? 'Pause' : 'Play'}
-            className="w-10 h-10 rounded-xl ferro-btn-primary flex items-center justify-center"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl ferro-btn-primary flex items-center justify-center"
           >
             {isFinished ? (
               <RotateCcw className="w-4 h-4" />
@@ -222,7 +222,7 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
               onToggleSound();
             }}
             aria-label="Sound"
-            className="w-9 h-9 rounded-xl bg-elevated hover:bg-elevated-hover text-ink-2 flex items-center justify-center transition-colors"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-elevated hover:bg-elevated-hover text-ink-2 flex items-center justify-center transition-colors"
           >
             {soundEnabled ? <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
           </button>
@@ -230,7 +230,7 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
             type="button"
             onClick={onDismiss}
             aria-label={t('close')}
-            className="w-9 h-9 rounded-xl hover:bg-elevated text-ink-muted hover:text-ink flex items-center justify-center transition-colors"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl hover:bg-elevated text-ink-muted hover:text-ink flex items-center justify-center transition-colors"
           >
             <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>

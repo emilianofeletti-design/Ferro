@@ -299,42 +299,42 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         </div>
 
         {/* 3-Tab Sub-Navigation */}
-        <div className="inline-flex p-1 bg-surface border border-line rounded-xl self-start lg:self-auto ferro-panel">
+        <div className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto p-1 bg-surface border border-line rounded-xl lg:self-auto ferro-panel">
           <button
             type="button"
             onClick={() => setSubTab('volume')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+            className={`inline-flex items-center justify-center gap-1.5 px-2 sm:px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap min-w-0 ${
               subTab === 'volume'
                 ? 'bg-accent text-[#09090B] shadow-sm'
                 : 'text-ink-muted hover:text-ink'
             }`}
           >
-            <BarChart3 className="w-3.5 h-3.5" />
-            {t('an_tab_volume')}
+            <BarChart3 className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{t('an_tab_volume')}</span>
           </button>
           <button
             type="button"
             onClick={() => setSubTab('body')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+            className={`inline-flex items-center justify-center gap-1.5 px-2 sm:px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap min-w-0 ${
               subTab === 'body'
                 ? 'bg-accent text-[#09090B] shadow-sm'
                 : 'text-ink-muted hover:text-ink'
             }`}
           >
-            <Scale className="w-3.5 h-3.5" />
-            {t('an_tab_body')}
+            <Scale className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{t('an_tab_body')}</span>
           </button>
           <button
             type="button"
             onClick={() => setSubTab('calc')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+            className={`inline-flex items-center justify-center gap-1.5 px-2 sm:px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap min-w-0 ${
               subTab === 'calc'
                 ? 'bg-accent text-[#09090B] shadow-sm'
                 : 'text-ink-muted hover:text-ink'
             }`}
           >
-            <Calculator className="w-3.5 h-3.5" />
-            {t('an_tab_calc')}
+            <Calculator className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{t('an_tab_calc')}</span>
           </button>
         </div>
       </div>
@@ -353,15 +353,15 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       ) : (
         <>
           {/* Open Hairline 4-KPI Metric Band */}
-          <div className="bg-surface border border-line rounded-2xl ferro-panel grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-line overflow-hidden">
-            <div className="p-5 sm:p-6 space-y-1.5">
+          <div className="bg-surface border border-line rounded-2xl ferro-panel grid grid-cols-2 xl:grid-cols-4 overflow-hidden">
+            <div className="p-4 sm:p-6 space-y-1.5 min-w-0">
               <div className="ferro-kicker">{t('an_kpi_eff')}</div>
-              <div className="flex items-baseline justify-between gap-2 pt-0.5">
-                <span className="font-display text-4xl font-bold text-ink tabular-nums leading-none">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 pt-0.5">
+                <span className="font-display text-3xl sm:text-4xl font-bold text-ink tabular-nums leading-none">
                   {kpis.currentEffective}
                 </span>
                 <span
-                  className={`inline-flex items-center gap-0.5 font-mono-tabular text-xs font-semibold ${
+                  className={`inline-flex items-center gap-0.5 font-mono-tabular text-[11px] sm:text-xs font-semibold ${
                     kpis.effectiveDelta > 0
                       ? 'text-positive'
                       : kpis.effectiveDelta < 0
@@ -381,20 +381,20 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                     ` (${kpis.effectivePct >= 0 ? `+${kpis.effectivePct}%` : `${kpis.effectivePct}%`})`}
                 </span>
               </div>
-              <div className="text-xs text-ink-muted font-mono-tabular">
+              <div className="text-[11px] sm:text-xs text-ink-muted font-mono-tabular">
                 {t('an_kpi_dir_ind', { d: kpis.currentDirect, i: kpis.currentIndirect })}
               </div>
             </div>
 
-            <div className="p-5 sm:p-6 space-y-1.5">
+            <div className="p-4 sm:p-6 space-y-1.5 min-w-0 border-l border-line">
               <div className="ferro-kicker">{t('an_kpi_tonnage')}</div>
-              <div className="flex items-baseline justify-between gap-2 pt-0.5">
-                <span className="font-display text-4xl font-bold text-accent-text tabular-nums leading-none">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 pt-0.5">
+                <span className="font-display text-3xl sm:text-4xl font-bold text-accent-text tabular-nums leading-none">
                   {formatTonnageNumber(kpis.currentTonnage, unit, locale)}
                   <span className="font-sans text-xs font-medium text-ink-muted ml-1">{unit}</span>
                 </span>
                 <span
-                  className={`font-mono-tabular text-xs font-semibold ${
+                  className={`font-mono-tabular text-[11px] sm:text-xs font-semibold ${
                     kpis.tonnagePct === null
                       ? 'text-ink-muted'
                       : kpis.tonnagePct >= 0
@@ -407,55 +407,55 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                     : `${kpis.tonnagePct >= 0 ? `+${kpis.tonnagePct}%` : `${kpis.tonnagePct}%`} ${t('an_kpi_vs_prev')}`}
                 </span>
               </div>
-              <div className="text-xs text-ink-muted">{t('an_kpi_only_work')}</div>
+              <div className="text-[11px] sm:text-xs text-ink-muted">{t('an_kpi_only_work')}</div>
             </div>
 
-            <div className="p-5 sm:p-6 space-y-1.5">
+            <div className="p-4 sm:p-6 space-y-1.5 min-w-0 border-t xl:border-t-0 xl:border-l border-line">
               <div className="ferro-kicker">{t('an_kpi_len')}</div>
-              <div className="flex items-baseline justify-between gap-2 pt-0.5">
-                <span className="font-display text-4xl font-bold text-info tabular-nums leading-none">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 pt-0.5">
+                <span className="font-display text-3xl sm:text-4xl font-bold text-info tabular-nums leading-none">
                   {kpis.allungPct}%
                 </span>
-                <span className="font-mono-tabular text-xs text-ink-muted">
+                <span className="font-mono-tabular text-[11px] sm:text-xs text-ink-muted">
                   {kpis.totalAllung} / {kpis.totalAllung + kpis.totalAccorc + kpis.totalMid} {t('sets_unit')}
                 </span>
               </div>
-              <div className="text-xs text-ink-muted font-mono-tabular">
+              <div className="text-[11px] sm:text-xs text-ink-muted font-mono-tabular">
                 {trShort('accorciamento')}: {kpis.totalAccorc} · {trShort('intermedio')}: {kpis.totalMid}
               </div>
             </div>
 
-            <div className="p-5 sm:p-6 space-y-1.5">
+            <div className="p-4 sm:p-6 space-y-1.5 min-w-0 border-t border-l xl:border-t-0 border-line">
               <div className="ferro-kicker">{t('an_kpi_freq')}</div>
-              <div className="flex items-baseline justify-between gap-2 pt-0.5">
-                <span className="font-display text-4xl font-bold text-ink tabular-nums leading-none">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 pt-0.5">
+                <span className="font-display text-3xl sm:text-4xl font-bold text-ink tabular-nums leading-none">
                   {kpis.sessionsThisWeek}
                   <span className="font-sans text-xs font-medium text-ink-muted ml-1.5">{t('sessions_unit')}</span>
                 </span>
-                <span className="font-mono-tabular text-xs font-medium text-ink-2">
+                <span className="font-mono-tabular text-[11px] sm:text-xs font-medium text-ink-2">
                   RPE {kpis.avgRpe > 0 ? kpis.avgRpe.toFixed(1) : '—'}
                 </span>
               </div>
-              <div className="text-xs text-ink-muted">
+              <div className="text-[11px] sm:text-xs text-ink-muted">
                 {t('an_kpi_total_hist')} {workouts.length} {t('an_workouts_word')}
               </div>
             </div>
           </div>
 
           {/* Interactive Front & Back Muscle Body Map (Volume Zones & SRA Recovery) */}
-          <div className="bg-surface border border-line rounded-2xl ferro-panel p-5 sm:p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-surface border border-line rounded-2xl ferro-panel p-4 sm:p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <User className="w-4 h-4 text-positive" />
+                <User className="w-4 h-4 text-positive shrink-0" />
                 <h2 className="font-display text-2xl font-bold text-ink tracking-tight">
                   {t('bm_title')}
                 </h2>
               </div>
-              <div className="inline-flex p-1 bg-canvas border border-line rounded-xl">
+              <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto p-1 bg-canvas border border-line rounded-xl">
                 <button
                   type="button"
                   onClick={() => setBodyMapMode('volume')}
-                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-center ${
                     bodyMapMode === 'volume'
                       ? 'bg-accent text-[#09090B] shadow-sm'
                       : 'text-ink-muted hover:text-ink'
@@ -466,7 +466,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setBodyMapMode('recovery')}
-                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-center ${
                     bodyMapMode === 'recovery'
                       ? 'bg-emerald-500 text-[#09090B] shadow-sm'
                       : 'text-ink-muted hover:text-ink'
@@ -486,7 +486,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           </div>
 
           {/* Chart 1: Weekly Muscle Volume (Direct + Indirect 0.5x vs Personalized MEV/MAV/MRV) */}
-          <div className="bg-surface border border-line rounded-2xl ferro-panel p-5 sm:p-6 space-y-5">
+          <div className="bg-surface border border-line rounded-2xl ferro-panel p-4 sm:p-6 space-y-5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-2xl font-bold text-ink tracking-tight">
@@ -496,8 +496,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   {t('an_vol_sub')}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <div className="inline-flex p-1 bg-canvas border border-line rounded-xl overflow-x-auto">
+              <div className="w-full lg:w-auto min-w-0 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
+                <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto p-1 bg-canvas border border-line rounded-xl">
                   {(
                     [
                       { id: 'current_week', label: t('an_win_curr') },
@@ -510,7 +510,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       key={win.id}
                       type="button"
                       onClick={() => setVolumeWindow(win.id)}
-                      className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${
+                      className={`px-2 sm:px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap truncate text-center ${
                         volumeWindow === win.id
                           ? 'bg-accent text-[#09090B] shadow-sm'
                           : 'text-ink-muted hover:text-ink'
@@ -520,7 +520,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                     </button>
                   ))}
                 </div>
-                <div className="inline-flex p-1 bg-canvas border border-line rounded-xl">
+                <div className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto p-1 bg-canvas border border-line rounded-xl">
                   {[
                     { id: 'stacked', label: t('an_tab_stacked') },
                     { id: 'compare', label: t('an_tab_compare') },
@@ -530,7 +530,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       key={tab.id}
                       type="button"
                       onClick={() => setVolumeMode(tab.id as typeof volumeMode)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                      className={`px-2 sm:px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap truncate text-center ${
                         volumeMode === tab.id
                           ? 'bg-elevated text-ink font-semibold'
                           : 'text-ink-muted hover:text-ink'
@@ -544,15 +544,15 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             </div>
 
             {/* Athlete Biometric Calibration Strip */}
-            <div className="rounded-xl bg-surface-alt border border-line px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-0.5 min-w-0">
+            <div className="rounded-xl bg-surface-alt border border-line px-3.5 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="w-3.5 h-3.5 text-accent-text shrink-0" />
                   <span className="text-xs font-semibold text-ink">
                     {t('an_cal_title')}
                   </span>
                 </div>
-                <div className="text-xs text-ink-2 font-mono-tabular truncate sm:whitespace-normal">
+                <div className="text-xs text-ink-2 font-mono-tabular whitespace-normal leading-relaxed">
                   {calibrationSummary}
                 </div>
               </div>
@@ -560,7 +560,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenProfileSettings}
-                  className="ferro-btn-secondary px-3 py-1.5 text-xs whitespace-nowrap shrink-0 self-start sm:self-center"
+                  className="ferro-btn-secondary w-full sm:w-auto inline-flex items-center justify-center px-3 py-2 sm:py-1.5 text-xs whitespace-nowrap shrink-0"
                 >
                   {t('an_cal_edit_btn')}
                 </button>
@@ -751,7 +751,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           {/* Chart 2 & Chart 3 Split */}
           <div className="grid xl:grid-cols-12 gap-6">
             {/* Estimated 1RM & Strength Progression */}
-            <div className="xl:col-span-7 bg-surface border border-line rounded-2xl ferro-panel p-5 sm:p-6 space-y-5">
+            <div className="xl:col-span-7 bg-surface border border-line rounded-2xl ferro-panel p-4 sm:p-6 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="font-display text-2xl font-bold text-ink tracking-tight">
@@ -765,7 +765,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   aria-label={t('an_e1rm_title')}
                   value={activeExId}
                   onChange={(e) => setSelectedExId(e.target.value)}
-                  className="ferro-input px-3 py-2 text-xs max-w-[260px]"
+                  className="ferro-input px-3 py-2 text-xs w-full sm:w-auto sm:max-w-[260px]"
                 >
                   {loggedExercises.length > 0 && (
                     <optgroup label={t('an_opt_logged')}>
@@ -788,8 +788,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 </select>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="inline-flex p-1 bg-canvas border border-line rounded-xl flex-wrap">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
+                <div className="grid grid-cols-4 sm:inline-flex w-full sm:w-auto p-1 bg-canvas border border-line rounded-xl">
                   {[
                     { id: 'e1rm', label: t('an_m_e1rm') },
                     { id: 'weight', label: t('an_m_weight') },
@@ -800,7 +800,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       key={m.id}
                       type="button"
                       onClick={() => setStrengthMetric(m.id as typeof strengthMetric)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                      className={`px-2 sm:px-3 py-1.5 text-xs font-medium rounded-lg transition-colors text-center truncate ${
                         effectiveStrengthMetric === m.id
                           ? 'bg-elevated text-ink font-semibold'
                           : 'text-ink-muted hover:text-ink'

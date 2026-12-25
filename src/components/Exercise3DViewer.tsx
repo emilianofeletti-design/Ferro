@@ -2,7 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Loader2 } from 'lucide-react';
+import {
+  Box,
+  ChevronDown,
+  Download,
+  FileCode2,
+  FileJson,
+  Film,
+  Loader2,
+} from 'lucide-react';
 import {
   createAnatomyAtlasRig,
   isAnatomyAtlasReady,
@@ -10,6 +18,14 @@ import {
   updateAnatomyAtlasRig,
   type AnatomyAtlasRig,
 } from '../biomechanics/anatomyAtlas3d';
+import { slugifyAnimationId } from '../biomechanics/animationPackage';
+import {
+  exportExerciseGlbBlob,
+  exportExerciseHtmlBlob,
+  exportExerciseJsonBlob,
+  getSupportedWebMMimeType,
+  triggerBlobDownload,
+} from '../biomechanics/animationWebglExporter';
 import { solveExercisePose3D, type ExercisePose3D } from '../biomechanics/exercisePoseSolver';
 import { useI18n } from '../i18n/I18nContext';
 import type { Exercise } from '../types/gym';
@@ -109,10 +125,13 @@ export const Exercise3DViewer: React.FC<Exercise3DViewerProps> = ({
 }) => {
   const { t } = useI18n();
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const canvasElRef = useRef<HTMLCanvasElement | null>(null);
 
   const [loading, setLoading] = useState(() => !isAnatomyAtlasReady());
   const [loadError, setLoadError] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportBusy, setExportBusy] = useState<'glb' | 'webm' | null>(null);
 
   const tRef = useRef(t);
   const exerciseRef = useRef(exercise);
@@ -168,6 +187,7 @@ export const Exercise3DViewer: React.FC<Exercise3DViewerProps> = ({
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFShadowMap;
+    canvasElRef.current = renderer.domElement;
     container.appendChild(renderer.domElement);
 
     const onContextLost = (e: Event) => {
@@ -417,39 +437,194 @@ export const Exercise3DViewer: React.FC<Exercise3DViewerProps> = ({
       shadowTex.dispose();
       envRT.dispose();
       renderer.dispose();
+      if (canvasElRef.current === renderer.domElement) {
+        canvasElRef.current = null;
+      }
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
     };
   }, []);
 
+  const handleExportGlb = async () => {
+    if (exportBusy) return;
+    setExportBusy('glb');
+    try {
+      const { blob, filename } = await exportExerciseGlbBlob(exercise);
+      triggerBlobDownload(blob, filename);
+    } finally {
+      setExportBusy(null);
+    }
+  };
+
+  const handleExportHtml = () => {
+    const { blob, filename } = exportExerciseHtmlBlob(exercise);
+    triggerBlobDownload(blob, filename);
+  };
+
+  const handleExportJson = () => {
+    const { blob, filename } = exportExerciseJsonBlob(exercise);
+    triggerBlobDownload(blob, filename);
+  };
+
+  const webmMime = getSupportedWebMMimeType();
+  const canRecordWebm =
+    Boolean(webmMime) &&
+    typeof HTMLCanvasElement !== 'undefined' &&
+    typeof HTMLCanvasElement.prototype.captureStream === 'function';
+
+  const handleExportWebm = () => {
+    const canvas = canvasElRef.current;
+    if (!canvas || !webmMime || !canRecordWebm || exportBusy) return;
+    setExportBusy('webm');
+    try {
+      phaseRef.current = 0;
+      const stream = canvas.captureStream(30);
+      const chunks: BlobPart[] = [];
+      const recorder = new MediaRecorder(stream, {
+        mimeType: webmMime,
+        videoBitsPerSecond: 3_500_000,
+      });
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: webmMime });
+        const slug = slugifyAnimationId(exerciseRef.current.id || exerciseRef.current.name);
+        triggerBlobDownload(blob, `${slug}.webm`);
+        stream.getTracks().forEach((tr) => tr.stop());
+        setExportBusy(null);
+      };
+      recorder.onerror = () => {
+        stream.getTracks().forEach((tr) => tr.stop());
+        setExportBusy(null);
+      };
+      recorder.start();
+      window.setTimeout(() => {
+        if (recorder.state === 'recording') {
+          recorder.stop();
+        }
+      }, 3250);
+    } catch {
+      setExportBusy(null);
+    }
+  };
+
   return (
-    <div
-      className={`relative w-full ${
-        compact ? 'h-[300px] sm:h-[340px]' : 'h-[340px] sm:h-[400px]'
-      } bg-[#090C12] border border-white/[0.1] rounded-xl overflow-hidden select-none`}
-    >
-      <div ref={mountRef} className="w-full h-full touch-none cursor-grab active:cursor-grabbing" />
+    <div className="bg-[#090C12] border border-white/[0.1] rounded-xl overflow-hidden select-none">
+      <div
+        className={`relative w-full ${
+          compact ? 'h-[280px] sm:h-[320px]' : 'h-[320px] sm:h-[380px]'
+        }`}
+      >
+        <div
+          ref={mountRef}
+          className="w-full h-full touch-none cursor-grab active:cursor-grabbing"
+        />
 
-      {loading && (
-        <div className="absolute inset-0 bg-[#090C12]/90 flex flex-col items-center justify-center gap-2.5 z-20">
-          <Loader2 className="w-7 h-7 text-amber-400 animate-spin" />
-          <div className="text-xs font-medium text-slate-300">{t('v3d_loading')}</div>
-        </div>
-      )}
+        {loading && (
+          <div className="absolute inset-0 bg-[#090C12]/90 flex flex-col items-center justify-center gap-2.5 z-20">
+            <Loader2 className="w-7 h-7 text-amber-400 animate-spin" />
+            <div className="text-xs font-medium text-slate-300">{t('v3d_loading')}</div>
+          </div>
+        )}
 
-      {loadError && (
-        <div className="absolute inset-0 bg-[#090C12]/95 flex flex-col items-center justify-center gap-2 p-4 text-center z-20">
-          <div className="text-sm text-rose-400 font-medium">{loadError}</div>
-        </div>
-      )}
+        {loadError && (
+          <div className="absolute inset-0 bg-[#090C12]/95 flex flex-col items-center justify-center gap-2 p-4 text-center z-20">
+            <div className="text-sm text-rose-400 font-medium">{loadError}</div>
+          </div>
+        )}
 
-      {contextLost && !loadError && (
-        <div className="absolute inset-0 bg-[#090C12]/92 flex flex-col items-center justify-center gap-2 p-4 text-center z-20">
-          <Loader2 className="w-6 h-6 text-amber-400 animate-spin" />
-          <div className="text-xs text-slate-300 font-medium">{t('v3d_context_lost')}</div>
+        {contextLost && !loadError && (
+          <div className="absolute inset-0 bg-[#090C12]/92 flex flex-col items-center justify-center gap-2 p-4 text-center z-20">
+            <Loader2 className="w-6 h-6 text-amber-400 animate-spin" />
+            <div className="text-xs text-slate-300 font-medium">{t('v3d_context_lost')}</div>
+          </div>
+        )}
+      </div>
+
+      {/* Compact non-occluding Export Dock */}
+      <div className="border-t border-white/[0.08] bg-[#0D1119] px-3 py-2 flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            disabled={loading || Boolean(loadError)}
+            onClick={() => setExportOpen((v) => !v)}
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-200 hover:text-amber-400 disabled:opacity-45 transition-colors cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span>
+              {exportBusy === 'webm'
+                ? t('v3d_export_recording')
+                : exportBusy === 'glb'
+                  ? t('v3d_export_busy')
+                  : t('v3d_export_btn')}
+            </span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-zinc-400 transition-transform ${
+                exportOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+          <span className="font-mono-tabular text-[10px] text-zinc-400">
+            3.2s · {exercise.id}
+          </span>
         </div>
-      )}
+
+        {exportOpen && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-0.5">
+            <button
+              type="button"
+              disabled={loading || Boolean(exportBusy)}
+              onClick={handleExportGlb}
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#161D2B] hover:bg-[#1E2738] border border-white/[0.08] text-[11px] font-medium text-zinc-100 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap truncate"
+            >
+              {exportBusy === 'glb' ? (
+                <Loader2 className="w-3.5 h-3.5 text-amber-400 animate-spin shrink-0" />
+              ) : (
+                <Box className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              )}
+              <span className="truncate">{t('v3d_export_glb')}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(exportBusy)}
+              onClick={handleExportHtml}
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#161D2B] hover:bg-[#1E2738] border border-white/[0.08] text-[11px] font-medium text-zinc-100 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap truncate"
+            >
+              <FileCode2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span className="truncate">{t('v3d_export_html')}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={Boolean(exportBusy)}
+              onClick={handleExportJson}
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#161D2B] hover:bg-[#1E2738] border border-white/[0.08] text-[11px] font-medium text-zinc-100 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap truncate"
+            >
+              <FileJson className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span className="truncate">{t('v3d_export_json')}</span>
+            </button>
+
+            {canRecordWebm && (
+              <button
+                type="button"
+                disabled={loading || Boolean(exportBusy)}
+                onClick={handleExportWebm}
+                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#161D2B] hover:bg-[#1E2738] border border-white/[0.08] text-[11px] font-medium text-zinc-100 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap truncate"
+              >
+                {exportBusy === 'webm' ? (
+                  <Loader2 className="w-3.5 h-3.5 text-rose-400 animate-spin shrink-0" />
+                ) : (
+                  <Film className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                )}
+                <span className="truncate">{t('v3d_export_webm')}</span>
+              </button>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

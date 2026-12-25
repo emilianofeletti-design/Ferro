@@ -678,6 +678,13 @@ const it = {
   v3d_cam_side: 'Lato',
   v3d_cam_front: 'Fronte',
   v3d_cam_back: 'Retro',
+  v3d_export_btn: 'Esporta animazione',
+  v3d_export_glb: 'Modello 3D (.glb)',
+  v3d_export_html: 'Player HTML autonomo',
+  v3d_export_json: 'Dati animazione (.json)',
+  v3d_export_webm: 'Video loop (.webm)',
+  v3d_export_busy: 'Generazione...',
+  v3d_export_recording: 'Registrazione 3.2s...',
 
   // Analytics
   an_title: 'Analisi Volumi & Progressi',
@@ -1297,6 +1304,13 @@ const en: Record<TranslationKey, string> = {
   v3d_cam_side: 'Side',
   v3d_cam_front: 'Front',
   v3d_cam_back: 'Back',
+  v3d_export_btn: 'Export animation',
+  v3d_export_glb: '3D Model (.glb)',
+  v3d_export_html: 'Standalone HTML player',
+  v3d_export_json: 'Animation data (.json)',
+  v3d_export_webm: 'Video loop (.webm)',
+  v3d_export_busy: 'Generating...',
+  v3d_export_recording: 'Recording 3.2s...',
 
   an_title: 'Volume & Strength Analytics',
   an_sub:
@@ -1908,6 +1922,13 @@ const es: Record<TranslationKey, string> = {
   v3d_cam_side: 'Lado',
   v3d_cam_front: 'Frente',
   v3d_cam_back: 'Atrás',
+  v3d_export_btn: 'Exportar animación',
+  v3d_export_glb: 'Modelo 3D (.glb)',
+  v3d_export_html: 'Player HTML autónomo',
+  v3d_export_json: 'Datos animación (.json)',
+  v3d_export_webm: 'Vídeo loop (.webm)',
+  v3d_export_busy: 'Generando...',
+  v3d_export_recording: 'Grabando 3.2s...',
 
   an_title: 'Análisis de Volumen y Progreso',
   an_sub:
@@ -2519,6 +2540,13 @@ const fr: Record<TranslationKey, string> = {
   v3d_cam_side: 'Côté',
   v3d_cam_front: 'Face',
   v3d_cam_back: 'Dos',
+  v3d_export_btn: 'Exporter l’animation',
+  v3d_export_glb: 'Modèle 3D (.glb)',
+  v3d_export_html: 'Lecteur HTML autonome',
+  v3d_export_json: 'Données d’animation (.json)',
+  v3d_export_webm: 'Vidéo boucle (.webm)',
+  v3d_export_busy: 'Génération...',
+  v3d_export_recording: 'Enregistrement 3.2s...',
 
   an_title: 'Analyses de Volume & Progrès',
   an_sub:

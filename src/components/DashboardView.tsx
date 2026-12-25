@@ -265,10 +265,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/95 via-[#09090B]/74 to-[#09090B]/28" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/70 via-transparent to-transparent" />
 
-        <div className="relative z-10 p-6 sm:p-8 lg:px-10 lg:py-9 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+        <div className="relative z-10 p-5 sm:p-8 lg:px-10 lg:py-9 flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8">
           <div className="space-y-3.5 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2.5 text-xs text-white/75">
-              <span className="inline-block w-5 h-[2px] rounded-full bg-accent" aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-2 text-xs text-white/75">
+              <span className="inline-block w-5 h-[2px] rounded-full bg-accent shrink-0" aria-hidden="true" />
               <span>{t('dash_welcome')}</span>
               <span className="text-white font-semibold">{profile.displayName}</span>
               {activeMesocycle && (
@@ -279,7 +279,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               )}
             </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold text-white leading-[0.95] tracking-[-0.015em] text-balance">
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-[56px] font-bold text-white leading-[0.96] tracking-[-0.015em] text-balance">
               {todayTemplate
                 ? `${t('dash_today_prefix')} ${todayTemplate.name}`
                 : todayDay?.isRestDay
@@ -296,12 +296,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 : t('dash_ready_sub')}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1.5">
               {todayTemplate ? (
                 <button
                   type="button"
                   onClick={() => onStartTemplate(todayTemplate, activeProgram)}
-                  className="ferro-btn-primary inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm whitespace-nowrap cursor-pointer"
+                  className="ferro-btn-primary inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm whitespace-nowrap cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   {t('dash_start_today')}
@@ -310,7 +310,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={onStartEmpty}
-                  className="ferro-btn-primary inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm whitespace-nowrap cursor-pointer"
+                  className="ferro-btn-primary inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm whitespace-nowrap cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   {t('dash_new_session')}
@@ -319,7 +319,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('program')}
-                className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white text-sm font-medium backdrop-blur-md transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white text-sm font-medium backdrop-blur-md transition-colors whitespace-nowrap cursor-pointer"
               >
                 {t('dash_weekly_program_btn')}
                 <ArrowRight className="w-4 h-4" />
@@ -328,7 +328,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {/* Integrated Architectural Weekly Target Ring (no boxed card-within-card) */}
-          <div className="flex items-center gap-5 lg:border-l lg:border-white/15 lg:pl-8 shrink-0">
+          <div className="flex items-center gap-4 sm:gap-5 border-t border-white/15 pt-5 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-8 shrink-0">
             <div className="relative w-[84px] h-[84px] flex items-center justify-center shrink-0">
               <svg className="w-[84px] h-[84px] -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
                 <circle
@@ -410,7 +410,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 {d.isToday && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 inset-x-3 h-[2px] rounded-b-full bg-accent"
+                    className="absolute top-0 inset-x-1.5 sm:inset-x-3 h-[2px] rounded-b-full bg-accent"
                   />
                 )}
                 <span className="text-[10px] font-mono-tabular uppercase tracking-wider text-ink-muted">
@@ -462,43 +462,43 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
 
       {/* Editorial Open KPI Band */}
-      <section className="bg-surface border border-line rounded-2xl ferro-panel grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-line">
-        <div className="p-5 sm:p-6 space-y-1.5">
-          <div className="ferro-kicker">{t('dash_kpi_sets')}</div>
-          <div className="font-display text-4xl sm:text-[44px] font-bold text-ink tabular-nums leading-none">
+      <section className="bg-surface border border-line rounded-2xl ferro-panel grid grid-cols-2 lg:grid-cols-4 overflow-hidden">
+        <div className="p-4 sm:p-6 space-y-1.5 min-w-0">
+          <div className="ferro-kicker truncate">{t('dash_kpi_sets')}</div>
+          <div className="font-display text-3xl sm:text-[44px] font-bold text-ink tabular-nums leading-none">
             {currentWeek?.totalEffectiveSets ?? 0}
           </div>
-          <div className="text-xs font-mono-tabular text-ink-muted">
+          <div className="text-[11px] sm:text-xs font-mono-tabular text-ink-muted truncate">
             {t('dash_kpi_prev')} {prevWeek?.totalEffectiveSets ?? 0} {t('sets_unit')}
           </div>
         </div>
-        <div className="p-5 sm:p-6 space-y-1.5 border-l lg:border-l-0 border-line">
-          <div className="ferro-kicker">{t('dash_kpi_tonnage')}</div>
-          <div className="font-display text-4xl sm:text-[44px] font-bold text-accent-text tabular-nums leading-none">
-            {formatTonnageNumber(currentWeek?.tonnageKg ?? 0, unit, locale)}
-            <span className="font-mono-tabular text-xs font-medium text-ink-muted ml-1.5">
+        <div className="p-4 sm:p-6 space-y-1.5 min-w-0 border-l border-line">
+          <div className="ferro-kicker truncate">{t('dash_kpi_tonnage')}</div>
+          <div className="font-display text-3xl sm:text-[44px] font-bold text-accent-text tabular-nums leading-none flex flex-wrap items-baseline gap-x-1">
+            <span>{formatTonnageNumber(currentWeek?.tonnageKg ?? 0, unit, locale)}</span>
+            <span className="font-mono-tabular text-xs font-medium text-ink-muted">
               {unit}
             </span>
           </div>
-          <div className="text-xs text-ink-muted">
+          <div className="text-[11px] sm:text-xs text-ink-muted truncate">
             {currentWeek?.sessionsCount ?? 0} {t('dash_kpi_sessions_week')}
           </div>
         </div>
-        <div className="p-5 sm:p-6 space-y-1.5">
-          <div className="ferro-kicker">{t('dash_kpi_templates')}</div>
-          <div className="font-display text-4xl sm:text-[44px] font-bold text-ink tabular-nums leading-none">
+        <div className="p-4 sm:p-6 space-y-1.5 min-w-0 border-t lg:border-t-0 lg:border-l border-line">
+          <div className="ferro-kicker truncate">{t('dash_kpi_templates')}</div>
+          <div className="font-display text-3xl sm:text-[44px] font-bold text-ink tabular-nums leading-none">
             {templates.length}
           </div>
-          <div className="text-xs text-ink-muted">
+          <div className="text-[11px] sm:text-xs text-ink-muted truncate">
             {exercises.length} {t('dash_kpi_in_library')}
           </div>
         </div>
-        <div className="p-5 sm:p-6 space-y-1.5 border-l lg:border-l-0 border-line">
-          <div className="ferro-kicker">{t('dash_kpi_saved')}</div>
-          <div className="font-display text-4xl sm:text-[44px] font-bold text-positive tabular-nums leading-none">
+        <div className="p-4 sm:p-6 space-y-1.5 min-w-0 border-t border-l lg:border-t-0 border-line">
+          <div className="ferro-kicker truncate">{t('dash_kpi_saved')}</div>
+          <div className="font-display text-3xl sm:text-[44px] font-bold text-positive tabular-nums leading-none">
             {workouts.length}
           </div>
-          <div className="text-xs text-ink-muted">
+          <div className="text-[11px] sm:text-xs text-ink-muted truncate">
             {t('dash_kpi_avg_rpe')} {allTimeAvgRpe !== null ? allTimeAvgRpe.toFixed(1) : '—'}
           </div>
         </div>
@@ -540,33 +540,33 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           ) : (
             <div className="space-y-5">
-              <div className="grid grid-cols-2 gap-x-6 gap-y-4">
-                <div>
+              <div className="grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-4">
+                <div className="min-w-0">
                   <div className="ferro-kicker">{t('sessions_unit')}</div>
-                  <div className="font-display text-3xl font-bold text-ink tabular-nums leading-tight mt-0.5">
-                    {monthlyRecap.sessionsCount}
-                    <span className="font-mono-tabular text-xs font-normal text-ink-muted ml-1.5">
+                  <div className="font-display text-2xl sm:text-3xl font-bold text-ink tabular-nums leading-tight mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
+                    <span>{monthlyRecap.sessionsCount}</span>
+                    <span className="font-mono-tabular text-xs font-normal text-ink-muted">
                       {monthlyRecap.workingSets} {t('sets_unit')}
                     </span>
                   </div>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="ferro-kicker">{t('dash_kpi_tonnage')}</div>
-                  <div className="font-display text-3xl font-bold text-accent-text tabular-nums leading-tight mt-0.5">
+                  <div className="font-display text-2xl sm:text-3xl font-bold text-accent-text tabular-nums leading-tight mt-0.5 truncate">
                     {formatTonnage(monthlyRecap.tonnageKg, unit, locale)}
                   </div>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="ferro-kicker">{t('dash_recap_duration')}</div>
-                  <div className="font-display text-3xl font-bold text-info tabular-nums leading-tight mt-0.5">
+                  <div className="font-display text-2xl sm:text-3xl font-bold text-info tabular-nums leading-tight mt-0.5">
                     {monthlyRecap.totalDurationSeconds > 0
                       ? formatDuration(monthlyRecap.totalDurationSeconds)
                       : '—'}
                   </div>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="ferro-kicker">{t('dash_recap_prs')}</div>
-                  <div className="font-display text-3xl font-bold text-positive tabular-nums leading-tight inline-flex items-center gap-1.5 mt-0.5">
+                  <div className="font-display text-2xl sm:text-3xl font-bold text-positive tabular-nums leading-tight inline-flex items-center gap-1.5 mt-0.5">
                     <Award className="w-5 h-5" />
                     {monthlyRecap.prCount}
                   </div>
@@ -870,7 +870,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <BarChart
                   data={topTrainedMuscles}
                   layout="vertical"
-                  margin={{ top: 4, right: 16, left: 10, bottom: 4 }}
+                  margin={{ top: 4, right: 12, left: 0, bottom: 4 }}
                 >
                   <CartesianGrid
                     strokeDasharray="3 3"
@@ -886,7 +886,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <YAxis
                     type="category"
                     dataKey="muscleLabel"
-                    width={104}
+                    width={86}
                     tick={{ fill: 'var(--ferro-chart-tick)', fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
@@ -922,7 +922,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           )}
 
-          <div className="pt-3.5 border-t border-line flex items-center justify-between text-xs text-ink-muted">
+          <div className="pt-3.5 border-t border-line flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
             <span>{t('dash_fractional_ref')}</span>
             <button
               type="button"

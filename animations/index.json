@@ -1,0 +1,3899 @@
+{
+  "schemaVersion": "ferro.animation.v1",
+  "generatedAt": "2026-12-25",
+  "count": 183,
+  "playerModule": "player.js",
+  "exercises": [
+    {
+      "id": "ex_panca_piana_bil",
+      "name": "Panca Piana con Bilanciere",
+      "names": {
+        "it": "Panca Piana con Bilanciere",
+        "en": "Flat Barbell Bench Press",
+        "es": "Press de Banca Plano con Barra",
+        "fr": "Développé Couché Barre"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori",
+        "Tricipiti"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_panca_piana_bil.json",
+      "standaloneHtmlFile": "standalone/ex_panca_piana_bil.html"
+    },
+    {
+      "id": "ex_spinte_inclinata_man",
+      "name": "Spinte su Panca Inclinata 30° con Manubri",
+      "names": {
+        "it": "Spinte su Panca Inclinata 30° con Manubri",
+        "en": "30° Incline Dumbbell Press",
+        "es": "Press Inclinado 30° con Mancuernas",
+        "fr": "Développé Incliné 30° Haltères"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori",
+        "Tricipiti"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_spinte_inclinata_man.json",
+      "standaloneHtmlFile": "standalone/ex_spinte_inclinata_man.html"
+    },
+    {
+      "id": "ex_croci_cavi_bassi",
+      "name": "Croci ai Cavi Alti (Cable Fly)",
+      "names": {
+        "it": "Croci ai Cavi Alti (Cable Fly)",
+        "en": "High-to-Low Cable Chest Fly",
+        "es": "Aperturas en Polea Alta (High-to-Low)",
+        "fr": "Écartés Poulie Haute (Haut vers Bas)"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_croci_cavi_bassi.json",
+      "standaloneHtmlFile": "standalone/ex_croci_cavi_bassi.html"
+    },
+    {
+      "id": "ex_chest_press_convergente",
+      "name": "Chest Press Convergente",
+      "names": {
+        "it": "Chest Press Convergente",
+        "en": "Converging Machine Chest Press",
+        "es": "Press de Pecho Convergente en Máquina",
+        "fr": "Chest Press Convergente Machine"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori",
+        "Tricipiti"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_chest_press_convergente.json",
+      "standaloneHtmlFile": "standalone/ex_chest_press_convergente.html"
+    },
+    {
+      "id": "ex_dip_parallele",
+      "name": "Dip alle Parallele (Focus Petto)",
+      "names": {
+        "it": "Dip alle Parallele (Focus Petto)",
+        "en": "Parallel Bar Dips (Chest Focus)",
+        "es": "Fondos en Paralelas (Enfoque Pecho)",
+        "fr": "Dips aux Barres Parallèles (Focus Pecs)"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Tricipiti",
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_dip_parallele.json",
+      "standaloneHtmlFile": "standalone/ex_dip_parallele.html"
+    },
+    {
+      "id": "ex_trazioni_prone",
+      "name": "Trazioni alla Sbarra (Presa Prona)",
+      "names": {
+        "it": "Trazioni alla Sbarra (Presa Prona)",
+        "en": "Pronated Pull-Ups",
+        "es": "Dominadas con Agarre Prono",
+        "fr": "Tractions Pronation"
+      },
+      "primaryMuscle": "Dorsali",
+      "secondaryMuscles": [
+        "Bicipiti",
+        "Centro Schiena & Trapezio",
+        "Deltoidi Posteriori"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Tirata Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_trazioni_prone.json",
+      "standaloneHtmlFile": "standalone/ex_trazioni_prone.html"
+    },
+    {
+      "id": "ex_lat_machine_neutra",
+      "name": "Lat Machine Presa Neutra Stretta",
+      "names": {
+        "it": "Lat Machine Presa Neutra Stretta",
+        "en": "Close Neutral-Grip Lat Pulldown",
+        "es": "Jalón al Pecho Agarre Neutro Estrecho",
+        "fr": "Tirage Vertical Prise Neutre Serrée"
+      },
+      "primaryMuscle": "Dorsali",
+      "secondaryMuscles": [
+        "Bicipiti",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Tirata Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_lat_machine_neutra.json",
+      "standaloneHtmlFile": "standalone/ex_lat_machine_neutra.html"
+    },
+    {
+      "id": "ex_rematore_bilanciere",
+      "name": "Rematore con Bilanciere (Pendlay / Busto Flesso)",
+      "names": {
+        "it": "Rematore con Bilanciere (Pendlay / Busto Flesso)",
+        "en": "Bent-Over Barbell Row",
+        "es": "Remo con Barra Inclinado",
+        "fr": "Rowing Barre Buste Penché"
+      },
+      "primaryMuscle": "Centro Schiena & Trapezio",
+      "secondaryMuscles": [
+        "Dorsali",
+        "Deltoidi Posteriori",
+        "Bicipiti",
+        "Femorali"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_rematore_bilanciere.json",
+      "standaloneHtmlFile": "standalone/ex_rematore_bilanciere.html"
+    },
+    {
+      "id": "ex_rematore_chest_supported",
+      "name": "Chest-Supported T-Bar / Row su Panca",
+      "names": {
+        "it": "Chest-Supported T-Bar / Row su Panca",
+        "en": "Chest-Supported T-Bar / Machine Row",
+        "es": "Remo con Apoyo de Pecho (T-Bar / Máquina)",
+        "fr": "Rowing Appui Ventral (T-Bar / Machine)"
+      },
+      "primaryMuscle": "Centro Schiena & Trapezio",
+      "secondaryMuscles": [
+        "Dorsali",
+        "Deltoidi Posteriori",
+        "Bicipiti"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_rematore_chest_supported.json",
+      "standaloneHtmlFile": "standalone/ex_rematore_chest_supported.html"
+    },
+    {
+      "id": "ex_pulley_basso_singolo",
+      "name": "Pulley Unilaterale al Cavo (Focus Dorsale)",
+      "names": {
+        "it": "Pulley Unilaterale al Cavo (Focus Dorsale)",
+        "en": "Single-Arm Cable Row (Lat Focus)",
+        "es": "Remo Unilateral en Polea (Enfoque Dorsal)",
+        "fr": "Tirage Unilatéral Poulie (Focus Grand Dorsal)"
+      },
+      "primaryMuscle": "Dorsali",
+      "secondaryMuscles": [
+        "Bicipiti",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pulley_basso_singolo.json",
+      "standaloneHtmlFile": "standalone/ex_pulley_basso_singolo.html"
+    },
+    {
+      "id": "ex_pullover_cavo_corda",
+      "name": "Pullover ai Cavi con Corda / Barra",
+      "names": {
+        "it": "Pullover ai Cavi con Corda / Barra",
+        "en": "Cable Straight-Arm Pullover",
+        "es": "Pullover en Polea Alta con Cuerda/Barra",
+        "fr": "Pullover Poulie Haute (Corde / Barre)"
+      },
+      "primaryMuscle": "Dorsali",
+      "secondaryMuscles": [
+        "Tricipiti",
+        "Addome & Core"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pullover_cavo_corda.json",
+      "standaloneHtmlFile": "standalone/ex_pullover_cavo_corda.html"
+    },
+    {
+      "id": "ex_military_press_bil",
+      "name": "Military Press in Piedi con Bilanciere",
+      "names": {
+        "it": "Military Press in Piedi con Bilanciere",
+        "en": "Standing Barbell Overhead Press",
+        "es": "Press Militar de Pie con Barra",
+        "fr": "Développé Militaire Debout Barre"
+      },
+      "primaryMuscle": "Deltoidi Anteriori",
+      "secondaryMuscles": [
+        "Tricipiti",
+        "Deltoidi Laterali",
+        "Addome & Core"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Spinta Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_military_press_bil.json",
+      "standaloneHtmlFile": "standalone/ex_military_press_bil.html"
+    },
+    {
+      "id": "ex_lento_manubri_seduto",
+      "name": "Lento Avanti Seduto con Manubri",
+      "names": {
+        "it": "Lento Avanti Seduto con Manubri",
+        "en": "Seated Dumbbell Shoulder Press",
+        "es": "Press de Hombros Sentado con Mancuernas",
+        "fr": "Développé Épaules Assis Haltères"
+      },
+      "primaryMuscle": "Deltoidi Anteriori",
+      "secondaryMuscles": [
+        "Tricipiti",
+        "Deltoidi Laterali"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Spinta Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_lento_manubri_seduto.json",
+      "standaloneHtmlFile": "standalone/ex_lento_manubri_seduto.html"
+    },
+    {
+      "id": "ex_alzate_laterali_cavo",
+      "name": "Alzate Laterali al Cavo Basso (Altezza Polso)",
+      "names": {
+        "it": "Alzate Laterali al Cavo Basso (Altezza Polso)",
+        "en": "Wrist-Height Cable Lateral Raise",
+        "es": "Elevaciones Laterales en Polea (Altura Muñeca)",
+        "fr": "Élévations Latérales Poulie (Hauteur Poignet)"
+      },
+      "primaryMuscle": "Deltoidi Laterali",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Abduzione / Rotazione Spalla",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_alzate_laterali_cavo.json",
+      "standaloneHtmlFile": "standalone/ex_alzate_laterali_cavo.html"
+    },
+    {
+      "id": "ex_alzate_laterali_man",
+      "name": "Alzate Laterali con Manubri",
+      "names": {
+        "it": "Alzate Laterali con Manubri",
+        "en": "Dumbbell Lateral Raise",
+        "es": "Elevaciones Laterales con Mancuernas",
+        "fr": "Élévations Latérales Haltères"
+      },
+      "primaryMuscle": "Deltoidi Laterali",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Abduzione / Rotazione Spalla",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_alzate_laterali_man.json",
+      "standaloneHtmlFile": "standalone/ex_alzate_laterali_man.html"
+    },
+    {
+      "id": "ex_face_pull_cavo",
+      "name": "Face Pull ai Cavi con Corda",
+      "names": {
+        "it": "Face Pull ai Cavi con Corda",
+        "en": "Rope Cable Face Pull",
+        "es": "Face Pull en Polea con Cuerda",
+        "fr": "Face Pull Poulie Corde"
+      },
+      "primaryMuscle": "Deltoidi Posteriori",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Abduzione / Rotazione Spalla",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_face_pull_cavo.json",
+      "standaloneHtmlFile": "standalone/ex_face_pull_cavo.html"
+    },
+    {
+      "id": "ex_reverse_pec_deck",
+      "name": "Aperture Posteriori alla Pec Deck Inversa",
+      "names": {
+        "it": "Aperture Posteriori alla Pec Deck Inversa",
+        "en": "Reverse Pec Deck Fly",
+        "es": "Aperturas Posteriores en Pec Deck Inversa",
+        "fr": "Oiseau Machine (Reverse Pec Deck)"
+      },
+      "primaryMuscle": "Deltoidi Posteriori",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_reverse_pec_deck.json",
+      "standaloneHtmlFile": "standalone/ex_reverse_pec_deck.html"
+    },
+    {
+      "id": "ex_back_squat_bil",
+      "name": "Back Squat con Bilanciere (High Bar)",
+      "names": {
+        "it": "Back Squat con Bilanciere (High Bar)",
+        "en": "High-Bar Barbell Back Squat",
+        "es": "Sentadilla Trasera con Barra (High Bar)",
+        "fr": "Back Squat Barre (High Bar)"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei",
+        "Addome & Core"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_back_squat_bil.json",
+      "standaloneHtmlFile": "standalone/ex_back_squat_bil.html"
+    },
+    {
+      "id": "ex_hack_squat",
+      "name": "Hack Squat alla Macchina",
+      "names": {
+        "it": "Hack Squat alla Macchina",
+        "en": "Machine Hack Squat",
+        "es": "Hack Squat en Máquina",
+        "fr": "Hack Squat Machine"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_hack_squat.json",
+      "standaloneHtmlFile": "standalone/ex_hack_squat.html"
+    },
+    {
+      "id": "ex_leg_press_45",
+      "name": "Leg Press 45°",
+      "names": {
+        "it": "Leg Press 45°",
+        "en": "45° Leg Press",
+        "es": "Prensa de Piernas 45°",
+        "fr": "Presse à Cuisses 45°"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_leg_press_45.json",
+      "standaloneHtmlFile": "standalone/ex_leg_press_45.html"
+    },
+    {
+      "id": "ex_bulgarian_split_squat",
+      "name": "Bulgarian Split Squat con Manubri",
+      "names": {
+        "it": "Bulgarian Split Squat con Manubri",
+        "en": "Dumbbell Bulgarian Split Squat",
+        "es": "Sentadilla Búlgara con Mancuernas",
+        "fr": "Squat Bulgare Haltères"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei",
+        "Femorali"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_bulgarian_split_squat.json",
+      "standaloneHtmlFile": "standalone/ex_bulgarian_split_squat.html"
+    },
+    {
+      "id": "ex_leg_extension",
+      "name": "Leg Extension",
+      "names": {
+        "it": "Leg Extension",
+        "en": "Seated Leg Extension",
+        "es": "Extensión de Cuádriceps en Máquina",
+        "fr": "Leg Extension Assis"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_leg_extension.json",
+      "standaloneHtmlFile": "standalone/ex_leg_extension.html"
+    },
+    {
+      "id": "ex_stacco_rumeno_bil",
+      "name": "Stacco Rumeno (RDL) con Bilanciere",
+      "names": {
+        "it": "Stacco Rumeno (RDL) con Bilanciere",
+        "en": "Barbell Romanian Deadlift (RDL)",
+        "es": "Peso Muerto Rumano (RDL) con Barra",
+        "fr": "Soulevé de Terre Roumain (RDL) Barre"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Glutei",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_stacco_rumeno_bil.json",
+      "standaloneHtmlFile": "standalone/ex_stacco_rumeno_bil.html"
+    },
+    {
+      "id": "ex_stacco_terra_conv",
+      "name": "Stacco da Terra Convenzionale",
+      "names": {
+        "it": "Stacco da Terra Convenzionale",
+        "en": "Conventional Barbell Deadlift",
+        "es": "Peso Muerto Convencional",
+        "fr": "Soulevé de Terre Conventionnel"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Glutei",
+        "Centro Schiena & Trapezio",
+        "Quadricipiti",
+        "Dorsali"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_stacco_terra_conv.json",
+      "standaloneHtmlFile": "standalone/ex_stacco_terra_conv.html"
+    },
+    {
+      "id": "ex_seated_leg_curl",
+      "name": "Seated Leg Curl (Leg Curl Seduto)",
+      "names": {
+        "it": "Seated Leg Curl (Leg Curl Seduto)",
+        "en": "Seated Leg Curl",
+        "es": "Curl Femoral Sentado",
+        "fr": "Leg Curl Assis"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Polpacci"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_seated_leg_curl.json",
+      "standaloneHtmlFile": "standalone/ex_seated_leg_curl.html"
+    },
+    {
+      "id": "ex_lying_leg_curl",
+      "name": "Lying Leg Curl (Leg Curl Sdraiato)",
+      "names": {
+        "it": "Lying Leg Curl (Leg Curl Sdraiato)",
+        "en": "Lying Leg Curl",
+        "es": "Curl Femoral Tumbado",
+        "fr": "Leg Curl Allongé"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Polpacci"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_lying_leg_curl.json",
+      "standaloneHtmlFile": "standalone/ex_lying_leg_curl.html"
+    },
+    {
+      "id": "ex_hip_thrust_bil",
+      "name": "Hip Thrust con Bilanciere",
+      "names": {
+        "it": "Hip Thrust con Bilanciere",
+        "en": "Barbell Hip Thrust",
+        "es": "Hip Thrust con Barra",
+        "fr": "Hip Thrust Barre"
+      },
+      "primaryMuscle": "Glutei",
+      "secondaryMuscles": [
+        "Femorali",
+        "Quadricipiti"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_hip_thrust_bil.json",
+      "standaloneHtmlFile": "standalone/ex_hip_thrust_bil.html"
+    },
+    {
+      "id": "ex_standing_calf_raise",
+      "name": "Standing Calf Raise (Polpacci in Piedi)",
+      "names": {
+        "it": "Standing Calf Raise (Polpacci in Piedi)",
+        "en": "Standing Calf Raise",
+        "es": "Elevación de Talones de Pie (Gemelos)",
+        "fr": "Mollets Debout Machine"
+      },
+      "primaryMuscle": "Polpacci",
+      "secondaryMuscles": [],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_standing_calf_raise.json",
+      "standaloneHtmlFile": "standalone/ex_standing_calf_raise.html"
+    },
+    {
+      "id": "ex_seated_calf_raise",
+      "name": "Seated Calf Raise (Focus Soleo)",
+      "names": {
+        "it": "Seated Calf Raise (Focus Soleo)",
+        "en": "Seated Calf Raise (Soleus Focus)",
+        "es": "Elevación de Talones Sentado (Sóleo)",
+        "fr": "Mollets Assis (Focus Soléaire)"
+      },
+      "primaryMuscle": "Polpacci",
+      "secondaryMuscles": [],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_seated_calf_raise.json",
+      "standaloneHtmlFile": "standalone/ex_seated_calf_raise.html"
+    },
+    {
+      "id": "ex_curl_inclinata_man",
+      "name": "Curl su Panca Inclinata 45° con Manubri",
+      "names": {
+        "it": "Curl su Panca Inclinata 45° con Manubri",
+        "en": "45° Incline Dumbbell Curl",
+        "es": "Curl Inclinado 45° con Mancuernas",
+        "fr": "Curl Incliné 45° Haltères"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [],
+      "equipment": "Manubri",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_curl_inclinata_man.json",
+      "standaloneHtmlFile": "standalone/ex_curl_inclinata_man.html"
+    },
+    {
+      "id": "ex_curl_bayesian_cavo",
+      "name": "Bayesian Curl al Cavo Basso",
+      "names": {
+        "it": "Bayesian Curl al Cavo Basso",
+        "en": "Bayesian Low-Cable Curl",
+        "es": "Curl Bayesiano en Polea Baja",
+        "fr": "Curl Bayésien Poulie Basse"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [],
+      "equipment": "Cavi",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_curl_bayesian_cavo.json",
+      "standaloneHtmlFile": "standalone/ex_curl_bayesian_cavo.html"
+    },
+    {
+      "id": "ex_curl_panca_scott",
+      "name": "Preacher Curl (Panca Scott con Bilanciere EZ)",
+      "names": {
+        "it": "Preacher Curl (Panca Scott con Bilanciere EZ)",
+        "en": "EZ-Bar Preacher Curl",
+        "es": "Curl Predicador (Banco Scott con Barra EZ)",
+        "fr": "Curl Pupitre (Banc Larry Scott Barre EZ)"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [],
+      "equipment": "Bilanciere",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_curl_panca_scott.json",
+      "standaloneHtmlFile": "standalone/ex_curl_panca_scott.html"
+    },
+    {
+      "id": "ex_hammer_curl_man",
+      "name": "Hammer Curl (Presa a Martello)",
+      "names": {
+        "it": "Hammer Curl (Presa a Martello)",
+        "en": "Dumbbell Hammer Curl",
+        "es": "Curl Martillo con Mancuernas",
+        "fr": "Curl Marteau Haltères"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [],
+      "equipment": "Manubri",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_hammer_curl_man.json",
+      "standaloneHtmlFile": "standalone/ex_hammer_curl_man.html"
+    },
+    {
+      "id": "ex_french_press_cavo_overhead",
+      "name": "Estensioni Tricipiti Overhead ai Cavi (Corda)",
+      "names": {
+        "it": "Estensioni Tricipiti Overhead ai Cavi (Corda)",
+        "en": "Overhead Cable Rope Triceps Extension",
+        "es": "Extensión de Tríceps Sobre Cabeza en Polea",
+        "fr": "Extension Triceps Overhead Poulie (Corde)"
+      },
+      "primaryMuscle": "Tricipiti",
+      "secondaryMuscles": [],
+      "equipment": "Cavi",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_french_press_cavo_overhead.json",
+      "standaloneHtmlFile": "standalone/ex_french_press_cavo_overhead.html"
+    },
+    {
+      "id": "ex_pushdown_cavo_barra",
+      "name": "Triceps Pushdown ai Cavi (Barra Dritta / V-Bar)",
+      "names": {
+        "it": "Triceps Pushdown ai Cavi (Barra Dritta / V-Bar)",
+        "en": "Cable Triceps Pushdown (Bar / V-Bar)",
+        "es": "Extensión de Tríceps en Polea Alta (Barra)",
+        "fr": "Extension Triceps Poulie Haute (Barre)"
+      },
+      "primaryMuscle": "Tricipiti",
+      "secondaryMuscles": [],
+      "equipment": "Cavi",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pushdown_cavo_barra.json",
+      "standaloneHtmlFile": "standalone/ex_pushdown_cavo_barra.html"
+    },
+    {
+      "id": "ex_skullcrusher_ez",
+      "name": "French Press su Panca Piana (Bilanciere EZ)",
+      "names": {
+        "it": "French Press su Panca Piana (Bilanciere EZ)",
+        "en": "Flat Bench EZ-Bar French Press",
+        "es": "Press Francés en Banco Plano (Barra EZ)",
+        "fr": "Barre au Front / French Press (Barre EZ)"
+      },
+      "primaryMuscle": "Tricipiti",
+      "secondaryMuscles": [],
+      "equipment": "Bilanciere",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_skullcrusher_ez.json",
+      "standaloneHtmlFile": "standalone/ex_skullcrusher_ez.html"
+    },
+    {
+      "id": "ex_cable_crunch",
+      "name": "Cable Crunch in Ginocchio",
+      "names": {
+        "it": "Cable Crunch in Ginocchio",
+        "en": "Kneeling Rope Cable Crunch",
+        "es": "Crunch Abdominal en Polea de Rodillas",
+        "fr": "Crunch Poulie Haute à Genoux"
+      },
+      "primaryMuscle": "Addome & Core",
+      "secondaryMuscles": [],
+      "equipment": "Cavi",
+      "movementPattern": "Stabilizzazione Core",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_cable_crunch.json",
+      "standaloneHtmlFile": "standalone/ex_cable_crunch.html"
+    },
+    {
+      "id": "ex_hanging_leg_raise",
+      "name": "Hanging Leg Raise (Sospensione)",
+      "names": {
+        "it": "Hanging Leg Raise (Sospensione)",
+        "en": "Hanging Leg Raise",
+        "es": "Elevación de Piernas Colgado",
+        "fr": "Relevé de Jambes Suspendu"
+      },
+      "primaryMuscle": "Addome & Core",
+      "secondaryMuscles": [],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Stabilizzazione Core",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_hanging_leg_raise.json",
+      "standaloneHtmlFile": "standalone/ex_hanging_leg_raise.html"
+    },
+    {
+      "id": "ex_panca_inclinata_bil",
+      "name": "Panca Inclinata 30° con Bilanciere",
+      "names": {
+        "it": "Panca Inclinata 30° con Bilanciere",
+        "en": "30° Incline Barbell Bench Press",
+        "es": "Press Inclinado 30° con Barra",
+        "fr": "Développé Incliné 30° à la Barre"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori",
+        "Tricipiti"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_panca_inclinata_bil.json",
+      "standaloneHtmlFile": "standalone/ex_panca_inclinata_bil.html"
+    },
+    {
+      "id": "ex_panca_piana_man",
+      "name": "Spinte su Panca Piana con Manubri",
+      "names": {
+        "it": "Spinte su Panca Piana con Manubri",
+        "en": "Flat Dumbbell Bench Press",
+        "es": "Press Plano con Mancuernas",
+        "fr": "Développé Couché aux Haltères"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori",
+        "Tricipiti"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_panca_piana_man.json",
+      "standaloneHtmlFile": "standalone/ex_panca_piana_man.html"
+    },
+    {
+      "id": "ex_croci_manubri_panca",
+      "name": "Croci con Manubri su Panca Piana",
+      "names": {
+        "it": "Croci con Manubri su Panca Piana",
+        "en": "Flat Dumbbell Chest Fly",
+        "es": "Aperturas con Mancuernas en Banco Plano",
+        "fr": "Écartés Couchés aux Haltères"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_croci_manubri_panca.json",
+      "standaloneHtmlFile": "standalone/ex_croci_manubri_panca.html"
+    },
+    {
+      "id": "ex_pec_deck_fly",
+      "name": "Pec Deck / Butterfly Machine",
+      "names": {
+        "it": "Pec Deck / Butterfly Machine",
+        "en": "Pec Deck Machine Fly",
+        "es": "Contractora de Pecho (Pec Deck)",
+        "fr": "Pec Deck / Butterfly Machine"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pec_deck_fly.json",
+      "standaloneHtmlFile": "standalone/ex_pec_deck_fly.html"
+    },
+    {
+      "id": "ex_pushup_corpo_libero",
+      "name": "Piegamenti sulle Braccia (Push-Up)",
+      "names": {
+        "it": "Piegamenti sulle Braccia (Push-Up)",
+        "en": "Bodyweight Push-Ups",
+        "es": "Flexiones de Pecho (Push-Up)",
+        "fr": "Pompes (Push-Ups)"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori",
+        "Tricipiti",
+        "Addome & Core"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pushup_corpo_libero.json",
+      "standaloneHtmlFile": "standalone/ex_pushup_corpo_libero.html"
+    },
+    {
+      "id": "ex_trazioni_supine_chinup",
+      "name": "Trazioni alla Sbarra Presa Supina (Chin-Up)",
+      "names": {
+        "it": "Trazioni alla Sbarra Presa Supina (Chin-Up)",
+        "en": "Supinated Chin-Ups",
+        "es": "Dominadas Supinas (Chin-Up)",
+        "fr": "Tractions Supination (Chin-Ups)"
+      },
+      "primaryMuscle": "Dorsali",
+      "secondaryMuscles": [
+        "Bicipiti",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Tirata Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_trazioni_supine_chinup.json",
+      "standaloneHtmlFile": "standalone/ex_trazioni_supine_chinup.html"
+    },
+    {
+      "id": "ex_lat_machine_larga",
+      "name": "Lat Machine Presa Larga Prona",
+      "names": {
+        "it": "Lat Machine Presa Larga Prona",
+        "en": "Wide-Grip Pronated Lat Pulldown",
+        "es": "Jalón al Pecho Agarre Ancho Prono",
+        "fr": "Tirage Vertical Prise Large Pronation"
+      },
+      "primaryMuscle": "Dorsali",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio",
+        "Bicipiti"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Tirata Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_lat_machine_larga.json",
+      "standaloneHtmlFile": "standalone/ex_lat_machine_larga.html"
+    },
+    {
+      "id": "ex_rematore_manubrio_singolo",
+      "name": "Rematore Unilaterale con Manubrio su Panca",
+      "names": {
+        "it": "Rematore Unilaterale con Manubrio su Panca",
+        "en": "Single-Arm Dumbbell Row",
+        "es": "Remo Unilateral con Mancuerna en Banco",
+        "fr": "Rowing Haltère Unilatéral sur Banc"
+      },
+      "primaryMuscle": "Dorsali",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio",
+        "Bicipiti",
+        "Deltoidi Posteriori"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_rematore_manubrio_singolo.json",
+      "standaloneHtmlFile": "standalone/ex_rematore_manubrio_singolo.html"
+    },
+    {
+      "id": "ex_pulley_basso_bilaterale",
+      "name": "Pulley Basso Seduto (Seated Cable Row)",
+      "names": {
+        "it": "Pulley Basso Seduto (Seated Cable Row)",
+        "en": "Seated Cable Row",
+        "es": "Remo en Polea Baja Sentado",
+        "fr": "Tirage Horizontal Poulie Basse"
+      },
+      "primaryMuscle": "Centro Schiena & Trapezio",
+      "secondaryMuscles": [
+        "Dorsali",
+        "Deltoidi Posteriori",
+        "Bicipiti"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pulley_basso_bilaterale.json",
+      "standaloneHtmlFile": "standalone/ex_pulley_basso_bilaterale.html"
+    },
+    {
+      "id": "ex_scrollate_bilanciere",
+      "name": "Scrollate con Bilanciere (Barbell Shrugs)",
+      "names": {
+        "it": "Scrollate con Bilanciere (Barbell Shrugs)",
+        "en": "Barbell Shrugs",
+        "es": "Encogimientos con Barra (Shrugs)",
+        "fr": "Haussements d’Épaules à la Barre (Shrugs)"
+      },
+      "primaryMuscle": "Centro Schiena & Trapezio",
+      "secondaryMuscles": [
+        "Deltoidi Posteriori"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_scrollate_bilanciere.json",
+      "standaloneHtmlFile": "standalone/ex_scrollate_bilanciere.html"
+    },
+    {
+      "id": "ex_tbar_row_bil",
+      "name": "T-Bar Row (Landmine Row)",
+      "names": {
+        "it": "T-Bar Row (Landmine Row)",
+        "en": "T-Bar / Landmine Row",
+        "es": "Remo en Punta (T-Bar Row)",
+        "fr": "Rowing T-Bar (Landmine)"
+      },
+      "primaryMuscle": "Centro Schiena & Trapezio",
+      "secondaryMuscles": [
+        "Dorsali",
+        "Deltoidi Posteriori",
+        "Bicipiti"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_tbar_row_bil.json",
+      "standaloneHtmlFile": "standalone/ex_tbar_row_bil.html"
+    },
+    {
+      "id": "ex_arnold_press_man",
+      "name": "Arnold Press con Manubri Seduto",
+      "names": {
+        "it": "Arnold Press con Manubri Seduto",
+        "en": "Seated Dumbbell Arnold Press",
+        "es": "Press Arnold Sentado con Mancuernas",
+        "fr": "Développé Arnold Assis aux Haltères"
+      },
+      "primaryMuscle": "Deltoidi Anteriori",
+      "secondaryMuscles": [
+        "Deltoidi Laterali",
+        "Tricipiti"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Spinta Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_arnold_press_man.json",
+      "standaloneHtmlFile": "standalone/ex_arnold_press_man.html"
+    },
+    {
+      "id": "ex_shoulder_press_macchina",
+      "name": "Shoulder Press Machine Convergente",
+      "names": {
+        "it": "Shoulder Press Machine Convergente",
+        "en": "Machine Shoulder Press",
+        "es": "Press de Hombros en Máquina",
+        "fr": "Développé Épaules à la Machine"
+      },
+      "primaryMuscle": "Deltoidi Anteriori",
+      "secondaryMuscles": [
+        "Deltoidi Laterali",
+        "Tricipiti"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Spinta Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_shoulder_press_macchina.json",
+      "standaloneHtmlFile": "standalone/ex_shoulder_press_macchina.html"
+    },
+    {
+      "id": "ex_alzate_laterali_macchina",
+      "name": "Alzate Laterali alla Macchina",
+      "names": {
+        "it": "Alzate Laterali alla Macchina",
+        "en": "Machine Lateral Raise",
+        "es": "Elevaciones Laterales en Máquina",
+        "fr": "Élévations Latérales à la Machine"
+      },
+      "primaryMuscle": "Deltoidi Laterali",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Abduzione / Rotazione Spalla",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_alzate_laterali_macchina.json",
+      "standaloneHtmlFile": "standalone/ex_alzate_laterali_macchina.html"
+    },
+    {
+      "id": "ex_alzate_posteriori_cavi",
+      "name": "Croci Inverse ai Cavi Incrociati (Rear Delt Cable Fly)",
+      "names": {
+        "it": "Croci Inverse ai Cavi Incrociati (Rear Delt Cable Fly)",
+        "en": "Cross-Cable Rear Delt Fly",
+        "es": "Pájaros Cruzados en Polea (Deltoides Posterior)",
+        "fr": "Oiseau Croisé aux Poulies (Deltoïdes Postérieurs)"
+      },
+      "primaryMuscle": "Deltoidi Posteriori",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Abduzione / Rotazione Spalla",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_alzate_posteriori_cavi.json",
+      "standaloneHtmlFile": "standalone/ex_alzate_posteriori_cavi.html"
+    },
+    {
+      "id": "ex_alzate_frontali_man",
+      "name": "Alzate Frontali con Manubri",
+      "names": {
+        "it": "Alzate Frontali con Manubri",
+        "en": "Dumbbell Front Raise",
+        "es": "Elevaciones Frontales con Mancuernas",
+        "fr": "Élévations Frontales aux Haltères"
+      },
+      "primaryMuscle": "Deltoidi Anteriori",
+      "secondaryMuscles": [
+        "Deltoidi Laterali"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Abduzione / Rotazione Spalla",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_alzate_frontali_man.json",
+      "standaloneHtmlFile": "standalone/ex_alzate_frontali_man.html"
+    },
+    {
+      "id": "ex_front_squat_bil",
+      "name": "Front Squat con Bilanciere",
+      "names": {
+        "it": "Front Squat con Bilanciere",
+        "en": "Barbell Front Squat",
+        "es": "Sentadilla Frontal con Barra",
+        "fr": "Front Squat à la Barre"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei",
+        "Addome & Core",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_front_squat_bil.json",
+      "standaloneHtmlFile": "standalone/ex_front_squat_bil.html"
+    },
+    {
+      "id": "ex_goblet_squat_man",
+      "name": "Goblet Squat con Manubrio",
+      "names": {
+        "it": "Goblet Squat con Manubrio",
+        "en": "Dumbbell Goblet Squat",
+        "es": "Sentadilla Goblet con Mancuerna",
+        "fr": "Goblet Squat avec Haltère"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei",
+        "Addome & Core"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_goblet_squat_man.json",
+      "standaloneHtmlFile": "standalone/ex_goblet_squat_man.html"
+    },
+    {
+      "id": "ex_affondi_camminati_man",
+      "name": "Affondi Camminati con Manubri (Walking Lunges)",
+      "names": {
+        "it": "Affondi Camminati con Manubri (Walking Lunges)",
+        "en": "Dumbbell Walking Lunges",
+        "es": "Zancadas Caminando con Mancuernas",
+        "fr": "Fentes Marchées aux Haltères"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei",
+        "Femorali"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_affondi_camminati_man.json",
+      "standaloneHtmlFile": "standalone/ex_affondi_camminati_man.html"
+    },
+    {
+      "id": "ex_squat_smith",
+      "name": "Squat al Multipower (Smith Machine Squat)",
+      "names": {
+        "it": "Squat al Multipower (Smith Machine Squat)",
+        "en": "Smith Machine Squat",
+        "es": "Sentadilla en Máquina Smith",
+        "fr": "Squat à la Smith Machine"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei"
+      ],
+      "equipment": "Multipower (Smith)",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_squat_smith.json",
+      "standaloneHtmlFile": "standalone/ex_squat_smith.html"
+    },
+    {
+      "id": "ex_step_up_man",
+      "name": "Step-Up su Box con Manubri",
+      "names": {
+        "it": "Step-Up su Box con Manubri",
+        "en": "Dumbbell Box Step-Ups",
+        "es": "Subidas al Cajón (Step-Up) con Mancuernas",
+        "fr": "Montées sur Banc (Step-Up) aux Haltères"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_step_up_man.json",
+      "standaloneHtmlFile": "standalone/ex_step_up_man.html"
+    },
+    {
+      "id": "ex_sissy_squat_corpo",
+      "name": "Sissy Squat (Isolamento Quadricipiti)",
+      "names": {
+        "it": "Sissy Squat (Isolamento Quadricipiti)",
+        "en": "Bodyweight Sissy Squat",
+        "es": "Sentadilla Sissy (Aislamiento Cuádriceps)",
+        "fr": "Sissy Squat (Isolation Quadriceps)"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Addome & Core"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_sissy_squat_corpo.json",
+      "standaloneHtmlFile": "standalone/ex_sissy_squat_corpo.html"
+    },
+    {
+      "id": "ex_stacco_sumo_bil",
+      "name": "Stacco da Terra Sumo con Bilanciere",
+      "names": {
+        "it": "Stacco da Terra Sumo con Bilanciere",
+        "en": "Barbell Sumo Deadlift",
+        "es": "Peso Muerto Sumo con Barra",
+        "fr": "Soulevé de Terre Sumo à la Barre"
+      },
+      "primaryMuscle": "Glutei",
+      "secondaryMuscles": [
+        "Femorali",
+        "Quadricipiti",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_stacco_sumo_bil.json",
+      "standaloneHtmlFile": "standalone/ex_stacco_sumo_bil.html"
+    },
+    {
+      "id": "ex_rdl_manubri",
+      "name": "Stacco Rumeno (RDL) con Manubri",
+      "names": {
+        "it": "Stacco Rumeno (RDL) con Manubri",
+        "en": "Dumbbell Romanian Deadlift (RDL)",
+        "es": "Peso Muerto Rumano con Mancuernas",
+        "fr": "Soulevé de Terre Roumain aux Haltères"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Glutei",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_rdl_manubri.json",
+      "standaloneHtmlFile": "standalone/ex_rdl_manubri.html"
+    },
+    {
+      "id": "ex_good_morning_bil",
+      "name": "Good Morning con Bilanciere",
+      "names": {
+        "it": "Good Morning con Bilanciere",
+        "en": "Barbell Good Morning",
+        "es": "Buenos Días con Barra (Good Morning)",
+        "fr": "Good Morning à la Barre"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Glutei",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_good_morning_bil.json",
+      "standaloneHtmlFile": "standalone/ex_good_morning_bil.html"
+    },
+    {
+      "id": "ex_back_extension_45",
+      "name": "Hyperextension 45° (Focus Glutei & Femorali)",
+      "names": {
+        "it": "Hyperextension 45° (Focus Glutei & Femorali)",
+        "en": "45° Back Extension (Glute/Ham Focus)",
+        "es": "Hiperextensiones 45° (Foco Glúteos e Isquios)",
+        "fr": "Extensions Lombaires 45° (Fessiers / Ischios)"
+      },
+      "primaryMuscle": "Glutei",
+      "secondaryMuscles": [
+        "Femorali",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_back_extension_45.json",
+      "standaloneHtmlFile": "standalone/ex_back_extension_45.html"
+    },
+    {
+      "id": "ex_glute_bridge_bil",
+      "name": "Glute Bridge a Terra con Bilanciere",
+      "names": {
+        "it": "Glute Bridge a Terra con Bilanciere",
+        "en": "Barbell Floor Glute Bridge",
+        "es": "Puente de Glúteo en Suelo con Barra",
+        "fr": "Glute Bridge au Sol à la Barre"
+      },
+      "primaryMuscle": "Glutei",
+      "secondaryMuscles": [
+        "Femorali"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_glute_bridge_bil.json",
+      "standaloneHtmlFile": "standalone/ex_glute_bridge_bil.html"
+    },
+    {
+      "id": "ex_cable_pull_through",
+      "name": "Cable Pull-Through con Corda",
+      "names": {
+        "it": "Cable Pull-Through con Corda",
+        "en": "Cable Rope Pull-Through",
+        "es": "Pull-Through en Polea Baja con Cuerda",
+        "fr": "Cable Pull-Through à la Corde"
+      },
+      "primaryMuscle": "Glutei",
+      "secondaryMuscles": [
+        "Femorali"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_cable_pull_through.json",
+      "standaloneHtmlFile": "standalone/ex_cable_pull_through.html"
+    },
+    {
+      "id": "ex_abductor_machine",
+      "name": "Abductor Machine (Medio & Piccolo Gluteo)",
+      "names": {
+        "it": "Abductor Machine (Medio & Piccolo Gluteo)",
+        "en": "Seated Hip Abduction Machine",
+        "es": "Máquina de Abducción de Cadera",
+        "fr": "Machine d’Abduction de Hanche"
+      },
+      "primaryMuscle": "Glutei",
+      "secondaryMuscles": [],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_abductor_machine.json",
+      "standaloneHtmlFile": "standalone/ex_abductor_machine.html"
+    },
+    {
+      "id": "ex_leg_press_calf_raise",
+      "name": "Calf Raise alla Leg Press 45°",
+      "names": {
+        "it": "Calf Raise alla Leg Press 45°",
+        "en": "45° Leg Press Calf Raise",
+        "es": "Elevación de Gemelos en Prensa 45°",
+        "fr": "Extensions Mollets à la Presse 45°"
+      },
+      "primaryMuscle": "Polpacci",
+      "secondaryMuscles": [],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_leg_press_calf_raise.json",
+      "standaloneHtmlFile": "standalone/ex_leg_press_calf_raise.html"
+    },
+    {
+      "id": "ex_single_leg_calf_man",
+      "name": "Calf Raise Unilaterale su Gradino con Manubrio",
+      "names": {
+        "it": "Calf Raise Unilaterale su Gradino con Manubrio",
+        "en": "Single-Leg Dumbbell Calf Raise",
+        "es": "Gemelo a Una Pierna en Escalón con Mancuerna",
+        "fr": "Mollets Unilatéraux sur Marche avec Haltère"
+      },
+      "primaryMuscle": "Polpacci",
+      "secondaryMuscles": [],
+      "equipment": "Manubri",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_single_leg_calf_man.json",
+      "standaloneHtmlFile": "standalone/ex_single_leg_calf_man.html"
+    },
+    {
+      "id": "ex_curl_bilanciere_dritto",
+      "name": "Curl con Bilanciere Dritto / EZ in Piedi",
+      "names": {
+        "it": "Curl con Bilanciere Dritto / EZ in Piedi",
+        "en": "Standing Barbell / EZ-Bar Curl",
+        "es": "Curl con Barra Recta / EZ de Pie",
+        "fr": "Curl Barre Droite / EZ Debout"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [],
+      "equipment": "Bilanciere",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_curl_bilanciere_dritto.json",
+      "standaloneHtmlFile": "standalone/ex_curl_bilanciere_dritto.html"
+    },
+    {
+      "id": "ex_curl_alternato_man",
+      "name": "Curl Alternato con Manubri (Supinazione)",
+      "names": {
+        "it": "Curl Alternato con Manubri (Supinazione)",
+        "en": "Alternating Dumbbell Curl",
+        "es": "Curl Alterno con Mancuernas",
+        "fr": "Curl Alterné aux Haltères"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [],
+      "equipment": "Manubri",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_curl_alternato_man.json",
+      "standaloneHtmlFile": "standalone/ex_curl_alternato_man.html"
+    },
+    {
+      "id": "ex_curl_concentrato_man",
+      "name": "Curl Concentrato con Manubrio",
+      "names": {
+        "it": "Curl Concentrato con Manubrio",
+        "en": "Dumbbell Concentration Curl",
+        "es": "Curl Concentrado con Mancuerna",
+        "fr": "Curl Concentré avec Haltère"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [],
+      "equipment": "Manubri",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_curl_concentrato_man.json",
+      "standaloneHtmlFile": "standalone/ex_curl_concentrato_man.html"
+    },
+    {
+      "id": "ex_cable_rope_hammer_curl",
+      "name": "Hammer Curl al Cavo Basso con Corda",
+      "names": {
+        "it": "Hammer Curl al Cavo Basso con Corda",
+        "en": "Low-Cable Rope Hammer Curl",
+        "es": "Curl Martillo en Polea Baja con Cuerda",
+        "fr": "Curl Marteau à la Corde Poulie Basse"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [],
+      "equipment": "Cavi",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_cable_rope_hammer_curl.json",
+      "standaloneHtmlFile": "standalone/ex_cable_rope_hammer_curl.html"
+    },
+    {
+      "id": "ex_preacher_curl_man",
+      "name": "Curl Unilaterale su Panca Scott con Manubrio",
+      "names": {
+        "it": "Curl Unilaterale su Panca Scott con Manubrio",
+        "en": "Single-Arm Dumbbell Preacher Curl",
+        "es": "Curl Predicador Unilateral con Mancuerna",
+        "fr": "Curl Pupitre Unilatéral avec Haltère"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [],
+      "equipment": "Manubri",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_preacher_curl_man.json",
+      "standaloneHtmlFile": "standalone/ex_preacher_curl_man.html"
+    },
+    {
+      "id": "ex_panca_presa_stretta_bil",
+      "name": "Panca Piana Presa Stretta con Bilanciere",
+      "names": {
+        "it": "Panca Piana Presa Stretta con Bilanciere",
+        "en": "Close-Grip Barbell Bench Press",
+        "es": "Press de Banca Agarre Cerrado con Barra",
+        "fr": "Développé Couché Prise Serrée à la Barre"
+      },
+      "primaryMuscle": "Tricipiti",
+      "secondaryMuscles": [
+        "Petto",
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_panca_presa_stretta_bil.json",
+      "standaloneHtmlFile": "standalone/ex_panca_presa_stretta_bil.html"
+    },
+    {
+      "id": "ex_estensioni_tricipiti_man_overhead",
+      "name": "Estensioni Tricipiti Overhead con Manubrio",
+      "names": {
+        "it": "Estensioni Tricipiti Overhead con Manubrio",
+        "en": "Overhead Dumbbell Triceps Extension",
+        "es": "Extensión de Tríceps Tras Nuca con Mancuerna",
+        "fr": "Extensions Triceps au-dessus de la Tête (Haltère)"
+      },
+      "primaryMuscle": "Tricipiti",
+      "secondaryMuscles": [],
+      "equipment": "Manubri",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_estensioni_tricipiti_man_overhead.json",
+      "standaloneHtmlFile": "standalone/ex_estensioni_tricipiti_man_overhead.html"
+    },
+    {
+      "id": "ex_pushdown_cavo_corda",
+      "name": "Pushdown Tricipiti ai Cavi con Corda",
+      "names": {
+        "it": "Pushdown Tricipiti ai Cavi con Corda",
+        "en": "Cable Rope Triceps Pushdown",
+        "es": "Extensión de Tríceps en Polea con Cuerda",
+        "fr": "Extensions Triceps à la Poulie Haute (Corde)"
+      },
+      "primaryMuscle": "Tricipiti",
+      "secondaryMuscles": [],
+      "equipment": "Cavi",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pushdown_cavo_corda.json",
+      "standaloneHtmlFile": "standalone/ex_pushdown_cavo_corda.html"
+    },
+    {
+      "id": "ex_dip_panca_tricipiti",
+      "name": "Dip su Panca per Tricipiti",
+      "names": {
+        "it": "Dip su Panca per Tricipiti",
+        "en": "Bench Triceps Dips",
+        "es": "Fondos en Banco para Tríceps",
+        "fr": "Dips sur Banc pour Triceps"
+      },
+      "primaryMuscle": "Tricipiti",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori",
+        "Petto"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Spinta Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_dip_panca_tricipiti.json",
+      "standaloneHtmlFile": "standalone/ex_dip_panca_tricipiti.html"
+    },
+    {
+      "id": "ex_ab_wheel_rollout",
+      "name": "Ab Wheel Rollout (Ruota Addominale)",
+      "names": {
+        "it": "Ab Wheel Rollout (Ruota Addominale)",
+        "en": "Ab Wheel Rollout",
+        "es": "Rueda Abdominal (Ab Wheel Rollout)",
+        "fr": "Roue Abdominale (Ab Wheel Rollout)"
+      },
+      "primaryMuscle": "Addome & Core",
+      "secondaryMuscles": [
+        "Dorsali"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Stabilizzazione Core",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_ab_wheel_rollout.json",
+      "standaloneHtmlFile": "standalone/ex_ab_wheel_rollout.html"
+    },
+    {
+      "id": "ex_plank_zavorrato",
+      "name": "Plank Isometrico / RKC Plank",
+      "names": {
+        "it": "Plank Isometrico / RKC Plank",
+        "en": "Isometric / RKC Forearm Plank",
+        "es": "Plancha Isométrica / RKC Plank",
+        "fr": "Gainage Planche / RKC Plank"
+      },
+      "primaryMuscle": "Addome & Core",
+      "secondaryMuscles": [
+        "Glutei"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Stabilizzazione Core",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_plank_zavorrato.json",
+      "standaloneHtmlFile": "standalone/ex_plank_zavorrato.html"
+    },
+    {
+      "id": "ex_cable_woodchopper",
+      "name": "Cable Woodchopper (Obliqui ai Cavi)",
+      "names": {
+        "it": "Cable Woodchopper (Obliqui ai Cavi)",
+        "en": "Cable Woodchopper (Obliques)",
+        "es": "Leñador en Polea (Oblicuos)",
+        "fr": "Woodchopper à la Poulie (Obliques)"
+      },
+      "primaryMuscle": "Addome & Core",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Stabilizzazione Core",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_cable_woodchopper.json",
+      "standaloneHtmlFile": "standalone/ex_cable_woodchopper.html"
+    },
+    {
+      "id": "ex_russian_twist_kb",
+      "name": "Russian Twist con Kettlebell / Disco",
+      "names": {
+        "it": "Russian Twist con Kettlebell / Disco",
+        "en": "Kettlebell / Plate Russian Twist",
+        "es": "Giros Rusos con Kettlebell / Disco",
+        "fr": "Russian Twist avec Kettlebell / Disque"
+      },
+      "primaryMuscle": "Addome & Core",
+      "secondaryMuscles": [],
+      "equipment": "Kettlebell",
+      "movementPattern": "Stabilizzazione Core",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_russian_twist_kb.json",
+      "standaloneHtmlFile": "standalone/ex_russian_twist_kb.html"
+    },
+    {
+      "id": "ex_croci_cavi_medi",
+      "name": "Croci ai Cavi Medi (Mid-Cable Fly)",
+      "names": {
+        "it": "Croci ai Cavi Medi (Mid-Cable Fly)",
+        "en": "Mid-Height Cable Chest Fly",
+        "es": "Aperturas en Polea Media (Mid-Cable Fly)",
+        "fr": "Écartés Poulie Moyenne (Mid-Cable Fly)"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_croci_cavi_medi.json",
+      "standaloneHtmlFile": "standalone/ex_croci_cavi_medi.html"
+    },
+    {
+      "id": "ex_croci_cavi_bassi_low",
+      "name": "Croci ai Cavi Bassi (Low-to-High Fly)",
+      "names": {
+        "it": "Croci ai Cavi Bassi (Low-to-High Fly)",
+        "en": "Low-to-High Cable Chest Fly",
+        "es": "Aperturas en Polea Baja (Low-to-High Fly)",
+        "fr": "Écartés Poulie Basse (Bas vers Haut)"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_croci_cavi_bassi_low.json",
+      "standaloneHtmlFile": "standalone/ex_croci_cavi_bassi_low.html"
+    },
+    {
+      "id": "ex_croci_manubri_inclinata",
+      "name": "Croci con Manubri su Panca Inclinata 30°",
+      "names": {
+        "it": "Croci con Manubri su Panca Inclinata 30°",
+        "en": "30° Incline Dumbbell Chest Fly",
+        "es": "Aperturas con Mancuernas en Banco Inclinado 30°",
+        "fr": "Écartés Haltères sur Banc Incliné 30°"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_croci_manubri_inclinata.json",
+      "standaloneHtmlFile": "standalone/ex_croci_manubri_inclinata.html"
+    },
+    {
+      "id": "ex_lat_machine_supina",
+      "name": "Lat Machine Presa Supina (Underhand Pulldown)",
+      "names": {
+        "it": "Lat Machine Presa Supina (Underhand Pulldown)",
+        "en": "Underhand Supinated Lat Pulldown",
+        "es": "Jalón al Pecho Agarre Supino",
+        "fr": "Tirage Vertical Prise Supination"
+      },
+      "primaryMuscle": "Dorsali",
+      "secondaryMuscles": [
+        "Bicipiti",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Tirata Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_lat_machine_supina.json",
+      "standaloneHtmlFile": "standalone/ex_lat_machine_supina.html"
+    },
+    {
+      "id": "ex_pulley_presa_larga",
+      "name": "Pulley Presa Larga Prona (Focus Centro Schiena)",
+      "names": {
+        "it": "Pulley Presa Larga Prona (Focus Centro Schiena)",
+        "en": "Wide-Grip Pronated Seated Cable Row",
+        "es": "Remo en Polea Agarre Ancho Prono",
+        "fr": "Tirage Horizontal Prise Large Pronation"
+      },
+      "primaryMuscle": "Centro Schiena & Trapezio",
+      "secondaryMuscles": [
+        "Deltoidi Posteriori",
+        "Dorsali",
+        "Bicipiti"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pulley_presa_larga.json",
+      "standaloneHtmlFile": "standalone/ex_pulley_presa_larga.html"
+    },
+    {
+      "id": "ex_alzate_laterali_cavo_dietro",
+      "name": "Alzate Laterali al Cavo Dietro la Schiena",
+      "names": {
+        "it": "Alzate Laterali al Cavo Dietro la Schiena",
+        "en": "Behind-the-Back Cable Lateral Raise",
+        "es": "Elevación Lateral en Polea por Detrás",
+        "fr": "Élévation Latérale Poulie Derrière le Dos"
+      },
+      "primaryMuscle": "Deltoidi Laterali",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_alzate_laterali_cavo_dietro.json",
+      "standaloneHtmlFile": "standalone/ex_alzate_laterali_cavo_dietro.html"
+    },
+    {
+      "id": "ex_alzate_posteriori_man_panca",
+      "name": "Alzate Posteriori con Manubri su Panca Inclinata",
+      "names": {
+        "it": "Alzate Posteriori con Manubri su Panca Inclinata",
+        "en": "Chest-Supported Incline Rear Delt Fly",
+        "es": "Pájaros con Mancuernas en Banco Inclinado",
+        "fr": "Oiseau Haltères sur Banc Incliné"
+      },
+      "primaryMuscle": "Deltoidi Posteriori",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_alzate_posteriori_man_panca.json",
+      "standaloneHtmlFile": "standalone/ex_alzate_posteriori_man_panca.html"
+    },
+    {
+      "id": "ex_pushdown_cavo_unilaterale",
+      "name": "Pushdown Tricipiti Unilaterale al Cavo",
+      "names": {
+        "it": "Pushdown Tricipiti Unilaterale al Cavo",
+        "en": "Single-Arm Cable Triceps Pushdown",
+        "es": "Extensión de Tríceps Unilateral en Polea Alta",
+        "fr": "Extension Triceps Unilatérale à la Poulie Haute"
+      },
+      "primaryMuscle": "Tricipiti",
+      "secondaryMuscles": [],
+      "equipment": "Cavi",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pushdown_cavo_unilaterale.json",
+      "standaloneHtmlFile": "standalone/ex_pushdown_cavo_unilaterale.html"
+    },
+    {
+      "id": "ex_curl_cavo_barra_ez",
+      "name": "Curl ai Cavi Bassi con Barra",
+      "names": {
+        "it": "Curl ai Cavi Bassi con Barra",
+        "en": "Standing Low-Cable Bar Curl",
+        "es": "Curl de Bíceps en Polea Baja con Barra",
+        "fr": "Curl Biceps à la Poulie Basse (Barre)"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [],
+      "equipment": "Cavi",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_curl_cavo_barra_ez.json",
+      "standaloneHtmlFile": "standalone/ex_curl_cavo_barra_ez.html"
+    },
+    {
+      "id": "ex_panca_declinata_bil",
+      "name": "Panca Declinata con Bilanciere",
+      "names": {
+        "it": "Panca Declinata con Bilanciere",
+        "en": "Decline Barbell Bench Press",
+        "es": "Press de Banca Declinado con Barra",
+        "fr": "Développé Décliné à la Barre"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Tricipiti",
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_panca_declinata_bil.json",
+      "standaloneHtmlFile": "standalone/ex_panca_declinata_bil.html"
+    },
+    {
+      "id": "ex_chest_press_inclinata",
+      "name": "Chest Press Inclinata Convergente",
+      "names": {
+        "it": "Chest Press Inclinata Convergente",
+        "en": "Incline Converging Chest Press Machine",
+        "es": "Press de Pecho Inclinado Convergente en Máquina",
+        "fr": "Chest Press Incliné Convergent Machine"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori",
+        "Tricipiti"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_chest_press_inclinata.json",
+      "standaloneHtmlFile": "standalone/ex_chest_press_inclinata.html"
+    },
+    {
+      "id": "ex_tbar_row_presa_larga",
+      "name": "Chest-Supported T-Bar Row (Presa Larga Prona)",
+      "names": {
+        "it": "Chest-Supported T-Bar Row (Presa Larga Prona)",
+        "en": "Wide-Grip Chest-Supported T-Bar Row",
+        "es": "Remo T-Bar con Apoyo de Pecho (Agarre Ancho Prono)",
+        "fr": "T-Bar Row Appui Poitrine (Prise Large Pronation)"
+      },
+      "primaryMuscle": "Centro Schiena & Trapezio",
+      "secondaryMuscles": [
+        "Deltoidi Posteriori",
+        "Dorsali",
+        "Bicipiti"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_tbar_row_presa_larga.json",
+      "standaloneHtmlFile": "standalone/ex_tbar_row_presa_larga.html"
+    },
+    {
+      "id": "ex_lat_machine_unilaterale",
+      "name": "Lat Pulldown Unilaterale al Cavo Alto",
+      "names": {
+        "it": "Lat Pulldown Unilaterale al Cavo Alto",
+        "en": "Single-Arm High-Cable Lat Pulldown",
+        "es": "Jalón Unilateral en Polea Alta (Iliac Lat Pulldown)",
+        "fr": "Tirage Vertical Unilatéral Poulie Haute"
+      },
+      "primaryMuscle": "Dorsali",
+      "secondaryMuscles": [
+        "Bicipiti",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Tirata Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_lat_machine_unilaterale.json",
+      "standaloneHtmlFile": "standalone/ex_lat_machine_unilaterale.html"
+    },
+    {
+      "id": "ex_rematore_manubri_panca",
+      "name": "Rematore con Manubri su Panca Inclinata 30°",
+      "names": {
+        "it": "Rematore con Manubri su Panca Inclinata 30°",
+        "en": "Chest-Supported Incline Dumbbell Row",
+        "es": "Remo con Mancuernas en Banco Inclinado 30°",
+        "fr": "Rowing Haltères Appui Ventral Banc Incliné 30°"
+      },
+      "primaryMuscle": "Centro Schiena & Trapezio",
+      "secondaryMuscles": [
+        "Dorsali",
+        "Deltoidi Posteriori",
+        "Bicipiti"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_rematore_manubri_panca.json",
+      "standaloneHtmlFile": "standalone/ex_rematore_manubri_panca.html"
+    },
+    {
+      "id": "ex_tirate_mento_cavo",
+      "name": "Tirate al Mento al Cavo Basso (Presa Larga)",
+      "names": {
+        "it": "Tirate al Mento al Cavo Basso (Presa Larga)",
+        "en": "Wide-Grip Low-Cable Upright Row",
+        "es": "Remo al Mentón en Polea Baja (Agarre Ancho)",
+        "fr": "Tirage Menton Poulie Basse (Prise Large)"
+      },
+      "primaryMuscle": "Deltoidi Laterali",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio",
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Abduzione / Rotazione Spalla",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_tirate_mento_cavo.json",
+      "standaloneHtmlFile": "standalone/ex_tirate_mento_cavo.html"
+    },
+    {
+      "id": "ex_squat_talloni_rialzati",
+      "name": "Squat con Talloni Rialzati (Focus Quadricipiti)",
+      "names": {
+        "it": "Squat con Talloni Rialzati (Focus Quadricipiti)",
+        "en": "Heel-Elevated Barbell Squat (Quad Focus)",
+        "es": "Sentadilla con Talones Elevados (Enfoque Cuádriceps)",
+        "fr": "Squat Talons Surélevés (Focus Quadriceps)"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_squat_talloni_rialzati.json",
+      "standaloneHtmlFile": "standalone/ex_squat_talloni_rialzati.html"
+    },
+    {
+      "id": "ex_rdl_unilaterale_man",
+      "name": "Stacco Rumeno B-Stance con Manubri",
+      "names": {
+        "it": "Stacco Rumeno B-Stance con Manubri",
+        "en": "B-Stance Dumbbell Romanian Deadlift",
+        "es": "Peso Muerto Rumano B-Stance con Mancuernas",
+        "fr": "Soulevé de Terre Roumain B-Stance Haltères"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Glutei"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_rdl_unilaterale_man.json",
+      "standaloneHtmlFile": "standalone/ex_rdl_unilaterale_man.html"
+    },
+    {
+      "id": "ex_spider_curl_man",
+      "name": "Spider Curl con Manubri su Panca Inclinata",
+      "names": {
+        "it": "Spider Curl con Manubri su Panca Inclinata",
+        "en": "Incline Prone Spider Curl (Dumbbells)",
+        "es": "Spider Curl con Mancuernas en Banco Inclinado",
+        "fr": "Spider Curl Haltères sur Banc Incliné"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [],
+      "equipment": "Manubri",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_spider_curl_man.json",
+      "standaloneHtmlFile": "standalone/ex_spider_curl_man.html"
+    },
+    {
+      "id": "ex_kickback_cavo_tricipiti",
+      "name": "Kickback Tricipiti Unilaterale al Cavo",
+      "names": {
+        "it": "Kickback Tricipiti Unilaterale al Cavo",
+        "en": "Single-Arm Cable Triceps Kickback",
+        "es": "Patada de Tríceps Unilateral en Polea",
+        "fr": "Kickback Triceps Unilatéral à la Poulie"
+      },
+      "primaryMuscle": "Tricipiti",
+      "secondaryMuscles": [],
+      "equipment": "Cavi",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_kickback_cavo_tricipiti.json",
+      "standaloneHtmlFile": "standalone/ex_kickback_cavo_tricipiti.html"
+    },
+    {
+      "id": "ex_pistol_squat_corpo",
+      "name": "Pistol Squat (Squat Monopodalico)",
+      "names": {
+        "it": "Pistol Squat (Squat Monopodalico)",
+        "en": "Single-Leg Pistol Squat",
+        "es": "Sentadilla Pistol a Una Pierna",
+        "fr": "Pistol Squat (Squat Unilatéral)"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei",
+        "Addome & Core"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pistol_squat_corpo.json",
+      "standaloneHtmlFile": "standalone/ex_pistol_squat_corpo.html"
+    },
+    {
+      "id": "ex_affondi_inversi_man",
+      "name": "Affondi Inversi con Manubri (Reverse Lunges)",
+      "names": {
+        "it": "Affondi Inversi con Manubri (Reverse Lunges)",
+        "en": "Dumbbell Reverse Lunges",
+        "es": "Zancadas Inversas con Mancuernas",
+        "fr": "Fentes Arrière aux Haltères (Reverse Lunges)"
+      },
+      "primaryMuscle": "Glutei",
+      "secondaryMuscles": [
+        "Quadricipiti",
+        "Femorali"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_affondi_inversi_man.json",
+      "standaloneHtmlFile": "standalone/ex_affondi_inversi_man.html"
+    },
+    {
+      "id": "ex_affondi_laterali_man",
+      "name": "Affondo Laterale / Cossack Squat con Manubrio",
+      "names": {
+        "it": "Affondo Laterale / Cossack Squat con Manubrio",
+        "en": "Dumbbell Lateral Lunge / Cossack Squat",
+        "es": "Zancada Lateral / Sentadilla Cosaca con Mancuerna",
+        "fr": "Fente Latérale / Cossack Squat Haltère"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei",
+        "Femorali"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_affondi_laterali_man.json",
+      "standaloneHtmlFile": "standalone/ex_affondi_laterali_man.html"
+    },
+    {
+      "id": "ex_split_squat_smith",
+      "name": "Split Squat Statico al Multipower (Smith)",
+      "names": {
+        "it": "Split Squat Statico al Multipower (Smith)",
+        "en": "Smith Machine Static Split Squat",
+        "es": "Sentadilla Búlgara / Split Squat en Máquina Smith",
+        "fr": "Fente Statique à la Smith Machine (Split Squat)"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei"
+      ],
+      "equipment": "Multipower (Smith)",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_split_squat_smith.json",
+      "standaloneHtmlFile": "standalone/ex_split_squat_smith.html"
+    },
+    {
+      "id": "ex_rdl_monopodalico_man",
+      "name": "Stacco Rumeno Monopodalico con Manubrio (Single-Leg RDL)",
+      "names": {
+        "it": "Stacco Rumeno Monopodalico con Manubrio (Single-Leg RDL)",
+        "en": "Supported Single-Leg Dumbbell RDL",
+        "es": "Peso Muerto Rumano Monopodal con Mancuerna (Single-Leg RDL)",
+        "fr": "Soulevé de Terre Roumain Unijambiste Haltère (Single-Leg RDL)"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Glutei",
+        "Addome & Core"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_rdl_monopodalico_man.json",
+      "standaloneHtmlFile": "standalone/ex_rdl_monopodalico_man.html"
+    },
+    {
+      "id": "ex_hip_thrust_monopodalico",
+      "name": "Hip Thrust Monopodalico su Panca (Single-Leg)",
+      "names": {
+        "it": "Hip Thrust Monopodalico su Panca (Single-Leg)",
+        "en": "Single-Leg Bench Hip Thrust",
+        "es": "Hip Thrust Unilateral en Banco (A Una Pierna)",
+        "fr": "Hip Thrust Unilatéral sur Banc (1 Jambe)"
+      },
+      "primaryMuscle": "Glutei",
+      "secondaryMuscles": [
+        "Femorali",
+        "Addome & Core"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_hip_thrust_monopodalico.json",
+      "standaloneHtmlFile": "standalone/ex_hip_thrust_monopodalico.html"
+    },
+    {
+      "id": "ex_leg_press_monopodalica",
+      "name": "Leg Press 45° Monopodalica (Single-Leg Press)",
+      "names": {
+        "it": "Leg Press 45° Monopodalica (Single-Leg Press)",
+        "en": "Single-Leg 45° Leg Press",
+        "es": "Prensa 45° Unilateral (A Una Pierna)",
+        "fr": "Presse à Cuisses 45° Unilatérale (1 Jambe)"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_leg_press_monopodalica.json",
+      "standaloneHtmlFile": "standalone/ex_leg_press_monopodalica.html"
+    },
+    {
+      "id": "ex_leg_extension_unilaterale",
+      "name": "Leg Extension Monopodalica (Single-Leg)",
+      "names": {
+        "it": "Leg Extension Monopodalica (Single-Leg)",
+        "en": "Single-Leg Machine Extension",
+        "es": "Extensión de Cuádriceps Unilateral en Máquina",
+        "fr": "Leg Extension Unilatéral à la Machine"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_leg_extension_unilaterale.json",
+      "standaloneHtmlFile": "standalone/ex_leg_extension_unilaterale.html"
+    },
+    {
+      "id": "ex_leg_curl_seduto_unilaterale",
+      "name": "Seated Leg Curl Monopodalico (Single-Leg)",
+      "names": {
+        "it": "Seated Leg Curl Monopodalico (Single-Leg)",
+        "en": "Single-Leg Seated Leg Curl",
+        "es": "Curl Femoral Sentado Unilateral",
+        "fr": "Leg Curl Assis Unilatéral (1 Jambe)"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Polpacci"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_leg_curl_seduto_unilaterale.json",
+      "standaloneHtmlFile": "standalone/ex_leg_curl_seduto_unilaterale.html"
+    },
+    {
+      "id": "ex_glute_kickback_cavo",
+      "name": "Slanci Posteriori al Cavo Basso (Cable Glute Kickback)",
+      "names": {
+        "it": "Slanci Posteriori al Cavo Basso (Cable Glute Kickback)",
+        "en": "Low-Cable Standing Glute Kickback",
+        "es": "Patada de Glúteo en Polea Baja (Cable Kickback)",
+        "fr": "Kickback Fessier à la Poulie Basse"
+      },
+      "primaryMuscle": "Glutei",
+      "secondaryMuscles": [
+        "Femorali"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_glute_kickback_cavo.json",
+      "standaloneHtmlFile": "standalone/ex_glute_kickback_cavo.html"
+    },
+    {
+      "id": "ex_leg_curl_sdraiato_unilaterale",
+      "name": "Lying Leg Curl Monopodalico (Sdraiato 1 Gamba)",
+      "names": {
+        "it": "Lying Leg Curl Monopodalico (Sdraiato 1 Gamba)",
+        "en": "Single-Leg Lying Leg Curl (Prone)",
+        "es": "Curl Femoral Tumbado Unilateral",
+        "fr": "Leg Curl Allongé Unilatéral (1 Jambe)"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Polpacci"
+      ],
+      "equipment": "Macchina Isotonica",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_leg_curl_sdraiato_unilaterale.json",
+      "standaloneHtmlFile": "standalone/ex_leg_curl_sdraiato_unilaterale.html"
+    },
+    {
+      "id": "ex_stacco_gambe_tese_bil",
+      "name": "Stacco a Gambe Tese con Bilanciere (SLDL)",
+      "names": {
+        "it": "Stacco a Gambe Tese con Bilanciere (SLDL)",
+        "en": "Barbell Stiff-Legged Deadlift (SLDL)",
+        "es": "Peso Muerto Piernas Rígidas con Barra (SLDL)",
+        "fr": "Soulevé de Terre Jambes Tendues à la Barre"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Glutei",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_stacco_gambe_tese_bil.json",
+      "standaloneHtmlFile": "standalone/ex_stacco_gambe_tese_bil.html"
+    },
+    {
+      "id": "ex_pullover_manubrio_panca",
+      "name": "Pullover con Manubrio su Panca Piana",
+      "names": {
+        "it": "Pullover con Manubrio su Panca Piana",
+        "en": "Flat Bench Dumbbell Pullover",
+        "es": "Pullover con Mancuerna en Banco Plano",
+        "fr": "Pullover Haltère sur Banc Plat"
+      },
+      "primaryMuscle": "Dorsali",
+      "secondaryMuscles": [
+        "Petto",
+        "Tricipiti"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pullover_manubrio_panca.json",
+      "standaloneHtmlFile": "standalone/ex_pullover_manubrio_panca.html"
+    },
+    {
+      "id": "ex_scrollate_manubri",
+      "name": "Scrollate con Manubri (Dumbbell Shrugs)",
+      "names": {
+        "it": "Scrollate con Manubri (Dumbbell Shrugs)",
+        "en": "Dumbbell Shrugs",
+        "es": "Encogimientos de Hombros con Mancuernas",
+        "fr": "Shrugs aux Haltères"
+      },
+      "primaryMuscle": "Centro Schiena & Trapezio",
+      "secondaryMuscles": [
+        "Dorsali"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_scrollate_manubri.json",
+      "standaloneHtmlFile": "standalone/ex_scrollate_manubri.html"
+    },
+    {
+      "id": "ex_shoulder_press_smith",
+      "name": "Shoulder Press Seduto al Multipower (Smith)",
+      "names": {
+        "it": "Shoulder Press Seduto al Multipower (Smith)",
+        "en": "Seated Smith Machine Overhead Press",
+        "es": "Press Militar Sentado en Multipower (Smith)",
+        "fr": "Développé Militaire Assis à la Smith Machine"
+      },
+      "primaryMuscle": "Deltoidi Anteriori",
+      "secondaryMuscles": [
+        "Deltoidi Laterali",
+        "Tricipiti"
+      ],
+      "equipment": "Multipower (Smith)",
+      "movementPattern": "Spinta Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_shoulder_press_smith.json",
+      "standaloneHtmlFile": "standalone/ex_shoulder_press_smith.html"
+    },
+    {
+      "id": "ex_alzate_frontali_cavo",
+      "name": "Alzate Frontali al Cavo Basso con Corda",
+      "names": {
+        "it": "Alzate Frontali al Cavo Basso con Corda",
+        "en": "Low-Cable Rope Front Raise",
+        "es": "Elevaciones Frontales en Polea Baja con Cuerda",
+        "fr": "Élévations Frontales à la Poulie Basse (Corde)"
+      },
+      "primaryMuscle": "Deltoidi Anteriori",
+      "secondaryMuscles": [
+        "Petto"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Abduzione / Rotazione Spalla",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_alzate_frontali_cavo.json",
+      "standaloneHtmlFile": "standalone/ex_alzate_frontali_cavo.html"
+    },
+    {
+      "id": "ex_alzate_laterali_egiziane_cavo",
+      "name": "Alzate Laterali Inclinate al Cavo (Egyptian Raise)",
+      "names": {
+        "it": "Alzate Laterali Inclinate al Cavo (Egyptian Raise)",
+        "en": "Leaning Cable Lateral Raise (Egyptian Raise)",
+        "es": "Elevación Lateral Inclinada en Polea (Egyptian Raise)",
+        "fr": "Élévation Latérale Penchée à la Poulie (Egyptian)"
+      },
+      "primaryMuscle": "Deltoidi Laterali",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Abduzione / Rotazione Spalla",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_alzate_laterali_egiziane_cavo.json",
+      "standaloneHtmlFile": "standalone/ex_alzate_laterali_egiziane_cavo.html"
+    },
+    {
+      "id": "ex_alzate_posteriori_90_man",
+      "name": "Alzate Posteriori Busto a 90° con Manubri (Bent-Over Rear Delt Fly)",
+      "names": {
+        "it": "Alzate Posteriori Busto a 90° con Manubri (Bent-Over Rear Delt Fly)",
+        "en": "Bent-Over Dumbbell Rear Delt Fly",
+        "es": "Pájaros con Mancuernas Inclinado a 90°",
+        "fr": "Oiseau Buste Penché aux Haltères"
+      },
+      "primaryMuscle": "Deltoidi Posteriori",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Abduzione / Rotazione Spalla",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_alzate_posteriori_90_man.json",
+      "standaloneHtmlFile": "standalone/ex_alzate_posteriori_90_man.html"
+    },
+    {
+      "id": "ex_abduzione_anca_cavo",
+      "name": "Abduzione d’Anca al Cavo Basso (Medio Gluteo)",
+      "names": {
+        "it": "Abduzione d’Anca al Cavo Basso (Medio Gluteo)",
+        "en": "Standing Low-Cable Hip Abduction",
+        "es": "Abducción de Cadera en Polea Baja (Glúteo Medio)",
+        "fr": "Abduction de Hanche à la Poulie Basse (Moyen Fessier)"
+      },
+      "primaryMuscle": "Glutei",
+      "secondaryMuscles": [
+        "Quadricipiti"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_abduzione_anca_cavo.json",
+      "standaloneHtmlFile": "standalone/ex_abduzione_anca_cavo.html"
+    },
+    {
+      "id": "ex_calf_raise_smith",
+      "name": "Calf Raise in Piedi al Multipower su Rialzo",
+      "names": {
+        "it": "Calf Raise in Piedi al Multipower su Rialzo",
+        "en": "Smith Machine Standing Calf Raise",
+        "es": "Elevación de Talones de Pie en Multipower",
+        "fr": "Mollets Debout à la Smith Machine sur Cale"
+      },
+      "primaryMuscle": "Polpacci",
+      "secondaryMuscles": [],
+      "equipment": "Multipower (Smith)",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_calf_raise_smith.json",
+      "standaloneHtmlFile": "standalone/ex_calf_raise_smith.html"
+    },
+    {
+      "id": "ex_pallof_press_cavo",
+      "name": "Pallof Press al Cavo (Anti-Rotazione Core)",
+      "names": {
+        "it": "Pallof Press al Cavo (Anti-Rotazione Core)",
+        "en": "Cable Pallof Press (Anti-Rotation)",
+        "es": "Press Pallof en Polea (Anti-Rotación Core)",
+        "fr": "Pallof Press à la Poulie (Anti-Rotation Core)"
+      },
+      "primaryMuscle": "Addome & Core",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori",
+        "Petto"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Stabilizzazione Core",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pallof_press_cavo.json",
+      "standaloneHtmlFile": "standalone/ex_pallof_press_cavo.html"
+    },
+    {
+      "id": "ex_crunch_declinata",
+      "name": "Crunch su Panca Declinata (Decline Bench Crunch)",
+      "names": {
+        "it": "Crunch su Panca Declinata (Decline Bench Crunch)",
+        "en": "Decline Bench Crunch",
+        "es": "Crunch en Banco Declinado",
+        "fr": "Crunch sur Banc Décliné"
+      },
+      "primaryMuscle": "Addome & Core",
+      "secondaryMuscles": [],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Stabilizzazione Core",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_crunch_declinata.json",
+      "standaloneHtmlFile": "standalone/ex_crunch_declinata.html"
+    },
+    {
+      "id": "ex_panca_inclinata_smith",
+      "name": "Panca Inclinata 30° al Multipower (Smith Machine)",
+      "names": {
+        "it": "Panca Inclinata 30° al Multipower (Smith Machine)",
+        "en": "Smith Machine 30° Incline Bench Press",
+        "es": "Press Inclinado 30° en Multipower (Smith)",
+        "fr": "Développé Incliné 30° à la Smith Machine"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori",
+        "Tricipiti"
+      ],
+      "equipment": "Multipower (Smith)",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_panca_inclinata_smith.json",
+      "standaloneHtmlFile": "standalone/ex_panca_inclinata_smith.html"
+    },
+    {
+      "id": "ex_spinte_declinata_man",
+      "name": "Spinte su Panca Declinata con Manubri (Decline DB Press)",
+      "names": {
+        "it": "Spinte su Panca Declinata con Manubri (Decline DB Press)",
+        "en": "Decline Dumbbell Bench Press",
+        "es": "Press Declinado con Mancuernas",
+        "fr": "Développé Décliné aux Haltères"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Tricipiti",
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_spinte_declinata_man.json",
+      "standaloneHtmlFile": "standalone/ex_spinte_declinata_man.html"
+    },
+    {
+      "id": "ex_squeeze_press_man",
+      "name": "Squeeze Press su Panca Piana con Manubri (Crush Press)",
+      "names": {
+        "it": "Squeeze Press su Panca Piana con Manubri (Crush Press)",
+        "en": "Flat Bench Dumbbell Squeeze Press (Crush Press)",
+        "es": "Press Squeeze en Banco Plano con Mancuernas",
+        "fr": "Développé Serré Collé aux Haltères (Squeeze Press)"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Tricipiti",
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_squeeze_press_man.json",
+      "standaloneHtmlFile": "standalone/ex_squeeze_press_man.html"
+    },
+    {
+      "id": "ex_trazioni_presa_neutra",
+      "name": "Trazioni alla Sbarra Presa Neutra (Neutral-Grip Pull-Up)",
+      "names": {
+        "it": "Trazioni alla Sbarra Presa Neutra (Neutral-Grip Pull-Up)",
+        "en": "Neutral-Grip Pull-Up (Parallel Handles)",
+        "es": "Dominadas Agarre Neutro (Paralelo)",
+        "fr": "Tractions Prise Neutre (Poignées Parallèles)"
+      },
+      "primaryMuscle": "Dorsali",
+      "secondaryMuscles": [
+        "Bicipiti",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Tirata Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_trazioni_presa_neutra.json",
+      "standaloneHtmlFile": "standalone/ex_trazioni_presa_neutra.html"
+    },
+    {
+      "id": "ex_rematore_cavo_in_piedi_singolo",
+      "name": "Rematore Unilaterale al Cavo Basso in Piedi (Single-Arm Standing Cable Row)",
+      "names": {
+        "it": "Rematore Unilaterale al Cavo Basso in Piedi (Single-Arm Standing Cable Row)",
+        "en": "Standing Single-Arm Cable Row",
+        "es": "Remo Unilateral en Polea Baja de Pie",
+        "fr": "Rowing Unilatéral Debout à la Poulie"
+      },
+      "primaryMuscle": "Dorsali",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio",
+        "Bicipiti",
+        "Addome & Core"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_rematore_cavo_in_piedi_singolo.json",
+      "standaloneHtmlFile": "standalone/ex_rematore_cavo_in_piedi_singolo.html"
+    },
+    {
+      "id": "ex_rematore_smith",
+      "name": "Rematore al Multipower (Smith Machine Bent-Over Row)",
+      "names": {
+        "it": "Rematore al Multipower (Smith Machine Bent-Over Row)",
+        "en": "Smith Machine Bent-Over Row",
+        "es": "Remo Inclinado en Multipower (Smith)",
+        "fr": "Rowing Penché à la Smith Machine"
+      },
+      "primaryMuscle": "Centro Schiena & Trapezio",
+      "secondaryMuscles": [
+        "Dorsali",
+        "Deltoidi Posteriori",
+        "Bicipiti"
+      ],
+      "equipment": "Multipower (Smith)",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_rematore_smith.json",
+      "standaloneHtmlFile": "standalone/ex_rematore_smith.html"
+    },
+    {
+      "id": "ex_rack_pull_bil",
+      "name": "Mezzo Stacco dai Rialzi (Barbell Rack Pull)",
+      "names": {
+        "it": "Mezzo Stacco dai Rialzi (Barbell Rack Pull)",
+        "en": "Barbell Rack Pull (Above-Knee Block Pull)",
+        "es": "Rack Pull con Barra (Peso Muerto Parcial)",
+        "fr": "Rack Pull à la Barre (Soulevé Partiel)"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Glutei",
+        "Centro Schiena & Trapezio",
+        "Dorsali"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_rack_pull_bil.json",
+      "standaloneHtmlFile": "standalone/ex_rack_pull_bil.html"
+    },
+    {
+      "id": "ex_alzate_laterali_seduto_man",
+      "name": "Alzate Laterali Seduto con Manubri (Seated DB Lateral Raise)",
+      "names": {
+        "it": "Alzate Laterali Seduto con Manubri (Seated DB Lateral Raise)",
+        "en": "Seated Dumbbell Lateral Raise",
+        "es": "Elevaciones Laterales Sentado con Mancuernas",
+        "fr": "Élévations Latérales Assis aux Haltères"
+      },
+      "primaryMuscle": "Deltoidi Laterali",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_alzate_laterali_seduto_man.json",
+      "standaloneHtmlFile": "standalone/ex_alzate_laterali_seduto_man.html"
+    },
+    {
+      "id": "ex_tirate_mento_man",
+      "name": "Tirate al Mento con Manubri (Presa Larga Sicura)",
+      "names": {
+        "it": "Tirate al Mento con Manubri (Presa Larga Sicura)",
+        "en": "Shoulder-Safe Wide-Path Dumbbell Upright Row",
+        "es": "Remo al Mentón con Mancuernas (Trayectoria Amplia Segura)",
+        "fr": "Tirage Menton aux Haltères (Trajectoire Large Sécurisée)"
+      },
+      "primaryMuscle": "Deltoidi Laterali",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio",
+        "Bicipiti"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Tirata Verticale",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_tirate_mento_man.json",
+      "standaloneHtmlFile": "standalone/ex_tirate_mento_man.html"
+    },
+    {
+      "id": "ex_extrarotazioni_cavo",
+      "name": "Extrarotazioni Spalla al Cavo (Cuffia dei Rotatori)",
+      "names": {
+        "it": "Extrarotazioni Spalla al Cavo (Cuffia dei Rotatori)",
+        "en": "Standing Cable Shoulder External Rotation",
+        "es": "Rotación Externa de Hombro en Polea",
+        "fr": "Rotation Externe d’Épaule à la Poulie"
+      },
+      "primaryMuscle": "Deltoidi Posteriori",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_extrarotazioni_cavo.json",
+      "standaloneHtmlFile": "standalone/ex_extrarotazioni_cavo.html"
+    },
+    {
+      "id": "ex_curl_zottman_man",
+      "name": "Zottman Curl con Manubri (Bicipiti & Avambracci)",
+      "names": {
+        "it": "Zottman Curl con Manubri (Bicipiti & Avambracci)",
+        "en": "Dumbbell Zottman Curl (Biceps & Forearms)",
+        "es": "Curl Zottman con Mancuernas (Bíceps y Antebrazos)",
+        "fr": "Curl Zottman aux Haltères (Biceps & Avant-Bras)"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_curl_zottman_man.json",
+      "standaloneHtmlFile": "standalone/ex_curl_zottman_man.html"
+    },
+    {
+      "id": "ex_curl_inverso_bil",
+      "name": "Curl Inverso con Bilanciere EZ (Reverse EZ-Bar Curl)",
+      "names": {
+        "it": "Curl Inverso con Bilanciere EZ (Reverse EZ-Bar Curl)",
+        "en": "Reverse-Grip EZ-Bar Curl",
+        "es": "Curl Inverso con Barra Z (Agarre Prono)",
+        "fr": "Curl Inversé à la Barre EZ (Prise Pronation)"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_curl_inverso_bil.json",
+      "standaloneHtmlFile": "standalone/ex_curl_inverso_bil.html"
+    },
+    {
+      "id": "ex_drag_curl_bil",
+      "name": "Drag Curl con Bilanciere (Focus Capo Lungo Bicipite)",
+      "names": {
+        "it": "Drag Curl con Bilanciere (Focus Capo Lungo Bicipite)",
+        "en": "Barbell Drag Curl (Long-Head Biceps Focus)",
+        "es": "Drag Curl con Barra (Foco Cabeza Larga)",
+        "fr": "Drag Curl à la Barre (Focus Longue Portion Biceps)"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [
+        "Deltoidi Posteriori"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_drag_curl_bil.json",
+      "standaloneHtmlFile": "standalone/ex_drag_curl_bil.html"
+    },
+    {
+      "id": "ex_french_press_inclinata_ez",
+      "name": "French Press su Panca Inclinata 30° con Bilanciere EZ",
+      "names": {
+        "it": "French Press su Panca Inclinata 30° con Bilanciere EZ",
+        "en": "30° Incline EZ-Bar French Press (Long-Head Triceps)",
+        "es": "Press Francés en Banco Inclinado 30° con Barra Z",
+        "fr": "Barre au Front sur Banc Incliné 30° (Barre EZ)"
+      },
+      "primaryMuscle": "Tricipiti",
+      "secondaryMuscles": [],
+      "equipment": "Bilanciere",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_french_press_inclinata_ez.json",
+      "standaloneHtmlFile": "standalone/ex_french_press_inclinata_ez.html"
+    },
+    {
+      "id": "ex_kickback_manubrio_panca",
+      "name": "Kickback Tricipiti Unilaterale con Manubrio su Panca",
+      "names": {
+        "it": "Kickback Tricipiti Unilaterale con Manubrio su Panca",
+        "en": "Bench-Supported Single-Arm Dumbbell Triceps Kickback",
+        "es": "Patada de Tríceps Unilateral con Mancuerna en Banco",
+        "fr": "Kickback Triceps Unilatéral Haltère sur Banc"
+      },
+      "primaryMuscle": "Tricipiti",
+      "secondaryMuscles": [
+        "Deltoidi Posteriori"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_kickback_manubrio_panca.json",
+      "standaloneHtmlFile": "standalone/ex_kickback_manubrio_panca.html"
+    },
+    {
+      "id": "ex_bulgarian_split_squat_smith",
+      "name": "Bulgarian Split Squat al Multipower (Smith Machine)",
+      "names": {
+        "it": "Bulgarian Split Squat al Multipower (Smith Machine)",
+        "en": "Smith Machine Bulgarian Split Squat",
+        "es": "Sentadilla Búlgara en Multipower (Smith)",
+        "fr": "Squat Bulgare à la Smith Machine"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei",
+        "Femorali"
+      ],
+      "equipment": "Multipower (Smith)",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_bulgarian_split_squat_smith.json",
+      "standaloneHtmlFile": "standalone/ex_bulgarian_split_squat_smith.html"
+    },
+    {
+      "id": "ex_stacco_rumeno_smith",
+      "name": "Stacco Rumeno (RDL) al Multipower (Smith Machine)",
+      "names": {
+        "it": "Stacco Rumeno (RDL) al Multipower (Smith Machine)",
+        "en": "Smith Machine Romanian Deadlift (RDL)",
+        "es": "Peso Muerto Rumano (RDL) en Multipower",
+        "fr": "Soulevé de Terre Roumain (RDL) à la Smith Machine"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Glutei",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Multipower (Smith)",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_stacco_rumeno_smith.json",
+      "standaloneHtmlFile": "standalone/ex_stacco_rumeno_smith.html"
+    },
+    {
+      "id": "ex_donkey_calf_raise",
+      "name": "Donkey Calf Raise su Rialzo (Busto Flesso — Massimo Gastrocnemio)",
+      "names": {
+        "it": "Donkey Calf Raise su Rialzo (Busto Flesso — Massimo Gastrocnemio)",
+        "en": "Donkey Calf Raise on Block (Bent-Over Gastrocnemius Stretch)",
+        "es": "Elevación de Talones Tipo Burro en Escalón (Donkey Calf Raise)",
+        "fr": "Mollets Type Âne sur Cale (Donkey Calf Raise)"
+      },
+      "primaryMuscle": "Polpacci",
+      "secondaryMuscles": [],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_donkey_calf_raise.json",
+      "standaloneHtmlFile": "standalone/ex_donkey_calf_raise.html"
+    },
+    {
+      "id": "ex_dead_bug_corpo",
+      "name": "Dead Bug Controllato (Core Anti-Estensione Lombare)",
+      "names": {
+        "it": "Dead Bug Controllato (Core Anti-Estensione Lombare)",
+        "en": "Controlled Dead Bug (Anti-Extension Core)",
+        "es": "Dead Bug Controlado (Anti-Extensión Lumbar)",
+        "fr": "Dead Bug Contrôlé (Gainage Anti-Extension)"
+      },
+      "primaryMuscle": "Addome & Core",
+      "secondaryMuscles": [],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Stabilizzazione Core",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_dead_bug_corpo.json",
+      "standaloneHtmlFile": "standalone/ex_dead_bug_corpo.html"
+    },
+    {
+      "id": "ex_crunch_inverso_panca",
+      "name": "Crunch Inverso su Panca Piana (Addome Inferiore)",
+      "names": {
+        "it": "Crunch Inverso su Panca Piana (Addome Inferiore)",
+        "en": "Flat Bench Reverse Crunch (Lower Abs)",
+        "es": "Crunch Inverso en Banco Plano (Abdomen Inferior)",
+        "fr": "Crunch Inversé sur Banc Plat (Bas des Abdominaux)"
+      },
+      "primaryMuscle": "Addome & Core",
+      "secondaryMuscles": [],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Stabilizzazione Core",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_crunch_inverso_panca.json",
+      "standaloneHtmlFile": "standalone/ex_crunch_inverso_panca.html"
+    },
+    {
+      "id": "ex_panca_piana_smith",
+      "name": "Panca Piana al Multipower (Smith Machine Bench Press)",
+      "names": {
+        "it": "Panca Piana al Multipower (Smith Machine Bench Press)",
+        "en": "Smith Machine Flat Bench Press",
+        "es": "Press de Banca Plano en Multipower (Smith)",
+        "fr": "Développé Couché à la Smith Machine"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Tricipiti",
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Multipower (Smith)",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_panca_piana_smith.json",
+      "standaloneHtmlFile": "standalone/ex_panca_piana_smith.html"
+    },
+    {
+      "id": "ex_pushup_declinati",
+      "name": "Piegamenti Declinati con Piedi su Panca (Decline Push-Up — Petto Alto)",
+      "names": {
+        "it": "Piegamenti Declinati con Piedi su Panca (Decline Push-Up — Petto Alto)",
+        "en": "Feet-Elevated Decline Push-Up (Upper Chest)",
+        "es": "Flexiones Declinadas con Pies Elevados (Pecho Superior)",
+        "fr": "Pompes Déclinées Pieds Surélevés (Haut des Pectoraux)"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori",
+        "Tricipiti",
+        "Addome & Core"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pushup_declinati.json",
+      "standaloneHtmlFile": "standalone/ex_pushup_declinati.html"
+    },
+    {
+      "id": "ex_floor_press_man",
+      "name": "Floor Press con Manubri (Spinta a Terra — Salva Spalle)",
+      "names": {
+        "it": "Floor Press con Manubri (Spinta a Terra — Salva Spalle)",
+        "en": "Dumbbell Floor Press (Shoulder-Friendly Press)",
+        "es": "Floor Press con Mancuernas (Empuje en Suelo)",
+        "fr": "Développé au Sol aux Haltères (Floor Press)"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Tricipiti",
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_floor_press_man.json",
+      "standaloneHtmlFile": "standalone/ex_floor_press_man.html"
+    },
+    {
+      "id": "ex_rematore_pendlay_bil",
+      "name": "Pendlay Row con Bilanciere (Rematore Esplosivo da Terra)",
+      "names": {
+        "it": "Pendlay Row con Bilanciere (Rematore Esplosivo da Terra)",
+        "en": "Barbell Pendlay Row (Strict Dead-Stop Row)",
+        "es": "Remo Pendlay con Barra (Desde el Suelo)",
+        "fr": "Rowing Pendlay à la Barre (Départ Arrêté au Sol)"
+      },
+      "primaryMuscle": "Centro Schiena & Trapezio",
+      "secondaryMuscles": [
+        "Dorsali",
+        "Deltoidi Posteriori",
+        "Bicipiti"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_rematore_pendlay_bil.json",
+      "standaloneHtmlFile": "standalone/ex_rematore_pendlay_bil.html"
+    },
+    {
+      "id": "ex_rematore_supino_bil",
+      "name": "Rematore con Bilanciere Presa Supina (Yates Row)",
+      "names": {
+        "it": "Rematore con Bilanciere Presa Supina (Yates Row)",
+        "en": "Underhand Barbell Row (Yates Row)",
+        "es": "Remo con Barra Agarre Supino (Remo Yates)",
+        "fr": "Rowing Barre Prise Supination (Yates Row)"
+      },
+      "primaryMuscle": "Dorsali",
+      "secondaryMuscles": [
+        "Bicipiti",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_rematore_supino_bil.json",
+      "standaloneHtmlFile": "standalone/ex_rematore_supino_bil.html"
+    },
+    {
+      "id": "ex_australian_pullup_corpo",
+      "name": "Rematore Inverso alla Sbarra (Australian Pull-Up / Inverted Row)",
+      "names": {
+        "it": "Rematore Inverso alla Sbarra (Australian Pull-Up / Inverted Row)",
+        "en": "Inverted Bodyweight Row (Australian Pull-Up)",
+        "es": "Remo Invertido en Barra (Australian Pull-Up)",
+        "fr": "Rowing Inversé à la Barre (Australian Pull-Up)"
+      },
+      "primaryMuscle": "Centro Schiena & Trapezio",
+      "secondaryMuscles": [
+        "Dorsali",
+        "Deltoidi Posteriori",
+        "Bicipiti",
+        "Addome & Core"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_australian_pullup_corpo.json",
+      "standaloneHtmlFile": "standalone/ex_australian_pullup_corpo.html"
+    },
+    {
+      "id": "ex_push_press_bil",
+      "name": "Push Press con Bilanciere (Spinta Esplosiva sopra la Testa)",
+      "names": {
+        "it": "Push Press con Bilanciere (Spinta Esplosiva sopra la Testa)",
+        "en": "Barbell Push Press (Explosive Overhead Drive)",
+        "es": "Push Press con Barra (Empuje Explosivo sobre Cabeza)",
+        "fr": "Push Press à la Barre (Développé Dynamique)"
+      },
+      "primaryMuscle": "Deltoidi Anteriori",
+      "secondaryMuscles": [
+        "Deltoidi Laterali",
+        "Tricipiti",
+        "Quadricipiti",
+        "Addome & Core"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Spinta Verticale",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_push_press_bil.json",
+      "standaloneHtmlFile": "standalone/ex_push_press_bil.html"
+    },
+    {
+      "id": "ex_lento_avanti_man_in_piedi",
+      "name": "Lento Avanti in Piedi con Manubri (Standing DB Overhead Press)",
+      "names": {
+        "it": "Lento Avanti in Piedi con Manubri (Standing DB Overhead Press)",
+        "en": "Standing Dumbbell Overhead Press",
+        "es": "Press Militar de Pie con Mancuernas",
+        "fr": "Développé Militaire Debout aux Haltères"
+      },
+      "primaryMuscle": "Deltoidi Anteriori",
+      "secondaryMuscles": [
+        "Deltoidi Laterali",
+        "Tricipiti",
+        "Addome & Core"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Spinta Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_lento_avanti_man_in_piedi.json",
+      "standaloneHtmlFile": "standalone/ex_lento_avanti_man_in_piedi.html"
+    },
+    {
+      "id": "ex_alzate_y_inclinata_man",
+      "name": "Alzate a Y su Panca Inclinata con Manubri (Prone Incline Y-Raise)",
+      "names": {
+        "it": "Alzate a Y su Panca Inclinata con Manubri (Prone Incline Y-Raise)",
+        "en": "Incline Bench Prone Y-Raise (Lower Traps & Rear Delts)",
+        "es": "Elevaciones en Y en Banco Inclinado con Mancuernas",
+        "fr": "Élévations en Y sur Banc Incliné aux Haltères"
+      },
+      "primaryMuscle": "Deltoidi Posteriori",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio",
+        "Deltoidi Laterali"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_alzate_y_inclinata_man.json",
+      "standaloneHtmlFile": "standalone/ex_alzate_y_inclinata_man.html"
+    },
+    {
+      "id": "ex_curl_martello_incrociato_man",
+      "name": "Hammer Curl Incrociato al Petto (Cross-Body Hammer Curl)",
+      "names": {
+        "it": "Hammer Curl Incrociato al Petto (Cross-Body Hammer Curl)",
+        "en": "Cross-Body Alternating Dumbbell Hammer Curl",
+        "es": "Curl Martillo Cruzado al Pecho con Mancuernas",
+        "fr": "Curl Marteau Croisé aux Haltères (Cross-Body)"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_curl_martello_incrociato_man.json",
+      "standaloneHtmlFile": "standalone/ex_curl_martello_incrociato_man.html"
+    },
+    {
+      "id": "ex_curl_cavo_basso_singolo",
+      "name": "Curl Unilaterale al Cavo Basso (Single-Arm Low Cable Curl)",
+      "names": {
+        "it": "Curl Unilaterale al Cavo Basso (Single-Arm Low Cable Curl)",
+        "en": "Standing Single-Arm Low Cable Curl",
+        "es": "Curl Unilateral en Polea Baja de Pie",
+        "fr": "Curl Unilatéral à la Poulie Basse"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [],
+      "equipment": "Cavi",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_curl_cavo_basso_singolo.json",
+      "standaloneHtmlFile": "standalone/ex_curl_cavo_basso_singolo.html"
+    },
+    {
+      "id": "ex_curl_hercules_cavi",
+      "name": "Curl Bicipiti ai Cavi Alti (Hercules / Double-Biceps Cable Curl)",
+      "names": {
+        "it": "Curl Bicipiti ai Cavi Alti (Hercules / Double-Biceps Cable Curl)",
+        "en": "High-Cable Double-Biceps Curl (Hercules Curl)",
+        "es": "Curl de Bíceps en Poleas Altas (Curl Hércules)",
+        "fr": "Curl Biceps aux Poulies Hautes (Curl Hercule)"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [],
+      "equipment": "Cavi",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_curl_hercules_cavi.json",
+      "standaloneHtmlFile": "standalone/ex_curl_hercules_cavi.html"
+    },
+    {
+      "id": "ex_pushdown_presa_inversa_cavo",
+      "name": "Pushdown Tricipiti al Cavo Presa Supina (Reverse-Grip Pushdown)",
+      "names": {
+        "it": "Pushdown Tricipiti al Cavo Presa Supina (Reverse-Grip Pushdown)",
+        "en": "Reverse-Grip Cable Triceps Pushdown",
+        "es": "Extensión de Tríceps en Polea Agarre Supino",
+        "fr": "Extensions Triceps à la Poulie Prise Supination"
+      },
+      "primaryMuscle": "Tricipiti",
+      "secondaryMuscles": [],
+      "equipment": "Cavi",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pushdown_presa_inversa_cavo.json",
+      "standaloneHtmlFile": "standalone/ex_pushdown_presa_inversa_cavo.html"
+    },
+    {
+      "id": "ex_jm_press_smith",
+      "name": "JM Press al Multipower (Ibrido Panca Stretta / French Press)",
+      "names": {
+        "it": "JM Press al Multipower (Ibrido Panca Stretta / French Press)",
+        "en": "Smith Machine JM Press (Close-Grip / Skullcrusher Hybrid)",
+        "es": "JM Press en Multipower (Híbrido Press Estrecho / Francés)",
+        "fr": "JM Press à la Smith Machine (Hybride Serré / Barre au Front)"
+      },
+      "primaryMuscle": "Tricipiti",
+      "secondaryMuscles": [
+        "Petto",
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Multipower (Smith)",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_jm_press_smith.json",
+      "standaloneHtmlFile": "standalone/ex_jm_press_smith.html"
+    },
+    {
+      "id": "ex_sumo_squat_man",
+      "name": "Sumo Squat con Manubrio (Focus Adduttori, Glutei & Quadricipiti)",
+      "names": {
+        "it": "Sumo Squat con Manubrio (Focus Adduttori, Glutei & Quadricipiti)",
+        "en": "Wide-Stance Dumbbell Sumo Squat",
+        "es": "Sentadilla Sumo con Mancuerna (Aductores y Glúteos)",
+        "fr": "Squat Sumo avec Haltère (Adducteurs & Fessiers)"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei",
+        "Femorali"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_sumo_squat_man.json",
+      "standaloneHtmlFile": "standalone/ex_sumo_squat_man.html"
+    },
+    {
+      "id": "ex_hip_thrust_smith",
+      "name": "Hip Thrust al Multipower (Smith Machine Hip Thrust)",
+      "names": {
+        "it": "Hip Thrust al Multipower (Smith Machine Hip Thrust)",
+        "en": "Smith Machine Hip Thrust",
+        "es": "Hip Thrust en Multipower (Smith)",
+        "fr": "Hip Thrust à la Smith Machine"
+      },
+      "primaryMuscle": "Glutei",
+      "secondaryMuscles": [
+        "Femorali",
+        "Quadricipiti"
+      ],
+      "equipment": "Multipower (Smith)",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_hip_thrust_smith.json",
+      "standaloneHtmlFile": "standalone/ex_hip_thrust_smith.html"
+    },
+    {
+      "id": "ex_nordic_hamstring_curl",
+      "name": "Nordic Hamstring Curl (Eccentrica Femorali a Corpo Libero)",
+      "names": {
+        "it": "Nordic Hamstring Curl (Eccentrica Femorali a Corpo Libero)",
+        "en": "Nordic Hamstring Curl (Bodyweight Eccentric Leg Curl)",
+        "es": "Curl Nórdico de Isquiotibiales (Nordic Hamstring Curl)",
+        "fr": "Nordic Hamstring Curl (Excentrique Ischios)"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Glutei",
+        "Addome & Core"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_nordic_hamstring_curl.json",
+      "standaloneHtmlFile": "standalone/ex_nordic_hamstring_curl.html"
+    },
+    {
+      "id": "ex_stacco_valigia_man",
+      "name": "Stacco Valigia Unilaterale con Manubrio (Suitcase Deadlift — Catena Posteriore & Core)",
+      "names": {
+        "it": "Stacco Valigia Unilaterale con Manubrio (Suitcase Deadlift — Catena Posteriore & Core)",
+        "en": "Single-Arm Dumbbell Suitcase Deadlift",
+        "es": "Peso Muerto Maleta Unilateral con Mancuerna (Suitcase Deadlift)",
+        "fr": "Soulevé de Terre Valise Unilatéral (Suitcase Deadlift)"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Glutei",
+        "Addome & Core",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_stacco_valigia_man.json",
+      "standaloneHtmlFile": "standalone/ex_stacco_valigia_man.html"
+    },
+    {
+      "id": "ex_v_up_corpo",
+      "name": "V-Up Addominale a Terra (Chiusura a Libretto / Jackknife)",
+      "names": {
+        "it": "V-Up Addominale a Terra (Chiusura a Libretto / Jackknife)",
+        "en": "Floor V-Up (Full-Body Abdominal Jackknife)",
+        "es": "V-Up Abdominal en Suelo (Cierre en V)",
+        "fr": "V-Up Abdominal au Sol (Fermeture en V)"
+      },
+      "primaryMuscle": "Addome & Core",
+      "secondaryMuscles": [],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Stabilizzazione Core",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_v_up_corpo.json",
+      "standaloneHtmlFile": "standalone/ex_v_up_corpo.html"
+    },
+    {
+      "id": "ex_mountain_climber_corpo",
+      "name": "Mountain Climber Controllato (Core Dinamico Anti-Estensione)",
+      "names": {
+        "it": "Mountain Climber Controllato (Core Dinamico Anti-Estensione)",
+        "en": "Controlled Slow Mountain Climber (Dynamic Plank Core)",
+        "es": "Mountain Climber Controlado (Core Dinámico en Plancha)",
+        "fr": "Mountain Climber Contrôlé (Gainage Dynamique)"
+      },
+      "primaryMuscle": "Addome & Core",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori",
+        "Quadricipiti"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Stabilizzazione Core",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_mountain_climber_corpo.json",
+      "standaloneHtmlFile": "standalone/ex_mountain_climber_corpo.html"
+    },
+    {
+      "id": "ex_pushup_diamante_corpo",
+      "name": "Piegamenti a Diamante (Diamond Push-Up)",
+      "names": {
+        "it": "Piegamenti a Diamante (Diamond Push-Up)",
+        "en": "Diamond Push-Up (Close-Grip Triceps Push-Up)",
+        "es": "Flexiones Diamante (Tríceps)",
+        "fr": "Pompes Diamant (Triceps)"
+      },
+      "primaryMuscle": "Tricipiti",
+      "secondaryMuscles": [
+        "Petto",
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pushup_diamante_corpo.json",
+      "standaloneHtmlFile": "standalone/ex_pushup_diamante_corpo.html"
+    },
+    {
+      "id": "ex_spinte_inclinata_presa_neutra_man",
+      "name": "Spinte su Panca Inclinata 30° Presa Neutra con Manubri",
+      "names": {
+        "it": "Spinte su Panca Inclinata 30° Presa Neutra con Manubri",
+        "en": "30° Incline Neutral-Grip Dumbbell Press",
+        "es": "Press Inclinado 30° Agarre Neutro con Mancuernas",
+        "fr": "Développé Incliné 30° Prise Neutre aux Haltères"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori",
+        "Tricipiti"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Spinta Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_spinte_inclinata_presa_neutra_man.json",
+      "standaloneHtmlFile": "standalone/ex_spinte_inclinata_presa_neutra_man.html"
+    },
+    {
+      "id": "ex_croci_cavo_unilaterale_petto",
+      "name": "Croci Unilaterali al Cavo Medio per Petto",
+      "names": {
+        "it": "Croci Unilaterali al Cavo Medio per Petto",
+        "en": "Single-Arm Mid-Cable Chest Fly",
+        "es": "Aperturas Unilaterales en Polea Media para Pecho",
+        "fr": "Écarté Unilatéral à la Poulie Moyenne (Pectoraux)"
+      },
+      "primaryMuscle": "Petto",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori",
+        "Addome & Core"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_croci_cavo_unilaterale_petto.json",
+      "standaloneHtmlFile": "standalone/ex_croci_cavo_unilaterale_petto.html"
+    },
+    {
+      "id": "ex_meadows_row_bil",
+      "name": "Meadows Row Unilaterale al Landmine (T-Bar)",
+      "names": {
+        "it": "Meadows Row Unilaterale al Landmine (T-Bar)",
+        "en": "Single-Arm Landmine Meadows Row",
+        "es": "Remo Meadows Unilateral en Landmine",
+        "fr": "Meadows Row Unilatéral au Landmine"
+      },
+      "primaryMuscle": "Dorsali",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio",
+        "Deltoidi Posteriori",
+        "Bicipiti"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_meadows_row_bil.json",
+      "standaloneHtmlFile": "standalone/ex_meadows_row_bil.html"
+    },
+    {
+      "id": "ex_pulley_presa_inversa_cavo",
+      "name": "Pulley Basso Presa Inversa (Supina)",
+      "names": {
+        "it": "Pulley Basso Presa Inversa (Supina)",
+        "en": "Underhand-Grip Seated Cable Row",
+        "es": "Remo Sentado en Polea Baja Agarre Supino",
+        "fr": "Tirage Horizontal Poulie Basse Prise Supination"
+      },
+      "primaryMuscle": "Dorsali",
+      "secondaryMuscles": [
+        "Bicipiti",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Tirata Orizzontale",
+      "resistanceProfile": "intermedio",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pulley_presa_inversa_cavo.json",
+      "standaloneHtmlFile": "standalone/ex_pulley_presa_inversa_cavo.html"
+    },
+    {
+      "id": "ex_scrollate_smith",
+      "name": "Scrollate (Shrugs) al Multipower",
+      "names": {
+        "it": "Scrollate (Shrugs) al Multipower",
+        "en": "Smith Machine Barbell Shrugs",
+        "es": "Encogimientos de Trapecio en Multipower (Smith)",
+        "fr": "Shrugs (Haussements d’Épaules) à la Smith Machine"
+      },
+      "primaryMuscle": "Centro Schiena & Trapezio",
+      "secondaryMuscles": [
+        "Deltoidi Posteriori"
+      ],
+      "equipment": "Multipower (Smith)",
+      "movementPattern": "Tirata Verticale",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_scrollate_smith.json",
+      "standaloneHtmlFile": "standalone/ex_scrollate_smith.html"
+    },
+    {
+      "id": "ex_pull_apart_cavi_alti",
+      "name": "Aperture Posteriori ai Cavi Alti Incrociati (Rear Delt Pull-Apart)",
+      "names": {
+        "it": "Aperture Posteriori ai Cavi Alti Incrociati (Rear Delt Pull-Apart)",
+        "en": "High-Cable Crossed Rear Delt Pull-Apart",
+        "es": "Aperturas Posteriores Cruzadas en Polea Alta",
+        "fr": "Écarté Arrière Croisé à la Poulie Haute"
+      },
+      "primaryMuscle": "Deltoidi Posteriori",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Abduzione / Rotazione Spalla",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_pull_apart_cavi_alti.json",
+      "standaloneHtmlFile": "standalone/ex_pull_apart_cavi_alti.html"
+    },
+    {
+      "id": "ex_arnold_press_in_piedi_man",
+      "name": "Arnold Press in Piedi con Manubri",
+      "names": {
+        "it": "Arnold Press in Piedi con Manubri",
+        "en": "Standing Dumbbell Arnold Press",
+        "es": "Press Arnold de Pie con Mancuernas",
+        "fr": "Développé Arnold Debout aux Haltères"
+      },
+      "primaryMuscle": "Deltoidi Anteriori",
+      "secondaryMuscles": [
+        "Deltoidi Laterali",
+        "Tricipiti",
+        "Addome & Core"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Spinta Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_arnold_press_in_piedi_man.json",
+      "standaloneHtmlFile": "standalone/ex_arnold_press_in_piedi_man.html"
+    },
+    {
+      "id": "ex_lento_manubrio_unilaterale_in_piedi",
+      "name": "Lento Avanti Unilaterale in Piedi con Manubrio",
+      "names": {
+        "it": "Lento Avanti Unilaterale in Piedi con Manubrio",
+        "en": "Single-Arm Standing Dumbbell Overhead Press",
+        "es": "Press Militar Unilateral de Pie con Mancuerna",
+        "fr": "Développé Militaire Unilatéral Debout avec Haltère"
+      },
+      "primaryMuscle": "Deltoidi Anteriori",
+      "secondaryMuscles": [
+        "Deltoidi Laterali",
+        "Tricipiti",
+        "Addome & Core"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Spinta Verticale",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_lento_manubrio_unilaterale_in_piedi.json",
+      "standaloneHtmlFile": "standalone/ex_lento_manubrio_unilaterale_in_piedi.html"
+    },
+    {
+      "id": "ex_alzate_frontali_bilanciere",
+      "name": "Alzate Frontali con Bilanciere",
+      "names": {
+        "it": "Alzate Frontali con Bilanciere",
+        "en": "Standing Barbell Front Raise",
+        "es": "Elevaciones Frontales con Barra",
+        "fr": "Élévations Frontales à la Barre"
+      },
+      "primaryMuscle": "Deltoidi Anteriori",
+      "secondaryMuscles": [
+        "Deltoidi Laterali",
+        "Petto"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Abduzione / Rotazione Spalla",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_alzate_frontali_bilanciere.json",
+      "standaloneHtmlFile": "standalone/ex_alzate_frontali_bilanciere.html"
+    },
+    {
+      "id": "ex_tirate_mento_bilanciere_ez",
+      "name": "Tirate al Mento Presa Larga con Bilanciere EZ",
+      "names": {
+        "it": "Tirate al Mento Presa Larga con Bilanciere EZ",
+        "en": "Wide-Grip EZ-Bar Upright Row",
+        "es": "Remo al Mentón Agarre Ancho con Barra EZ",
+        "fr": "Tirage Menton Prise Large à la Barre EZ"
+      },
+      "primaryMuscle": "Deltoidi Laterali",
+      "secondaryMuscles": [
+        "Centro Schiena & Trapezio",
+        "Deltoidi Anteriori",
+        "Bicipiti"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Tirata Verticale",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_tirate_mento_bilanciere_ez.json",
+      "standaloneHtmlFile": "standalone/ex_tirate_mento_bilanciere_ez.html"
+    },
+    {
+      "id": "ex_squat_zercher_bil",
+      "name": "Zercher Squat con Bilanciere",
+      "names": {
+        "it": "Zercher Squat con Bilanciere",
+        "en": "Barbell Zercher Squat",
+        "es": "Sentadilla Zercher con Barra",
+        "fr": "Zercher Squat à la Barre"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei",
+        "Centro Schiena & Trapezio",
+        "Addome & Core"
+      ],
+      "equipment": "Bilanciere",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_squat_zercher_bil.json",
+      "standaloneHtmlFile": "standalone/ex_squat_zercher_bil.html"
+    },
+    {
+      "id": "ex_hack_squat_inverso_smith",
+      "name": "Squat Piedi Avanti al Multipower (Focus Quadricipiti)",
+      "names": {
+        "it": "Squat Piedi Avanti al Multipower (Focus Quadricipiti)",
+        "en": "Feet-Forward Smith Machine Quad Squat",
+        "es": "Sentadilla Pies Adelantados en Multipower (Cuádriceps)",
+        "fr": "Squat Pieds Avancés à la Smith Machine (Quadriceps)"
+      },
+      "primaryMuscle": "Quadricipiti",
+      "secondaryMuscles": [
+        "Glutei"
+      ],
+      "equipment": "Multipower (Smith)",
+      "movementPattern": "Accosciata (Knee-Dominant)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_hack_squat_inverso_smith.json",
+      "standaloneHtmlFile": "standalone/ex_hack_squat_inverso_smith.html"
+    },
+    {
+      "id": "ex_good_morning_smith",
+      "name": "Good Morning al Multipower",
+      "names": {
+        "it": "Good Morning al Multipower",
+        "en": "Smith Machine Good Morning",
+        "es": "Buenos Días en Multipower (Smith)",
+        "fr": "Good Morning à la Smith Machine"
+      },
+      "primaryMuscle": "Femorali",
+      "secondaryMuscles": [
+        "Glutei",
+        "Centro Schiena & Trapezio"
+      ],
+      "equipment": "Multipower (Smith)",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_good_morning_smith.json",
+      "standaloneHtmlFile": "standalone/ex_good_morning_smith.html"
+    },
+    {
+      "id": "ex_stacco_sumo_manubrio",
+      "name": "Stacco Sumo con Manubrio Pesante (Sumo Dumbbell Deadlift)",
+      "names": {
+        "it": "Stacco Sumo con Manubrio Pesante (Sumo Dumbbell Deadlift)",
+        "en": "Heavy Dumbbell Sumo Deadlift",
+        "es": "Peso Muerto Sumo con Mancuerna Pesada",
+        "fr": "Soulevé de Terre Sumo avec Haltère Lourd"
+      },
+      "primaryMuscle": "Glutei",
+      "secondaryMuscles": [
+        "Femorali",
+        "Quadricipiti"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_stacco_sumo_manubrio.json",
+      "standaloneHtmlFile": "standalone/ex_stacco_sumo_manubrio.html"
+    },
+    {
+      "id": "ex_glute_bridge_monopodalico",
+      "name": "Ponte Glutei Monopodalico a Terra (Single-Leg Glute Bridge)",
+      "names": {
+        "it": "Ponte Glutei Monopodalico a Terra (Single-Leg Glute Bridge)",
+        "en": "Single-Leg Floor Glute Bridge",
+        "es": "Puente de Glúteos a Una Pierna en Suelo",
+        "fr": "Pont Fessier Unilatéral au Sol"
+      },
+      "primaryMuscle": "Glutei",
+      "secondaryMuscles": [
+        "Femorali",
+        "Addome & Core"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Cerniera d'Anca (Hip Hinge)",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_glute_bridge_monopodalico.json",
+      "standaloneHtmlFile": "standalone/ex_glute_bridge_monopodalico.html"
+    },
+    {
+      "id": "ex_calf_raise_monopodalico_smith",
+      "name": "Calf Raise Monopodalico al Multipower su Step",
+      "names": {
+        "it": "Calf Raise Monopodalico al Multipower su Step",
+        "en": "Single-Leg Smith Machine Standing Calf Raise",
+        "es": "Elevación de Talones a Una Pierna en Multipower",
+        "fr": "Mollets Debout Unilatéral à la Smith Machine"
+      },
+      "primaryMuscle": "Polpacci",
+      "secondaryMuscles": [
+        "Glutei"
+      ],
+      "equipment": "Multipower (Smith)",
+      "movementPattern": "Isolamento Monoarticolare",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_calf_raise_monopodalico_smith.json",
+      "standaloneHtmlFile": "standalone/ex_calf_raise_monopodalico_smith.html"
+    },
+    {
+      "id": "ex_curl_concentrato_cavo",
+      "name": "Curl Concentrato Unilaterale al Cavo Basso",
+      "names": {
+        "it": "Curl Concentrato Unilaterale al Cavo Basso",
+        "en": "Seated Single-Arm Low-Cable Concentration Curl",
+        "es": "Curl Concentrado Unilateral en Polea Baja",
+        "fr": "Curl Concentré Unilatéral à la Poulie Basse"
+      },
+      "primaryMuscle": "Bicipiti",
+      "secondaryMuscles": [
+        "Addome & Core"
+      ],
+      "equipment": "Cavi",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_curl_concentrato_cavo.json",
+      "standaloneHtmlFile": "standalone/ex_curl_concentrato_cavo.html"
+    },
+    {
+      "id": "ex_estensioni_tricipiti_singolo_man_overhead",
+      "name": "Estensione Tricipiti Overhead Unilaterale con Manubrio",
+      "names": {
+        "it": "Estensione Tricipiti Overhead Unilaterale con Manubrio",
+        "en": "Single-Arm Overhead Dumbbell Triceps Extension",
+        "es": "Extensión de Tríceps Overhead a Una Mano con Mancuerna",
+        "fr": "Extension Triceps au-dessus de la Tête Unilatérale (Haltère)"
+      },
+      "primaryMuscle": "Tricipiti",
+      "secondaryMuscles": [
+        "Deltoidi Anteriori"
+      ],
+      "equipment": "Manubri",
+      "movementPattern": "Flessione / Estensione Gomito",
+      "resistanceProfile": "allungamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_estensioni_tricipiti_singolo_man_overhead.json",
+      "standaloneHtmlFile": "standalone/ex_estensioni_tricipiti_singolo_man_overhead.html"
+    },
+    {
+      "id": "ex_hanging_knee_raise_sbarra",
+      "name": "Sollevamento Ginocchia alla Sbarra (Hanging Knee Raise)",
+      "names": {
+        "it": "Sollevamento Ginocchia alla Sbarra (Hanging Knee Raise)",
+        "en": "Hanging Knee Raise with Posterior Pelvic Curl",
+        "es": "Elevación de Rodillas Colgado en Barra",
+        "fr": "Relevé de Genoux Suspendu à la Barre"
+      },
+      "primaryMuscle": "Addome & Core",
+      "secondaryMuscles": [
+        "Dorsali",
+        "Quadricipiti"
+      ],
+      "equipment": "Corpo Libero",
+      "movementPattern": "Stabilizzazione Core",
+      "resistanceProfile": "accorciamento",
+      "durationSec": 3.2,
+      "frameCount": 33,
+      "jsonFile": "json/ex_hanging_knee_raise_sbarra.json",
+      "standaloneHtmlFile": "standalone/ex_hanging_knee_raise_sbarra.html"
+    }
+  ]
+}

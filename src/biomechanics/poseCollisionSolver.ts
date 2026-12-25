@@ -390,13 +390,16 @@ function resolveBenchAndPads(pose: ExercisePose3D, arch: string) {
       b.seatPos = { ...b.seatPos, y: Math.max(0.28, targetSeatY) };
     }
   } else if (isSupineOrProne && onSeatX) {
-    // Supine/prone bench: position pelvis near the foot edge of the bench so thighs drop freely downward
-    // without passing through the bench cushion!
+    // Supine/prone bench: position pelvis near the foot edge ONLY when thighs actually drop down past the bench edge
+    // (never resize a fixed bench dynamically during supine core exercises like reverse crunch where legs stay above!)
     const hipX = (pose.hips.left.x + pose.hips.right.x) * 0.5;
     const kneeX = (pose.knees.left.x + pose.knees.right.x) * 0.5;
+    const kneeY = (pose.knees.left.y + pose.knees.right.y) * 0.5;
     const shX = (pose.shoulders.left.x + pose.shoulders.right.x) * 0.5;
     const footEdgeSide = kneeX < hipX ? -1 : 1; // supine head at +X, feet at -X
-    if (footEdgeSide < 0) {
+    const kneesDropTowardBench = kneeY < b.seatPos.y + 0.08;
+    const isFixedCoreBench = arch === 'ex_crunch_inverso_panca' || arch === 'ex_crunch_declinata';
+    if (!isFixedCoreBench && footEdgeSide < 0 && kneesDropTowardBench) {
       // Head is +X, legs drop down off the -X edge (except prone_pad supports full thighs up to knees!)
       const desiredLeftEdge = b.kind === 'prone_pad' ? kneeX + 0.05 : hipX - 0.04;
       const desiredRightEdge = Math.max(pose.head.x + 0.06, shX + 0.30);
@@ -404,14 +407,16 @@ function resolveBenchAndPads(pose: ExercisePose3D, arch: string) {
       b.seatLength = newLen;
       b.seatPos = { ...b.seatPos, x: desiredLeftEdge + newLen * 0.5 };
     }
-    const lowestSupineY = Math.min(
-      hipMidY - ATLAS_BODY_RADII.pelvisPost,
-      (pose.shoulders.left.y + pose.shoulders.right.y) * 0.5 -
-        (pose.orientation === 'supine' ? ATLAS_BODY_RADII.thoraxPost : ATLAS_BODY_RADII.thoraxAnt) * 0.85
-    );
-    const targetSeatY = lowestSupineY + 0.012;
-    if (b.seatPos.y > targetSeatY) {
-      b.seatPos = { ...b.seatPos, y: Math.max(0.24, targetSeatY) };
+    if (!isFixedCoreBench) {
+      const lowestSupineY = Math.min(
+        hipMidY - ATLAS_BODY_RADII.pelvisPost,
+        (pose.shoulders.left.y + pose.shoulders.right.y) * 0.5 -
+          (pose.orientation === 'supine' ? ATLAS_BODY_RADII.thoraxPost : ATLAS_BODY_RADII.thoraxAnt) * 0.85
+      );
+      const targetSeatY = lowestSupineY + 0.012;
+      if (b.seatPos.y > targetSeatY) {
+        b.seatPos = { ...b.seatPos, y: Math.max(0.24, targetSeatY) };
+      }
     }
   } else if (onSeatX && hipMidY > b.seatPos.y - 0.08 && hipMidY < b.seatPos.y + 0.24) {
     // Seated bench: seat cushion top sits flush beneath glutes/thighs
@@ -564,7 +569,13 @@ function resolveBarbellCollisions(pose: ExercisePose3D, arch: string) {
   const bar = pose.apparatus.barbell;
   if (!bar) return;
 
-  const isBackRack = arch === 'ex_back_squat_bil' || arch === 'ex_squat_smith' || arch === 'ex_good_morning_bil';
+  const isBackRack =
+    arch === 'ex_back_squat_bil' ||
+    arch === 'ex_squat_talloni_rialzati' ||
+    arch === 'ex_squat_smith' ||
+    arch === 'ex_split_squat_smith' ||
+    arch === 'ex_calf_raise_smith' ||
+    arch === 'ex_good_morning_bil';
   const isFrontRack = arch === 'ex_front_squat_bil';
   const { ant } = getTorsoBasis(pose);
   const barR = ATLAS_BODY_RADII.barbellRadius;
@@ -723,10 +734,10 @@ function resolveMachineClearance(pose: ExercisePose3D) {
     // In XY plane with right-hand rule:
     //   n1 = (-shinDir.y,  shinDir.x, 0) is ALWAYS anterior (same side as toes) for extension/seated/lying curl.
     //   n2 = ( shinDir.y, -shinDir.x, 0) is ALWAYS posterior (calf/Achilles) for seated_curl and lying_curl.
-    const kneeMid = lerpP(pose.knees.left, pose.knees.right, 0.5);
-    const ankleMid = lerpP(pose.ankles.left, pose.ankles.right, 0.5);
-    const shinDir = norm(sub(ankleMid, kneeMid));
-    const shinPt = lerpP(kneeMid, ankleMid, 0.84);
+    const kneeRef = m.singleLeg === 'left' ? pose.knees.left : lerpP(pose.knees.left, pose.knees.right, 0.5);
+    const ankleRef = m.singleLeg === 'left' ? pose.ankles.left : lerpP(pose.ankles.left, pose.ankles.right, 0.5);
+    const shinDir = norm(sub(ankleRef, kneeRef));
+    const shinPt = lerpP(kneeRef, ankleRef, 0.84);
     const targetN: Vec3 =
       m.mode === 'extension'
         ? v3(-shinDir.y, shinDir.x, 0)
@@ -924,9 +935,11 @@ export function auditPoseCollisions(pose: ExercisePose3D): CollisionIssue[] {
   // 5. Machine pads
   const m = pose.apparatus.machine;
   if (m?.kind === 'leg_rotary') {
+    const zMin = m.singleLeg === 'left' ? -0.28 : -0.28;
+    const zMax = m.singleLeg === 'left' ? 0.02 : 0.28;
     const res = closestPointsSegSeg(
-      v3(m.anklePad.x, m.anklePad.y, -0.28),
-      v3(m.anklePad.x, m.anklePad.y, 0.28),
+      v3(m.anklePad.x, m.anklePad.y, zMin),
+      v3(m.anklePad.x, m.anklePad.y, zMax),
       pose.knees.left,
       pose.ankles.left
     );

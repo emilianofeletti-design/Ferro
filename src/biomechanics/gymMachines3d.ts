@@ -984,6 +984,96 @@ export function createGymMachinesRig(
   abWheelGroup.visible = false;
   group.add(abWheelGroup);
 
+  // 18) Nordic Hamstring Bench (floor sled frame + padded knee cushion + rear heel footplate + twin ankle hold-down rollers!)
+  const nordicBenchGroup = new THREE.Group();
+  const nbRailL = new THREE.Mesh(boxGeo, darkFrameMat);
+  const nbRailR = new THREE.Mesh(boxGeo, darkFrameMat);
+  const nbCrossF = new THREE.Mesh(boxGeo, darkFrameMat);
+  const nbCrossR = new THREE.Mesh(boxGeo, darkFrameMat);
+  const nbKneePad = new THREE.Mesh(boxGeo, padMat);
+  nbKneePad.castShadow = true;
+  nbKneePad.receiveShadow = true;
+  const nbKneeRim = new THREE.Mesh(boxGeo, darkFrameMat);
+  const nbFootPlate = new THREE.Mesh(boxGeo, brushedMat);
+  nbFootPlate.castShadow = true;
+  const nbPost = new THREE.Mesh(boxGeo, darkFrameMat);
+  nbPost.castShadow = true;
+  const nbPin = new THREE.Mesh(cylGeo, amberAccentMat);
+  const nbArm = new THREE.Mesh(boxGeo, darkFrameMat);
+  const nbAxle = new THREE.Mesh(cylGeo, steelMat);
+  nbAxle.rotation.x = Math.PI / 2;
+  const nbRollerL = new THREE.Mesh(cylGeo, padMat);
+  nbRollerL.rotation.x = Math.PI / 2;
+  nbRollerL.castShadow = true;
+  const nbRollerR = new THREE.Mesh(cylGeo, padMat);
+  nbRollerR.rotation.x = Math.PI / 2;
+  nbRollerR.castShadow = true;
+  const nbCapL = new THREE.Mesh(cylGeo, amberAccentMat);
+  nbCapL.rotation.x = Math.PI / 2;
+  const nbCapR = new THREE.Mesh(cylGeo, amberAccentMat);
+  nbCapR.rotation.x = Math.PI / 2;
+  nordicBenchGroup.add(
+    nbRailL,
+    nbRailR,
+    nbCrossF,
+    nbCrossR,
+    nbKneePad,
+    nbKneeRim,
+    nbFootPlate,
+    nbPost,
+    nbPin,
+    nbArm,
+    nbAxle,
+    nbRollerL,
+    nbRollerR,
+    nbCapL,
+    nbCapR
+  );
+  nordicBenchGroup.visible = false;
+  group.add(nordicBenchGroup);
+
+  // =========================================================================
+  // 19. MEADOWS ROW LANDMINE (Perpendicular floor swivel + Olympic shaft + 50mm thick sleeve gripped directly by hand + compact 10kg plates!)
+  // =========================================================================
+  const meadowsLandmineGroup = new THREE.Group();
+  const mlBase = new THREE.Mesh(boxGeo, darkFrameMat);
+  mlBase.castShadow = true;
+  mlBase.receiveShadow = true;
+  const mlPivot = new THREE.Mesh(boxGeo, brushedMat);
+  mlPivot.castShadow = true;
+  const mlPivotSleeve = new THREE.Mesh(cylGeo, steelMat);
+  mlPivotSleeve.castShadow = true;
+  const mlShaft = new THREE.Mesh(cylGeo, steelMat);
+  mlShaft.castShadow = true;
+  const mlStopRing = new THREE.Mesh(cylGeo, steelMat);
+  mlStopRing.castShadow = true;
+  const mlThickSleeve = new THREE.Mesh(cylGeo, steelMat);
+  mlThickSleeve.castShadow = true;
+  const mlCollar = new THREE.Mesh(cylGeo, amberAccentMat);
+  mlCollar.castShadow = true;
+  const mlPlatesGroup = new THREE.Group();
+  const mlPlateMat = new THREE.MeshStandardMaterial({ color: 0x1e2530, metalness: 0.45, roughness: 0.55 });
+  const mlPlate1 = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.036, 28), mlPlateMat);
+  mlPlate1.position.y = -0.022;
+  mlPlate1.castShadow = true;
+  const mlPlate2 = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.032, 28), mlPlateMat);
+  mlPlate2.position.y = 0.020;
+  mlPlate2.castShadow = true;
+  const mlHub = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.082, 20), steelMat);
+  mlPlatesGroup.add(mlPlate1, mlPlate2, mlHub);
+  meadowsLandmineGroup.add(
+    mlBase,
+    mlPivot,
+    mlPivotSleeve,
+    mlShaft,
+    mlStopRing,
+    mlThickSleeve,
+    mlCollar,
+    mlPlatesGroup
+  );
+  meadowsLandmineGroup.visible = false;
+  group.add(meadowsLandmineGroup);
+
   const hideAll = () => {
     rack.g.visible = false;
     smith.g.visible = false;
@@ -1003,6 +1093,8 @@ export function createGymMachinesRig(
     romanGroup.visible = false;
     balanceGroup.visible = false;
     abWheelGroup.visible = false;
+    nordicBenchGroup.visible = false;
+    meadowsLandmineGroup.visible = false;
     for (const t of towerGroups) t.root.visible = false;
   };
 
@@ -1492,8 +1584,13 @@ export function createGymMachinesRig(
 
         // Articulated rigid steel arm from knee axle directly to padded ankle roller
         orientBoxBetween(lrLeverArm, piv.x, piv.y, -0.28, ank.x, ank.y, -0.28, 0.042, 0.042);
-        lrAnklePad.position.set(ank.x, ank.y, 0);
-        lrAnklePad.scale.set(0.065, 0.56, 0.065);
+        if (machine.singleLeg === 'left') {
+          lrAnklePad.position.set(ank.x, ank.y, -0.13);
+          lrAnklePad.scale.set(0.065, 0.30, 0.065);
+        } else {
+          lrAnklePad.position.set(ank.x, ank.y, 0);
+          lrAnklePad.scale.set(0.065, 0.56, 0.065);
+        }
 
         // Lap/thigh hold-down roller on Seated Leg Curl
         if (machine.mode === 'seated_curl') {
@@ -1853,7 +1950,7 @@ export function createGymMachinesRig(
           tg.foot.position.set(spec.x, 0.025, spec.z);
           tg.col.position.set(spec.x, 1.06, spec.z);
           tg.guideRod.position.set(spec.x - 0.09, 1.06, spec.z);
-          const towerLiftY = lift * 0.36;
+          const towerLiftY = lift * (machine.stackTravelM ?? 0.36);
           for (let k = 0; k < tg.plates.length; k++) {
             const dy = k >= 3 ? towerLiftY : 0;
             tg.plates[k].position.set(spec.x - 0.09, 0.14 + k * 0.075 + dy, spec.z);
@@ -2038,6 +2135,157 @@ export function createGymMachinesRig(
         abWheelGroup.position.set(machine.center.x, 0.10, machine.center.z);
         break;
       }
+
+      case 'nordic_bench': {
+        nordicBenchGroup.visible = true;
+        const kx = machine.kneePos.x;
+        const ax = machine.anklePos.x;
+        const ay = machine.anklePos.y;
+        const midX = (kx + ax) * 0.5 - 0.04;
+        const sledLen = Math.max(0.84, Math.abs(kx - ax) + 0.56);
+
+        // Steel base H-frame sled seated flush on floor (y=0.02)
+        nbRailL.position.set(midX, 0.02, -0.23);
+        nbRailL.scale.set(sledLen, 0.04, 0.05);
+        nbRailR.position.set(midX, 0.02, 0.23);
+        nbRailR.scale.set(sledLen, 0.04, 0.05);
+        nbCrossF.position.set(midX + sledLen * 0.46, 0.02, 0);
+        nbCrossF.scale.set(0.055, 0.04, 0.54);
+        nbCrossR.position.set(midX - sledLen * 0.46, 0.02, 0);
+        nbCrossR.scale.set(0.055, 0.04, 0.54);
+
+        // Thick kneeling cushion directly beneath athlete's knees
+        nbKneeRim.position.set(kx - 0.02, 0.042, 0);
+        nbKneeRim.scale.set(0.42, 0.024, 0.44);
+        nbKneePad.position.set(kx - 0.02, 0.072, 0);
+        nbKneePad.scale.set(0.40, 0.055, 0.42);
+
+        // Brushed steel vertical footplate behind soles/heels
+        nbFootPlate.position.set(ax - 0.085, 0.135, 0);
+        nbFootPlate.scale.set(0.024, 0.23, 0.44);
+
+        // Rear steel upright stanchion + amber height-lock pin + forward arm
+        const postX = ax - 0.155;
+        const rollerY = ay + 0.075;
+        nbPost.position.set(postX, rollerY * 0.5 + 0.04, 0);
+        nbPost.scale.set(0.055, rollerY + 0.08, 0.055);
+        nbPin.position.set(postX, rollerY - 0.03, 0.042);
+        nbPin.rotation.set(Math.PI / 2, 0, 0);
+        nbPin.scale.set(0.014, 0.05, 0.014);
+
+        const rollerX = ax + 0.03;
+        nbArm.position.set((postX + rollerX) * 0.5, rollerY, 0);
+        nbArm.scale.set(Math.abs(rollerX - postX) + 0.04, 0.042, 0.048);
+
+        // Chrome cross-axle + twin thick cylindrical ankle-anchor foam rollers clamping Achilles!
+        nbAxle.position.set(rollerX, rollerY, 0);
+        nbAxle.scale.set(0.018, 0.54, 0.018);
+        nbRollerL.position.set(rollerX, rollerY, -0.15);
+        nbRollerL.scale.set(0.048, 0.19, 0.048);
+        nbRollerR.position.set(rollerX, rollerY, 0.15);
+        nbRollerR.scale.set(0.048, 0.19, 0.048);
+        nbCapL.position.set(rollerX, rollerY, -0.25);
+        nbCapL.scale.set(0.050, 0.016, 0.050);
+        nbCapR.position.set(rollerX, rollerY, 0.25);
+        nbCapR.scale.set(0.050, 0.016, 0.050);
+        break;
+      }
+
+      case 'meadows_landmine': {
+        meadowsLandmineGroup.visible = true;
+        const p = machine.pivotPos;
+        const g = machine.gripPos;
+        // Heavy landmine floor anchor plate + swivel housing seated on floor
+        mlBase.position.set(p.x, 0.022, p.z);
+        mlBase.scale.set(0.38, 0.044, 0.38);
+        mlPivot.position.set(p.x, p.y, p.z);
+        mlPivot.scale.set(0.11, 0.09, 0.11);
+
+        const dx = g.x - p.x;
+        const dy = g.y - p.y;
+        const dz = g.z - p.z;
+        const len = Math.max(0.4, Math.hypot(dx, dy, dz));
+        const ux = dx / len;
+        const uy = dy / len;
+        const uz = dz / len;
+
+        // Swivel receiver tube wrapping rear barbell sleeve at pivot
+        orientCylinderBetween(
+          mlPivotSleeve,
+          p.x,
+          p.y,
+          p.z,
+          p.x + ux * 0.22,
+          p.y + uy * 0.22,
+          p.z + uz * 0.22,
+          0.032
+        );
+
+        // Main Olympic barbell shaft (r = 0.0155m) from pivot receiver up to loading sleeve flange
+        const sleeveStartX = g.x - ux * 0.33;
+        const sleeveStartY = g.y - uy * 0.33;
+        const sleeveStartZ = g.z - uz * 0.33;
+        orientCylinderBetween(
+          mlShaft,
+          p.x + ux * 0.18,
+          p.y + uy * 0.18,
+          p.z + uz * 0.18,
+          sleeveStartX,
+          sleeveStartY,
+          sleeveStartZ,
+          0.0155
+        );
+
+        // Inner sleeve flange ring
+        orientCylinderBetween(
+          mlStopRing,
+          sleeveStartX - ux * 0.015,
+          sleeveStartY - uy * 0.015,
+          sleeveStartZ - uz * 0.015,
+          sleeveStartX + ux * 0.015,
+          sleeveStartY + uy * 0.015,
+          sleeveStartZ + uz * 0.015,
+          0.036
+        );
+
+        // Thick 50mm chrome Olympic sleeve extending straight THROUGH the athlete's bare overhand grip!
+        const tipX = g.x + ux * 0.085;
+        const tipY = g.y + uy * 0.085;
+        const tipZ = g.z + uz * 0.085;
+        orientCylinderBetween(
+          mlThickSleeve,
+          sleeveStartX,
+          sleeveStartY,
+          sleeveStartZ,
+          tipX,
+          tipY,
+          tipZ,
+          0.025
+        );
+
+        // Compact 10kg plates loaded medial to the grip + amber spring lock collar
+        const plateX = g.x - ux * 0.21;
+        const plateY = g.y - uy * 0.21;
+        const plateZ = g.z - uz * 0.21;
+        mlPlatesGroup.position.set(plateX, plateY, plateZ);
+        _mDir.set(ux, uy, uz).normalize();
+        mlPlatesGroup.quaternion.setFromUnitVectors(_mUp, _mDir);
+
+        const colX = g.x - ux * 0.125;
+        const colY = g.y - uy * 0.125;
+        const colZ = g.z - uz * 0.125;
+        orientCylinderBetween(
+          mlCollar,
+          colX - ux * 0.016,
+          colY - uy * 0.016,
+          colZ - uz * 0.016,
+          colX + ux * 0.016,
+          colY + uy * 0.016,
+          colZ + uz * 0.016,
+          0.034
+        );
+        break;
+      }
     }
   };
 
@@ -2046,6 +2294,7 @@ export function createGymMachinesRig(
     update,
     dispose: () => {
       brushedMat.dispose();
+      mlPlateMat.dispose();
     },
   };
 }

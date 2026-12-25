@@ -73,10 +73,10 @@ export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({
   return (
     <div className="bg-surface border border-line rounded-2xl ferro-panel p-5 sm:p-6 h-full flex flex-col justify-between gap-5">
       {/* Header + Streak Metrics */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <Flame className="w-4 h-4 text-positive" />
+            <Flame className="w-4 h-4 text-positive shrink-0" />
             <h2 className="font-display text-2xl font-bold text-ink leading-tight">
               {t('dash_heatmap_title')}
             </h2>
@@ -84,26 +84,26 @@ export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({
           <p className="text-xs text-ink-muted mt-0.5">{t('dash_streak_title')}</p>
         </div>
 
-        <div className="flex items-center gap-5 text-xs">
-          <div>
+        <div className="grid grid-cols-3 sm:flex items-center gap-3 sm:gap-5 text-xs pt-3 sm:pt-0 border-t sm:border-t-0 border-line">
+          <div className="min-w-0">
             <div className="font-display text-2xl font-bold text-positive tabular-nums leading-none">
               {streak.currentWeekStreak}
             </div>
-            <div className="text-[11px] text-ink-muted mt-0.5">{t('dash_streak_weeks')}</div>
+            <div className="text-[11px] text-ink-muted mt-0.5 truncate">{t('dash_streak_weeks')}</div>
           </div>
-          <div className="h-7 w-px bg-line" />
-          <div>
+          <div className="hidden sm:block h-7 w-px bg-line" />
+          <div className="min-w-0 border-l sm:border-l-0 border-line pl-3 sm:pl-0">
             <div className="font-display text-2xl font-bold text-ink tabular-nums leading-none">
               {streak.bestWeekStreak}
             </div>
-            <div className="text-[11px] text-ink-muted mt-0.5">{t('dash_streak_best')}</div>
+            <div className="text-[11px] text-ink-muted mt-0.5 truncate">{t('dash_streak_best')}</div>
           </div>
-          <div className="h-7 w-px bg-line" />
-          <div>
+          <div className="hidden sm:block h-7 w-px bg-line" />
+          <div className="min-w-0 border-l sm:border-l-0 border-line pl-3 sm:pl-0">
             <div className="font-display text-2xl font-bold text-accent-text tabular-nums leading-none">
               {streak.activeDaysLast30}
             </div>
-            <div className="text-[11px] text-ink-muted mt-0.5">{t('dash_streak_days30')}</div>
+            <div className="text-[11px] text-ink-muted mt-0.5 truncate">{t('dash_streak_days30')}</div>
           </div>
         </div>
       </div>

@@ -310,7 +310,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
         <button
           type="button"
           onClick={openCreate}
-          className="ferro-btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-sm whitespace-nowrap shrink-0"
+          className="ferro-btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" />
           {t('tpl_new_btn')}

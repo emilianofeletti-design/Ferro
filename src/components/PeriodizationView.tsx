@@ -534,7 +534,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
     <div className="space-y-7">
       {/* Editorial Split Header */}
       <div className="grid lg:grid-cols-12 gap-6 items-stretch bg-surface border border-line rounded-2xl ferro-panel overflow-hidden">
-        <div className="lg:col-span-8 p-6 sm:p-7 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-8 p-5 sm:p-7 flex flex-col justify-between gap-5 min-w-0">
           <div className="space-y-2">
             <div className="ferro-kicker">{t('nav_periodization')}</div>
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight leading-none">
@@ -544,8 +544,8 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
               {t('per_sub')}
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-line">
-            <div className="flex items-center gap-2 overflow-x-auto">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-line min-w-0">
+            <div className="flex items-center gap-2 overflow-x-auto pb-0.5 w-full sm:w-auto min-w-0 max-w-full">
               {mesocycles.map((m) => (
                 <button
                   key={m.id}
@@ -564,7 +564,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
             <button
               type="button"
               onClick={openCreate}
-              className="ferro-btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm whitespace-nowrap shrink-0"
+              className="ferro-btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 text-sm whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               {t('per_new_btn')}
@@ -711,7 +711,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart
                   data={mesocycleChartData}
-                  margin={{ top: 10, right: 12, left: -12, bottom: 0 }}
+                  margin={{ top: 10, right: 0, left: -18, bottom: 0 }}
                 >
                   <CartesianGrid
                     strokeDasharray="3 3"
@@ -835,7 +835,7 @@ export const PeriodizationView: React.FC<PeriodizationViewProps> = ({
                   {t('per_sra_sub')}
                 </p>
               </div>
-              <div className="flex items-center gap-4 text-xs font-medium">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium">
                 <span className="text-positive">{t('per_sra_ready')}</span>
                 <span className="text-accent-text">{t('per_sra_rec')}</span>
                 <span className="text-danger">{t('per_sra_fat')}</span>
