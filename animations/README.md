@@ -1,6 +1,6 @@
 # FERRO Standalone Exercise Animations
 
-Cartella autonoma con tutte le animazioni biomeccaniche di **FERRO** (183 esercizi), esportate come file separati e pronti all'uso senza dipendenze esterne.
+Cartella autonoma con tutte le animazioni biomeccaniche di **FERRO** (223 esercizi), esportate come file separati e pronti all'uso senza dipendenze esterne.
 
 ## Struttura della cartella
 

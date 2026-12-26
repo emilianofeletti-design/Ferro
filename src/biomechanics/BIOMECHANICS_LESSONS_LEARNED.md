@@ -133,3 +133,42 @@ Questo documento raccoglie tutti gli errori biomeccanici, geometrici e di attrez
 - **Errore osservato**: Su `ex_curl_concentrato_cavo`, con soli `22°` di inclinazione del busto il gomito lavorante fluttuava a mezz'aria `24 cm` sopra la coscia.
 - **Regola obbligatoria**: Nel Curl Concentrato seduto (manubrio o cavo), inclinare profondamente il busto in avanti (`~56°–58°`) con gambe divaricate, ancorando fisicamente il lato posteriore del **braccio/gomito lavorante contro la faccia interna della coscia distale** (distanza centro-asse `~12 cm`, a contatto anatomico senza compenetrazione) e appoggiando l'altra mano sulla coscia opposta.
 
+## 25. Zercher Squat: tangenza geometrica esatta nella piega del gomito (`Elbow-Crook Bisector Tangency`)
+- **Errore osservato**: Su `ex_squat_zercher_bil`, posizionare il bilanciere a `elbows + (0.03, 0.03)` con gomiti chiusi a `~47°` faceva trapassare gli avambracci e i bicipiti dall'asta.
+- **Regola obbligatoria**: Quando il bilanciere poggia nella piega del gomito (Zercher Squat / Zercher Hold), aprire l'angolo del gomito a **`~75°`** con avambracci inclinati avanti-alto e calcolare `barCenter` lungo la **bisettrice geometrica XY** della V omero-avambraccio a distanza `(r_arm + r_bar) / sin(halfAngle)` (`~6.0–6.4 cm` dai segmenti), ottenendo contatto tangente pulito e 0 mm di compenetrazione.
+
+## 26. Curl Concentrato al Cavo: orientamento obliquo a 45° per tensione in allungamento (`45° Oblique Cable Line`)
+- **Errore osservato**: Su `ex_curl_concentrato_cavo`, con la carrucola esattamente frontale in linea col braccio, a gomito esteso il cavo era quasi parallelo all'avambraccio (braccio di momento quasi nullo in allungamento).
+- **Regola obbligatoria**: Nei curl al cavo concentrati o monolaterali, orientare la linea di trazione a **`~45°` obliqui** rispetto al piano sagittale del manichino (carrucola diagonale avanti-lato libero, priva di interferenze con le gambe), garantendo un angolo avambraccio-cavo di `~75°–90°` già in pieno allungamento e tensione continua fino al picco di contrazione.
+
+## 27. Orientamento obbligatorio Testa `+X` / Piedi `-X` per pose `supine` e `prone` (`Renderer Torso & Shin Normals`)
+- **Errore osservato**: Su `ex_crunch_gambe_90_corpo`, posizionare la testa a `-X` in modalità `supine` ribaltava `_torsoAnt.y = _torsoUp.x < 0` (manichino a faccia in giù e ginocchia invertite). Su `ex_iperestensioni_inversa_panca`, il segno invertito di `shAnt` puntava i piedi verso il soffitto capovolgendo i polpacci di 180°.
+- **Regola obbligatoria**: Il renderer `anatomyAtlas3d.ts` calcola `_torsoAnt = (-up.y, +up.x)` per `supine` e `(+up.y, -up.x)` per `prone`. Pertanto **ogni** esercizio `supine` (panca piana, crunch, dead bug) o `prone` (reverse hyper, leg curl sdraiato) **deve** avere la testa verso **`+X`** e gambe/piedi verso **`-X`**. Per gambe prone dirette a `-X`, la normale anteriore della tibia è **`(-shDir.y, +shDir.x, 0)`** (punte verso il basso `-Y`). Verificato automaticamente dai nuovi Check 14 e 15 dell'audit.
+
+## 28. Flessione gomito realistica (`>= 35°`) e Panca Scott dedicata (`kind: 'preacher'`)
+- **Errore osservato**: Su `ex_curl_concentrato_cavo` (`7°`) e `ex_curl_martello_cavo_unilaterale` (`24°`), l'avambraccio collassava dentro il bicipite al picco del curl; su `ex_curl_panca_scott_cavo` era stata usata una `chest_pad` prona invece della panca Scott seduta.
+- **Regola obbligatoria**: Non superare mai una chiusura del gomito inferiore a **`35°–45°`** nei curl (verificato dal nuovo Check 16 dell'audit) e utilizzare sempre `bench: { kind: 'preacher' }` con atleta seduto (`orientation: 'upright'`) per tutte le varianti di Curl su Panca Scott (bilanciere, manubri o cavo basso).
+
+## 29. Crunch a terra fisiologicamente possibili (`Human Floor Crunch C-Curl`)
+- **Errore osservato**: Su `ex_crunch_gambe_90_corpo`, inclinare l'intero busto rigido a `46°` (`headPitchRad = 84°`) sollevava tutta la schiena di 33 cm a mezz'aria senza alcun fermo ai piedi — fisicamente impossibile per un essere umano — e piegava il collo quasi in verticale.
+- **Regola obbligatoria**: Su tutti i crunch a terra (`ex_crunch_gambe_90_corpo`, `ex_bicycle_crunch_corpo`):
+  - Mantenere il bacino e la zona lombare incollati al tappetino (`pelvis.y = 0.11`), limitando l'inclinazione della corda dorsale a **`3° → 22°`** con accorciamento `SEG.torso → SEG.torso * 0.86` e curvature `lumbarCurv <= 0.075`, `thoracicCurv <= 0.145` (~15 cm di distacco reale delle scapole).
+  - Mantenere la curva cervicale naturale (`headPitchRad <= 48°–52°`), evitando di spezzare il mento in verticale.
+
+## 30. Alzate laterali bilaterali ai cavi bassi: incrocio obbligatorio (`Cross-Body Monotonic Cable Tension`)
+- **Errore osservato**: Su `ex_alzate_laterali_cavo_incrociato`, collegare la carrucola sinistra alla mano sinistra e la destra alla mano destra faceva accorciare il cavo nella prima metà dell'abduzione (tensione invertita).
+- **Regola obbligatoria**: Nelle alzate laterali bilaterali tra due torri basse, **incrociare sempre i cavi** davanti alle cosce (`tower z = -0.96 → wrists.right`, `tower z = +0.96 → wrists.left`, con `towerX ≈ +0.44` davanti al corpo) verificando che la lunghezza del cavo cresca monotonicamente dal basso al picco (`ΔL > 0` su ogni sotto-intervallo).
+
+## 31. Panca declinata (`thigh/bench clearance`) e Piegamenti inclinati su panca (`Straight Plank`)
+- **Errori osservati**:
+  - Su `ex_panca_declinata_smith` e `ex_crunch_declinata`, una panca declinata troppo lunga (`seatLength = 1.24`, `seatCenter.x = 0.02`) faceva compenetrare la coscia nello spigolo alto della panca (`5.8–7.6 cm`).
+  - Su `ex_pushup_inclinati_panca`, una discesa troppo profonda (`18°`) faceva entrare il torace nella panca (`5.6 cm`) mentre le gambe rimanevano piegate a `145°`.
+- **Regole obbligatorie**:
+  - Su panca declinata (`kind: 'decline'`), usare `seatCenter.x ≈ +0.10`, `seatLength ≈ 1.04 m` e `pelvis` sul bordo superiore (`x ≈ -0.22`, `+0.125 * padUp`), così le cosce scavalcano pulite il bordo senza collisioni.
+  - Sui piegamenti inclinati su panca, mantenere le gambe in plank quasi rettilineo (`knee >= 164°`), mani sul bordo anteriore e discesa fino a sfiorare la panca (`plankDeg: 42° → 24°`, lockout gomiti `~160°`).
+
+## 32. Rematore Landmine Unilaterale Parallelo: perno sempre dietro l'atleta (`Rear-Pivot Iliac Lat Arc`)
+- **Errore osservato**: Su `ex_rematore_landmine_singolo`, posizionare il perno del landmine davanti all'atleta (`+X`) faceva descrivere all'asta un arco in salita verso l'avanti, lontano dal fianco/anca.
+- **Regola obbligatoria**: Nel rematore landmine unilaterale parallelo, l'atleta deve sempre posizionarsi **di spalle al perno** (`pivotPos.x ≈ -1.26` dietro l'atleta, lato esterno all'anca lavorante `z ≈ +0.30`): in questo modo l'arco circolare dell'estremità anteriore guida naturalmente la mano **in alto e indietro** direttamente verso la tasca dell'anca lungo le fibre del gran dorsale.
+
+

@@ -83,6 +83,9 @@ for (const ex of targets) {
   let benchRef: { x: number; y: number; len: number } | null = null;
   let maxBenchDrift = 0;
   let maxSeatedGap = 0;
+  let minSeatedGap = 999;
+  let minPelvisY = 999;
+  let maxPelvisY = -999;
   let minProneHeadY = 999;
   let minBarClear = 999;
   let prevFemR: Vec3 | null = null;
@@ -90,6 +93,9 @@ for (const ex of targets) {
   let maxLegFlipDeg = 0;
   let hipThrustStartY: number | null = null;
   let hipThrustMidY: number | null = null;
+  let orientationIssue: string | null = null;
+  let legAnatomyIssue: string | null = null;
+  let minElbowDeg = 180;
 
   // Check 9: Multipower / Smith equipment categorization consistency
   if ((ex.id.includes('_smith') || /multipower|smith/i.test(ex.name)) && ex.equipment !== 'Multipower (Smith)') {
@@ -200,6 +206,8 @@ for (const ex of targets) {
       }
 
       // 7. Seated flush contact: upright seated athlete must sit ON the bench, never floating > 13.8cm above cushion
+      if (pose.pelvisCenter.y < minPelvisY) minPelvisY = pose.pelvisCenter.y;
+      if (pose.pelvisCenter.y > maxPelvisY) maxPelvisY = pose.pelvisCenter.y;
       const overSeatX = Math.abs(pose.pelvisCenter.x - b.seatPos.x) < len * 0.5 + 0.08;
       if (
         pose.orientation === 'upright' &&
@@ -211,6 +219,7 @@ for (const ex of targets) {
       ) {
         const gap = pose.pelvisCenter.y - b.seatPos.y;
         if (gap > maxSeatedGap) maxSeatedGap = gap;
+        if (gap < minSeatedGap) minSeatedGap = gap;
       }
 
       // 8. Incline bench barbell press / EZ French press palmDir check (must be pronated/semi-pronated palmDir.x < 0)
@@ -283,13 +292,92 @@ for (const ex of targets) {
     }
     prevFemR = { x: femX, y: femY, z: 0 };
     prevTibR = { x: tibX, y: tibY, z: 0 };
+
+    // 14. Static torso anatomical orientation (catches upside-down supine or face-up prone mannequins!)
+    const tDy = pose.neckBase.y - pose.pelvisCenter.y;
+    const tLen = Math.hypot(tDx, tDy) || 1;
+    const tUx = tDx / tLen;
+    const tUy = tDy / tLen;
+    const tAntX = isSupine ? -tUy : tUy;
+    const tAntY = isSupine ? tUx : -tUx;
+    if (!orientationIssue) {
+      if (isSupine && tAntY < 0.22) {
+        orientationIssue = `supine mannequin is upside-down/backwards (torsoAnt.y=${tAntY.toFixed(2)}, head must be +X!)`;
+      } else if (isProne && tAntY > -0.15) {
+        orientationIssue = `prone mannequin faces UP instead of DOWN (torsoAnt.y=${tAntY.toFixed(2)}, head must be +X!)`;
+      }
+    }
+
+    // 15. Both-leg anatomical knee bend & shin/foot vs thigh alignment (catches backwards knees & 180° inverted calves!)
+    if (!legAnatomyIssue) {
+      for (const side of ['left', 'right'] as const) {
+        const hip = pose.hips[side];
+        const knee = pose.knees[side];
+        const ankle = pose.ankles[side];
+        const heel = pose.footHeels[side];
+        const toe = pose.footToes[side];
+        const lFx = knee.x - hip.x;
+        const lFy = knee.y - hip.y;
+        const lFLen = Math.hypot(lFx, lFy) || 1;
+        let lFemX = -lFy / lFLen;
+        let lFemY = lFx / lFLen;
+        if (isSupine || (isProne && tUx < 0)) {
+          lFemX = -lFemX;
+          lFemY = -lFemY;
+        }
+        const lSx = ankle.x - knee.x;
+        const lSy = ankle.y - knee.y;
+        const lSLen = Math.hypot(lSx, lSy) || 1;
+        let lTibX = -lSy / lSLen;
+        let lTibY = lSx / lSLen;
+        const lFtX = toe.x - heel.x;
+        const lFtY = toe.y - heel.y;
+        const lFtLen = Math.hypot(lFtX, lFtY) || 1;
+        if ((lTibX * lFtX + lTibY * lFtY) / lFtLen < -0.1) {
+          lTibX = -lTibX;
+          lTibY = -lTibY;
+        }
+        const kneeBendDot = (lSx / lSLen) * lFemX + (lSy / lSLen) * lFemY;
+        if (kneeBendDot > 0.22) {
+          legAnatomyIssue = `p=${p.toFixed(2)} ${side} knee bends backwards/hyperextends (dot=${kneeBendDot.toFixed(2)})`;
+          break;
+        }
+        const thighShinDot = (lFx / lFLen) * (lSx / lSLen) + (lFy / lFLen) * (lSy / lSLen);
+        const femTibDot = lFemX * lTibX + lFemY * lTibY;
+        if (thighShinDot > 0.45 && femTibDot < 0.0) {
+          legAnatomyIssue = `p=${p.toFixed(2)} ${side} shin/foot inverted 180° vs thigh (femTibDot=${femTibDot.toFixed(2)})`;
+          break;
+        }
+      }
+    }
+
+    // 16. Both-arm minimum elbow flexion angle (catches unrealistic <32° forearm-into-bicep over-folding!)
+    for (const side of ['left', 'right'] as const) {
+      const sh = pose.shoulders[side];
+      const el = pose.elbows[side];
+      const wr = pose.wrists[side];
+      const uL = dist3(sh, el) || 1;
+      const fL = dist3(wr, el) || 1;
+      const dotE = ((sh.x - el.x) * (wr.x - el.x) + (sh.y - el.y) * (wr.y - el.y) + (sh.z - el.z) * (wr.z - el.z)) / (uL * fL);
+      const eDeg = (Math.acos(Math.max(-1, Math.min(1, dotE))) * 180) / Math.PI;
+      if (eDeg < minElbowDeg) minElbowDeg = eDeg;
+    }
+  }
+
+  if (orientationIssue) errors.push(orientationIssue);
+  if (legAnatomyIssue) errors.push(legAnatomyIssue);
+  if (minElbowDeg < 32) {
+    errors.push(`elbow over-folds unrealistically (${minElbowDeg.toFixed(0)}° < 32°)`);
   }
 
   if (maxBenchDrift > 0.02) {
     errors.push(`static bench drifts/resizes across frames (${(maxBenchDrift * 100).toFixed(1)}cm)`);
   }
-  if (maxSeatedGap > 0.138) {
+  const isDynamicSquatToBox = maxPelvisY - minPelvisY >= 0.16;
+  if (!isDynamicSquatToBox && maxSeatedGap > 0.138) {
     errors.push(`seated athlete floats above bench (pelvis-seat gap ${(maxSeatedGap * 100).toFixed(1)}cm)`);
+  } else if (isDynamicSquatToBox && minSeatedGap < 900 && minSeatedGap > 0.138) {
+    errors.push(`box squat athlete never touches box (min pelvis-seat gap ${(minSeatedGap * 100).toFixed(1)}cm)`);
   }
   if (minProneHeadY < 0.13) {
     errors.push(`prone head sinks into floor (min head.y=${minProneHeadY.toFixed(3)}m)`);

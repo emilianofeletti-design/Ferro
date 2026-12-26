@@ -334,7 +334,7 @@ function resolveBenchAndPads(pose: ExercisePose3D, arch: string) {
   const onSeatX = Math.abs(hipMidX - b.seatPos.x) < sLen * 0.55 + 0.14;
   const isHipThrust = b.kind === 'hip_thrust';
   const isBulgarian = arch === 'ex_bulgarian_split_squat';
-  const isStepUp = arch === 'ex_step_up_man';
+  const isStepUp = arch === 'ex_step_up_man' || arch === 'ex_step_up_bilanciere';
   const isOneArmRow = arch === 'ex_rematore_manubrio_singolo';
   const isSupineOrProne = pose.orientation === 'supine' || pose.orientation === 'prone';
 
@@ -398,7 +398,10 @@ function resolveBenchAndPads(pose: ExercisePose3D, arch: string) {
     const shX = (pose.shoulders.left.x + pose.shoulders.right.x) * 0.5;
     const footEdgeSide = kneeX < hipX ? -1 : 1; // supine head at +X, feet at -X
     const kneesDropTowardBench = kneeY < b.seatPos.y + 0.08;
-    const isFixedCoreBench = arch === 'ex_crunch_inverso_panca' || arch === 'ex_crunch_declinata';
+    const isFixedCoreBench =
+      arch === 'ex_crunch_inverso_panca' ||
+      arch === 'ex_crunch_declinata' ||
+      arch === 'ex_iperestensioni_inversa_panca';
     if (!isFixedCoreBench && footEdgeSide < 0 && kneesDropTowardBench) {
       // Head is +X, legs drop down off the -X edge (except prone_pad supports full thighs up to knees!)
       const desiredLeftEdge = b.kind === 'prone_pad' ? kneeX + 0.05 : hipX - 0.04;
